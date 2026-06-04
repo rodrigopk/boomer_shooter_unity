@@ -1,0 +1,38 @@
+# Documentation Index
+
+**Read this before any non-trivial change.** It is the single source of truth for
+what to read first and for every architectural decision on record.
+
+## Core docs to read first
+
+| Doc | What it covers |
+|-----|----------------|
+| [GAME_DESIGN.md](GAME_DESIGN.md) | The vision — what we're building and why. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Detailed technical design and target folder layout. |
+| [MVP_TIMELINE.md](MVP_TIMELINE.md) | The 4-week MVP plan and scope discipline. |
+| [DEV_SETUP.md](DEV_SETUP.md) | macOS setup, running the project, and testing with GUT. |
+
+## Architecture Decision Records
+
+Append-only history of significant architectural decisions. See
+[adr/README.md](adr/README.md) for how/when to write one. **This table is updated
+on every ADR create or status change.**
+
+| # | Title | Status | Date |
+|---|-------|--------|------|
+| [0001](adr/0001-projectile-magic-combat-not-hitscan.md) | Projectile- and magic-based combat, not hitscan | Accepted | 2026-06-04 |
+| [0002](adr/0002-signals-and-event-bus-for-decoupling.md) | Decouple systems via signals and an `event_bus` autoload | Accepted | 2026-06-04 |
+| [0003](adr/0003-retro-rendering-via-project-settings.md) | Retro look via project settings, not per-object shaders | Accepted | 2026-06-04 |
+| [0004](adr/0004-data-driven-content-via-resources.md) | Data-driven content via typed `Resource` files | Accepted | 2026-06-04 |
+| [0005](adr/0005-godot-4x-and-statically-typed-gdscript.md) | Godot 4.x with statically-typed GDScript | Accepted | 2026-06-04 |
+| [0006](adr/0006-macos-only-mvp-target.md) | Target macOS only for the MVP | Accepted | 2026-06-04 |
+| [0007](adr/0007-gut-for-testing.md) | Use GUT for testing, run from the command line | Accepted | 2026-06-04 |
+
+## Plans
+
+Project plans live in [`plans/`](plans/). See the relevant plan before starting
+the work it describes.
+
+| Plan | Status |
+|------|--------|
+| [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |

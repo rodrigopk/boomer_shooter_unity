@@ -1,0 +1,158 @@
+# Development Environment Setup (macOS)
+
+Everything needed to build, run, test, and export the project on macOS. The MVP targets
+**macOS only**; cross-platform export comes later.
+
+> Steps the **agent** can do are shell commands or text edits. Steps that require the
+> **Godot editor** are written as numbered instructions for you to follow (per the
+> division of labor in `CLAUDE.md`).
+
+## 1. Prerequisites
+
+- **macOS 11 (Big Sur) or newer** — required by the Godot Homebrew cask.
+- **Homebrew** — the package manager we use to install Godot. If you don't have it:
+
+  ```sh
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  ```
+
+## 2. Install the Godot 4 engine
+
+Install the **standard** build (GDScript). Do **not** install `godot-mono` — that's the
+C#/.NET build, and this project uses GDScript only.
+
+```sh
+brew install --cask godot
+```
+
+- Current stable line is **Godot 4.6.x**.
+- Alternative: download the macOS app directly from
+  <https://godotengine.org/download/macos> and drag it to `/Applications`.
+- On first launch, macOS Gatekeeper may block it. If so: *System Settings → Privacy &
+  Security → "Open Anyway"*, or right-click the app → *Open*.
+
+Verify from the command line:
+
+```sh
+godot --version
+```
+
+(If `godot` isn't on your `PATH`, the binary inside the app bundle is at
+`/Applications/Godot.app/Contents/MacOS/Godot` — you can symlink it or add an alias.)
+
+## 3. Install Xcode Command Line Tools
+
+Provides `git`, plus `codesign` and `ditto`, which Godot needs to produce a macOS
+export.
+
+```sh
+xcode-select --install
+```
+
+Full **Xcode** (from the App Store) is only needed later for **notarization** (Week 4 /
+distribution), not for local dev builds.
+
+## 4. Version control (Git)
+
+Git ships with the Command Line Tools above. When we initialize the repo we'll add a
+Godot-appropriate `.gitignore` covering at least:
+
+```
+.godot/
+.import/
+/export/        # build output
+*.tmp
+```
+
+> Not done in this documentation phase — listed here so it's ready when coding starts.
+
+## 5. Install export templates (editor step)
+
+> **Export templates:** prebuilt engine binaries Godot embeds into your exported game,
+> one set per Godot version. Required before *any* export, including a local macOS build.
+
+1. Open the project in Godot.
+2. Menu bar: **Editor → Manage Export Templates…**
+3. Click **Download and Install** and wait for it to finish.
+4. Re-run this whenever you upgrade Godot to a new version.
+
+## 6. macOS export — two tiers
+
+### Tier A — Local / dev build (Week 1 milestone)
+
+Goal of Week 1's "*a Mac build runs*" done-when. This uses **ad-hoc signing**, which
+requires **no Apple Developer account**.
+
+1. Menu bar: **Project → Export…**
+2. Click **Add… → macOS** to create a preset.
+3. In **Code Signing**, leave it on the default ad-hoc / built-in signing (no
+   certificate needed).
+4. Click **Export Project…**, choose an output path (e.g. `export/`), and export.
+5. Run the resulting `.app` to confirm it launches.
+
+> Ad-hoc signed builds run on *your* machine. They are not distributable to other
+> machines without warnings — that's what Tier B solves.
+
+### Tier B — Distribution / notarization (deferred to Week 4)
+
+Needed only when packaging for other people. Requires:
+
+- An **Apple Developer Program** membership and a **Developer ID Application**
+  certificate.
+- An **App Store Connect API key** (Issuer ID, Key ID, and the `.p8` key file).
+- Godot configured with **Xcode codesign** + **Xcode notarytool** in the export preset,
+  or manual signing/notarization:
+
+  ```sh
+  codesign --deep --force --options runtime \
+    --sign "Developer ID Application: Your Name (TEAMID)" path/to/Game.app
+  ditto -c -k --sequesterRsrc path/to/Game.app Game.zip
+  xcrun notarytool submit Game.zip \
+    --apple-id "you@example.com" --team-id "TEAMID" \
+    --password "app-specific-password" --wait
+  ```
+
+Documented now so packaging isn't a late surprise; we'll fill in real values in Week 4.
+
+## 7. Running the project & tests from the CLI
+
+Run the game headless or windowed from the project directory:
+
+```sh
+godot --path .                 # open/run the project
+godot --headless --path . ...  # no window (useful for automation)
+```
+
+### Testing framework — GUT
+
+We use **GUT (Godot Unit Test)** for the TDD workflow (`CLAUDE.md` → Testing). It runs
+both inside the editor and from the command line, which is what we use for fast TDD
+loops and any future CI.
+
+**Install** (either method):
+- *Editor:* **AssetLib** tab → search **"GUT"** → Download → Install into `addons/gut/`.
+- *Git:* clone the GUT repo into `addons/gut/`.
+
+Then enable it: **Project → Project Settings → Plugins → GUT → Enable** (editor step).
+
+**Run tests from the CLI** (exact flags depend on the GUT version; confirmed when we set
+it up):
+
+```sh
+godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
+```
+
+Test scripts live in `/test` and target the public methods of single-responsibility
+scripts (e.g. `health.gd`). Avoid fragile tests for volatile UI.
+
+> **Alternative considered — gdUnit4.** Richer tooling (mocking, scene testing,
+> JUnit/HTML reports, an official GitHub Action). We chose **GUT** because it has a much
+> larger corpus of public examples, which makes agent-written tests more reliable. If we
+> later want gdUnit4's tooling, migrating is straightforward — both run from the CLI.
+
+## 8. Optional: external code editor
+
+The agent edits `.gd`/`.tres` files as text, and Godot's built-in script editor is fine.
+If you prefer an external editor, **VS Code** with the **`godot-tools`** extension gives
+GDScript syntax, the language server (LSP), and debugging. Point its Godot path setting
+at your installed Godot binary.

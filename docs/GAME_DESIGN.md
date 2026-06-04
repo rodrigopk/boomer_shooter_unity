@@ -1,0 +1,91 @@
+# Game Design
+
+## Vision
+
+A retro first-person shooter — a "**boomer shooter**" — built around **projectile and
+magic combat** rather than guns. Fast, readable, atmospheric dungeon-crawling combat in
+a deliberately low-fidelity, software-rendered style.
+
+> **"Boomer shooter"** is the modern term for FPS games in the style of the 1990s
+> (Doom, Heretic, Hexen, Quake): fast movement, no reloading/aim-down-sights, enemies
+> drawn as flat sprites, and level-key/switch progression.
+
+### References
+
+- **Hexen (1995)** — the primary inspiration for **combat and feel**: magic/projectile
+  weapons, mana, melee-and-ranged enemy mix, and switch/puzzle-gated progression through
+  a connected world.
+- **The Elder Scrolls: Arena (1994)** — inspiration for the **first-person dungeon
+  exploration** mood: navigating enclosed stone corridors and rooms in first person.
+
+### Retro aesthetic
+
+The look is achieved through **engine/project settings**, not stylized shaders:
+
+- **Low internal resolution** (640×360) rendered into the window — chunky pixels.
+- **Nearest-neighbor texture filtering** — hard pixel edges, no smoothing.
+- **Billboard `Sprite3D` enemies** — enemies are flat sprites that always face the
+  camera, like Doom/Hexen monsters, instead of 3D models.
+- **Limited-palette feel** — restrained colors, optional fog for depth and atmosphere.
+
+> **Billboard sprite:** a flat textured quad that automatically rotates to face the
+> camera, so a 2D image reads as an "object" in the 3D world. Classic for retro FPS
+> enemies because it's cheap and gives a distinctive look.
+
+## Core gameplay loop
+
+```
+move (WASD + mouse look)  →  cast spells  →  fight enemies
+        →  reach the objective (switch)  →  open the exit  →  win / lose
+```
+
+The MVP is a single explorable mini-level that proves this **entire loop** end to end.
+
+## Combat model
+
+- **Projectile / magic, not hitscan.** Spells spawn a projectile that physically travels
+  through the world and deals damage on impact. The player must lead/aim at moving
+  targets; projectiles can miss or be dodged.
+
+  > **Hitscan vs projectile:** a *hitscan* weapon (most modern shooters) hits instantly
+  > along a ray the moment you fire. A *projectile* weapon spawns a moving object — you
+  > can watch a fireball fly and an enemy can step out of the way. We use projectiles.
+
+- Both the **player and enemies** use the same projectile + health systems, so a caster
+  enemy's attack works the same way the player's does.
+
+## MVP spells (two)
+
+| Spell        | Role                        | Feel                                              |
+|--------------|-----------------------------|---------------------------------------------------|
+| **Firebolt** | Cheap, fast bread-and-butter | Low mana cost, moderate damage, quick to spam.    |
+| **Lightning**| Heavy hitter                 | High mana cost, fast-travelling, high damage.     |
+
+Both are projectile spells defined as `SpellData` resources (see
+`docs/ARCHITECTURE.md`), so tuning is data, not code.
+
+## MVP enemies (two)
+
+| Enemy           | Behavior                                                          |
+|-----------------|------------------------------------------------------------------|
+| **Melee Chaser**| Detects the player, runs straight at them, and deals damage in melee range. Tests pursuit AI and the player's health system. |
+| **Ranged Caster**| Keeps its distance and throws projectiles at the player. Tests ranged AI and reuses the projectile system from the "enemy side." |
+
+Both are billboard `Sprite3D` actors defined as `EnemyData` resources.
+
+## Level objective
+
+A **switch / lever**: the player explores, finds and activates the `objective_switch`,
+which opens the `level_exit`. Reaching the open exit triggers the **win** state. Dying
+(health reaches zero) triggers the **lose** state. No inventory/key pickup in the MVP —
+the switch keeps the progression logic simple.
+
+## MVP scope
+
+> One complete, playable mini-level proving the full loop: **move → cast spells → fight
+> enemies → reach an objective (switch) → win/lose.** Two spells, two enemy types, a HUD
+> (health + mana), and the retro look working end to end.
+
+Anything beyond this — more spells, more enemies, more levels, sound design, menus — is
+out of scope for the MVP. See `docs/MVP_TIMELINE.md` for the week-by-week plan and the
+scope-discipline rule.

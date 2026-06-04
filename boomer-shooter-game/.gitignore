@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Legacy import cache (Godot 3; harmless to keep for safety)
+.import/
+
+# Local export output, if exported inside the project folder
+/export/

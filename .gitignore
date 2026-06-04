@@ -21,3 +21,6 @@ export/
 *.cer
 *.p12
 *.mobileprovision
+
+# === Lavish-AXI ephemeral review artifacts (docs/tooling/lavish-axi.md) ===
+.lavish/

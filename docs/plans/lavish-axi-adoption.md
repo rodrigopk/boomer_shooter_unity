@@ -1,6 +1,6 @@
 ---
 name: Lavish-AXI Adoption for Presented Docs & Editor Tutorials
-status: proposed
+status: implemented
 created: 2026-06-04
 ---
 

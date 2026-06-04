@@ -27,6 +27,7 @@ on every ADR create or status change.**
 | [0005](adr/0005-godot-4x-and-statically-typed-gdscript.md) | Godot 4.x with statically-typed GDScript | Accepted | 2026-06-04 |
 | [0006](adr/0006-macos-only-mvp-target.md) | Target macOS only for the MVP | Accepted | 2026-06-04 |
 | [0007](adr/0007-gut-for-testing.md) | Use GUT for testing, run from the command line | Accepted | 2026-06-04 |
+| [0008](adr/0008-lavish-axi-for-presented-docs-and-tutorials.md) | Use lavish-axi for presented docs and editor tutorials | Proposed | 2026-06-04 |
 
 ## Plans
 
@@ -37,3 +38,14 @@ the work it describes.
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Proposed |
+
+## Tooling
+
+| Doc | What it covers |
+|-----|----------------|
+| [tooling/lavish-axi.md](tooling/lavish-axi.md) | Presenting docs for review and authoring editor tutorials with `lavish-axi`. |
+
+## Tutorials
+
+Self-contained Godot-editor tutorials (committed HTML) live in
+[`tutorials/`](tutorials/). See `docs/tooling/lavish-axi.md` for how they're authored.

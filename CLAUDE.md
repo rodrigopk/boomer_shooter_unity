@@ -129,3 +129,16 @@ Use TDD as a core methodology whenever feasible.
 
 **Scope discipline:** no new mechanics after Week 2 (see `docs/MVP_TIMELINE.md`).
 Weeks 3–4 assemble and tune what already works.
+
+### Presenting docs & editor tutorials (lavish-axi)
+
+We present output through **`lavish-axi`** (see `docs/tooling/lavish-axi.md`,
+[ADR-0008](docs/adr/0008-lavish-axi-for-presented-docs-and-tutorials.md)):
+
+- **Docs for your review/decision** (plans, design specs, ADRs, comparisons, reports):
+  markdown stays canonical and committed; the agent renders an **ephemeral** HTML artifact
+  into the gitignored `.lavish/`, runs the lavish annotate/poll loop, and folds feedback
+  back into the markdown. Trivial replies stay in the terminal; fall back to markdown when
+  lavish or a browser isn't available.
+- **Godot-editor instructions** are authored as **committed self-contained HTML tutorials**
+  in `docs/tutorials/`, using the shared `_theme.css` (no CDN).

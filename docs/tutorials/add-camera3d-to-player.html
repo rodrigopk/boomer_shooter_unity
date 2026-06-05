@@ -21,8 +21,30 @@
 
   <div class="callout">
     <span class="label">Before you start</span>
-    Open the <code>Player</code> scene (<code>res://scenes/player/player.tscn</code> or
-    wherever it lives) so its node tree is visible in the <strong>Scene</strong> panel.
+    You need a <code>Player</code> scene open in the editor. In the
+    <strong>FileSystem</strong> dock (bottom-left), <code>res://</code> is your project
+    root. If the only folder there is <code>addons/</code>, you haven't created the Player
+    scene yet — do the next callout first. Otherwise open your existing scene (e.g.
+    <code>res://scenes/player/player.tscn</code>) so its node tree shows in the
+    <strong>Scene</strong> panel.
+  </div>
+
+  <div class="callout warn">
+    <span class="label">No Player scene yet? Create one first</span>
+    <ol class="steps">
+      <li>In the <strong>FileSystem</strong> dock, right-click <code>res://</code> →
+        <kbd>Create Folder…</kbd> and name it <code>scenes</code>. Right-click the new
+        <code>scenes</code> folder → <kbd>Create Folder…</kbd> again and name it
+        <code>player</code>.</li>
+      <li>In the top menu bar: <strong>Scene</strong> → <kbd>New Scene</kbd>. In the
+        <strong>Scene</strong> panel click <kbd>Other Node</kbd>, search for
+        <code>CharacterBody3D</code> (the conventional base for a movable player), select
+        it and click <kbd>Create</kbd>.</li>
+      <li>Double-click the new root node and rename it to <code>Player</code>.</li>
+      <li>Save with <kbd>Cmd</kbd> + <kbd>S</kbd> into
+        <code>res://scenes/player/player.tscn</code>. The <code>scenes/player/</code>
+        folder now appears under <code>res://</code> in the FileSystem dock.</li>
+    </ol>
   </div>
 
   <h2>Steps</h2>

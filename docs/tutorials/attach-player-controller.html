@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Attach the Player Controller</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Attach the Player Controller</h1>
+    <p class="meta">Godot 4.x editor task · est. 5 min · macOS</p>
+  </header>
+
+  <p>
+    The agent has written <code>scenes/player/player.gd</code> — the FPS controller that
+    handles WASD movement, mouse-look, gravity, and jumping. This tutorial walks you
+    through attaching it to the <code>Player</code> scene and adding collision geometry so
+    the player can stand on the floor.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    Open <code>res://scenes/player/player.tscn</code> in the editor. You should see a
+    <strong>Scene</strong> panel with two nodes: <code>Player</code>
+    (<code>CharacterBody3D</code>) at the root and <code>Camera3D</code> as its child.
+  </div>
+
+  <h2>Part 1 — Attach the script</h2>
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel, click the <code>Player</code> root node to
+      select it.</li>
+    <li>In the <strong>Inspector</strong> panel (right side), scroll to the bottom and
+      find the <strong>Script</strong> property (it currently shows
+      <kbd>&lt;empty&gt;</kbd>).</li>
+    <li>Click the folder icon next to <strong>Script</strong>, navigate to
+      <code>res://scenes/player/player.gd</code>, and select it. The Inspector will now
+      show the script's <code>@export</code> properties:
+      <strong>Move Speed</strong>, <strong>Jump Velocity</strong>, and
+      <strong>Mouse Sensitivity</strong>.</li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>Part 2 — Add collision geometry</h2>
+  <p>
+    A <code>CharacterBody3D</code> needs a <code>CollisionShape3D</code> child that
+    defines the physical volume used for collision detection. Without it the player falls
+    through the floor.
+  </p>
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel, right-click the <code>Player</code> root node
+      → <kbd>Add Child Node</kbd>.</li>
+    <li>Search for <code>CollisionShape3D</code>, select it, and click
+      <kbd>Create</kbd>.</li>
+    <li>With the new <code>CollisionShape3D</code> selected, open the
+      <strong>Inspector</strong> and click the <strong>Shape</strong> property
+      (currently <kbd>&lt;empty&gt;</kbd>) → <kbd>New CapsuleShape3D</kbd>.</li>
+    <li>A capsule gizmo appears in the viewport. Set its dimensions in the Inspector:<br>
+      <strong>Shape → Radius</strong> = <code>0.4</code><br>
+      <strong>Shape → Height</strong> = <code>1.8</code></li>
+    <li>The capsule is centred at the origin by default. Offset it upward so the player
+      stands on the floor: with <code>CollisionShape3D</code> still selected, set
+      <strong>Transform → Position → Y</strong> = <code>0.9</code>
+      (half the height, so the capsule bottom sits at Y = 0).</li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Your <strong>Scene</strong> panel should now show three nodes:
+    <code>Player</code> (with a script icon), <code>Camera3D</code>, and
+    <code>CollisionShape3D</code>. The <strong>Inspector</strong> for
+    <code>Player</code> should list <strong>Move Speed</strong>,
+    <strong>Jump Velocity</strong>, and <strong>Mouse Sensitivity</strong> under the
+    script properties.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>Player</td><td>Script</td><td>res://scenes/player/player.gd</td></tr>
+    <tr><td>CollisionShape3D</td><td>Shape</td><td>CapsuleShape3D</td></tr>
+    <tr><td>CollisionShape3D</td><td>Shape → Radius</td><td>0.4</td></tr>
+    <tr><td>CollisionShape3D</td><td>Shape → Height</td><td>1.8</td></tr>
+    <tr><td>CollisionShape3D</td><td>Transform → Position → Y</td><td>0.9</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/attach-player-controller.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

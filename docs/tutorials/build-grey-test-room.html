@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build the Grey Test Room</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build the Grey Test Room</h1>
+    <p class="meta">Godot 4.x editor task · est. 10 min · macOS</p>
+  </header>
+
+  <p>
+    This tutorial creates <code>scenes/levels/level_01.tscn</code> — a simple enclosed
+    room built from CSG boxes. CSG (Constructive Solid Geometry) lets you prototype level
+    geometry directly in the editor without any modelling tools; perfect for a grey-box
+    blockout. The room needs a floor, four walls, a ceiling, collision, and a light so
+    the player can see.
+  </p>
+
+  <div class="callout">
+    <span class="label">What is CSG?</span>
+    CSG nodes are solid shapes that Godot can add together or subtract from each other in
+    real time. <code>CSGBox3D</code> is the simplest: a rectangular solid. We will use
+    several of them to form the room surfaces. CSG nodes have built-in collision when
+    <strong>Use Collision</strong> is enabled — no separate <code>StaticBody3D</code>
+    needed at this stage.
+  </div>
+
+  <h2>Part 1 — Create the scene</h2>
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, right-click <code>res://scenes</code> →
+      <kbd>Create Folder…</kbd> and name it <code>levels</code>.</li>
+    <li>In the top menu bar: <strong>Scene</strong> → <kbd>New Scene</kbd>.</li>
+    <li>In the <strong>Scene</strong> panel click <kbd>Other Node</kbd>, search for
+      <code>Node3D</code>, select it, and click <kbd>Create</kbd>.</li>
+    <li>Double-click the root node and rename it <code>Level01</code>.</li>
+    <li>Save immediately: <kbd>Cmd</kbd> + <kbd>S</kbd> → navigate to
+      <code>res://scenes/levels/</code> and save as <code>level_01.tscn</code>.</li>
+  </ol>
+
+  <h2>Part 2 — Add the floor</h2>
+  <ol class="steps">
+    <li>Right-click <code>Level01</code> in the Scene panel → <kbd>Add Child Node</kbd>
+      → search for <code>CSGBox3D</code> → <kbd>Create</kbd>.</li>
+    <li>Rename the node <code>Floor</code>.</li>
+    <li>In the <strong>Inspector</strong>, set the <strong>Size</strong>:
+      <strong>X</strong> = <code>20</code>, <strong>Y</strong> = <code>1</code>,
+      <strong>Z</strong> = <code>20</code>.</li>
+    <li>Set <strong>Transform → Position → Y</strong> = <code>-0.5</code> so the top
+      surface sits exactly at Y = 0 (where the player spawns).</li>
+    <li>Enable <strong>Use Collision</strong> in the Inspector (scroll down to the
+      CSGShape3D section). This gives the floor a collision body so the player lands on
+      it.</li>
+  </ol>
+
+  <h2>Part 3 — Add the walls and ceiling</h2>
+  <p>Repeat the same steps for each surface below. Add each as a child of
+    <code>Level01</code> (not of Floor).</p>
+  <ol class="steps">
+    <li>Add a <code>CSGBox3D</code>, rename it <code>WallNorth</code>.<br>
+      Size: <strong>X</strong> = <code>20</code>, <strong>Y</strong> = <code>6</code>,
+      <strong>Z</strong> = <code>1</code>.<br>
+      Position: <strong>X</strong> = <code>0</code>, <strong>Y</strong> = <code>3</code>,
+      <strong>Z</strong> = <code>-10</code>.<br>
+      Enable <strong>Use Collision</strong>.</li>
+    <li>Add a <code>CSGBox3D</code>, rename it <code>WallSouth</code>.<br>
+      Size: <strong>X</strong> = <code>20</code>, <strong>Y</strong> = <code>6</code>,
+      <strong>Z</strong> = <code>1</code>.<br>
+      Position: <strong>X</strong> = <code>0</code>, <strong>Y</strong> = <code>3</code>,
+      <strong>Z</strong> = <code>10</code>.<br>
+      Enable <strong>Use Collision</strong>.</li>
+    <li>Add a <code>CSGBox3D</code>, rename it <code>WallEast</code>.<br>
+      Size: <strong>X</strong> = <code>1</code>, <strong>Y</strong> = <code>6</code>,
+      <strong>Z</strong> = <code>20</code>.<br>
+      Position: <strong>X</strong> = <code>10</code>, <strong>Y</strong> = <code>3</code>,
+      <strong>Z</strong> = <code>0</code>.<br>
+      Enable <strong>Use Collision</strong>.</li>
+    <li>Add a <code>CSGBox3D</code>, rename it <code>WallWest</code>.<br>
+      Size: <strong>X</strong> = <code>1</code>, <strong>Y</strong> = <code>6</code>,
+      <strong>Z</strong> = <code>20</code>.<br>
+      Position: <strong>X</strong> = <code>-10</code>, <strong>Y</strong> = <code>3</code>,
+      <strong>Z</strong> = <code>0</code>.<br>
+      Enable <strong>Use Collision</strong>.</li>
+    <li>Add a <code>CSGBox3D</code>, rename it <code>Ceiling</code>.<br>
+      Size: <strong>X</strong> = <code>20</code>, <strong>Y</strong> = <code>1</code>,
+      <strong>Z</strong> = <code>20</code>.<br>
+      Position: <strong>X</strong> = <code>0</code>, <strong>Y</strong> = <code>6.5</code>,
+      <strong>Z</strong> = <code>0</code>.<br>
+      Enable <strong>Use Collision</strong>.</li>
+  </ol>
+
+  <h2>Part 4 — Add a light</h2>
+  <ol class="steps">
+    <li>Right-click <code>Level01</code> → <kbd>Add Child Node</kbd> → search for
+      <code>OmniLight3D</code> → <kbd>Create</kbd>.</li>
+    <li>Set <strong>Transform → Position</strong>:
+      <strong>X</strong> = <code>0</code>, <strong>Y</strong> = <code>4</code>,
+      <strong>Z</strong> = <code>0</code> (hanging in the centre of the room).</li>
+    <li>In the Inspector set <strong>Omni Range</strong> = <code>20</code> so the light
+      reaches all the walls.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Press <kbd>F6</kbd> to run the scene. You should see the grey CSG room lit from the
+    centre light. There is no player yet — the camera will be at the world origin. What
+    matters is that the geometry renders and no errors appear in the Output panel.
+  </div>
+
+  <ol class="steps">
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>Floor (CSGBox3D)</td><td>Size</td><td>20 × 1 × 20</td></tr>
+    <tr><td>Floor</td><td>Position Y</td><td>-0.5</td></tr>
+    <tr><td>Floor</td><td>Use Collision</td><td>On</td></tr>
+    <tr><td>WallNorth/South (CSGBox3D)</td><td>Size</td><td>20 × 6 × 1</td></tr>
+    <tr><td>WallEast/West (CSGBox3D)</td><td>Size</td><td>1 × 6 × 20</td></tr>
+    <tr><td>Walls (all)</td><td>Use Collision</td><td>On</td></tr>
+    <tr><td>Ceiling (CSGBox3D)</td><td>Size</td><td>20 × 1 × 20</td></tr>
+    <tr><td>Ceiling</td><td>Position Y</td><td>6.5</td></tr>
+    <tr><td>Ceiling</td><td>Use Collision</td><td>On</td></tr>
+    <tr><td>OmniLight3D</td><td>Position Y</td><td>4</td></tr>
+    <tr><td>OmniLight3D</td><td>Omni Range</td><td>20</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-grey-test-room.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

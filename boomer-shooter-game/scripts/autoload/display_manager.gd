@@ -2,8 +2,8 @@ extends Node
 ## Owns the game window's display mode (fullscreen vs windowed).
 ##
 ## Release builds launch fullscreen; debug builds (including editor Play runs)
-## stay windowed at the project's initial window size (1280×720) so developers
-## can keep the editor and terminal alongside the game.
+## maximize the window so the OS fills the available screen space — this avoids
+## hardcoding pixel sizes that break on HiDPI/Retina displays.
 ##
 ## A future settings menu should call set_fullscreen() to toggle the mode at
 ## runtime; persistence to disk (ConfigFile) will be added at that point.
@@ -11,8 +11,13 @@ extends Node
 
 func _ready() -> void:
 	# OS.is_debug_build() returns true in the Godot editor and in debug exports,
-	# and false only in a release export — so developers always get a windowed view.
-	if not OS.is_debug_build():
+	# and false only in a release export.
+	if OS.is_debug_build():
+		# Maximize rather than hardcode a pixel size: on Retina/HiDPI displays
+		# the OS maps logical points to physical pixels, so a fixed override would
+		# appear at half the expected size. Maximized fills the screen correctly.
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	else:
 		set_fullscreen(true)
 
 

@@ -13,9 +13,10 @@ func _ready() -> void:
 	# OS.is_debug_build() returns true in the Godot editor and in debug exports,
 	# and false only in a release export.
 	if OS.is_debug_build():
-		# Maximize rather than hardcode a pixel size: on Retina/HiDPI displays
-		# the OS maps logical points to physical pixels, so a fixed override would
-		# appear at half the expected size. Maximized fills the screen correctly.
+		# Maximize rather than hardcode a pixel size: on HiDPI/Retina displays
+		# fixed pixel values are interpreted in physical pixels, making the window
+		# appear at half the expected logical size. Maximized lets the OS fill the
+		# available screen space correctly regardless of display scale.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 	else:
 		set_fullscreen(true)

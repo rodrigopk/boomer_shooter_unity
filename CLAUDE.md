@@ -126,6 +126,9 @@ Use TDD as a core methodology whenever feasible.
 2. **Review** — the human reviews and acknowledges.
 3. **Implement** — the agent makes the text changes; editor work is handed off as
    numbered instructions.
+4. **Commit only on explicit approval** — the agent must not `git commit` any changes
+   without the human explicitly asking. Code edits can be made and tested first;
+   committing is a separate, human-triggered step.
 
 **Scope discipline:** no new mechanics after Week 2 (see `docs/MVP_TIMELINE.md`).
 Weeks 3–4 assemble and tune what already works.

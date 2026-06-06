@@ -109,6 +109,9 @@ confirmation before implementing.
 - **One responsibility per script.** Keep files short and readable.
 - Document non-obvious game-dev concepts inline with brief comments (the human is new to
   gamedev).
+- **Use `Log.write("message")` instead of `print()`** for any diagnostic output. The
+  `Log` autoload mirrors messages to `boomer-shooter-game/logs/game.log` (gitignored,
+  debug-only) so the agent can read them directly without copy-paste.
 
 ## Testing (TDD)
 

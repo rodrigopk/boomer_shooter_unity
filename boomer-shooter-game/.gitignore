@@ -7,3 +7,6 @@
 
 # Local export output, if exported inside the project folder
 /export/
+
+# Runtime debug logs written by Logger autoload (scripts/autoload/logger.gd)
+/logs/

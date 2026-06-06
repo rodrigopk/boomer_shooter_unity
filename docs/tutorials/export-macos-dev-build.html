@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Export a macOS Dev Build</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Export a macOS Dev Build</h1>
+    <p class="meta">Godot 4.x editor task · est. 10 min · macOS</p>
+  </header>
+
+  <p>
+    This tutorial produces a runnable <code>.app</code> bundle you can share or launch
+    outside the editor. We use <strong>ad-hoc signing</strong> — no Apple Developer
+    account required. This is Tier A from the dev-setup docs: good enough for local
+    playtesting, not for App Store distribution.
+  </p>
+
+  <div class="callout">
+    <span class="label">Why export early?</span>
+    Getting a working export build in Week 1 means packaging is never a late surprise.
+    A macOS <code>.app</code> has different file layout and permission requirements from
+    running inside the editor, so problems are much easier to catch now than in Week 4.
+  </div>
+
+  <h2>Part 1 — Download export templates</h2>
+  <p>
+    Export templates are the Godot runtime stripped of the editor. You only need to
+    download them once per Godot version.
+  </p>
+  <ol class="steps">
+    <li>In the top menu bar: <strong>Editor</strong> →
+      <kbd>Manage Export Templates…</kbd>.</li>
+    <li>The dialog shows your current Godot version. Click
+      <kbd>Download and Install</kbd>. This fetches ~300 MB; wait for it to complete
+      and the status to show <strong>Current version: installed</strong>.</li>
+    <li>Close the dialog.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Already installed?</span>
+    If the dialog already shows <strong>Current version: installed</strong>, skip
+    Part 1 entirely.
+  </div>
+
+  <h2>Part 2 — Create the macOS export preset</h2>
+  <ol class="steps">
+    <li>Go to <strong>Project</strong> → <kbd>Export…</kbd>.</li>
+    <li>Click <kbd>Add…</kbd> at the top of the Export dialog and select
+      <strong>macOS</strong> from the list.</li>
+    <li>The preset is created with sensible defaults. The only setting to confirm:
+      under <strong>Application</strong>, <strong>Codesign → Mode</strong> should be
+      set to <strong>Ad Hoc</strong> (this is the default). No certificate is
+      needed.</li>
+    <li>Under <strong>Options → Binary Format</strong>, make sure
+      <strong>Architecture</strong> is set to <strong>Universal</strong> (covers both
+      Intel and Apple Silicon Macs).</li>
+    <li>Close the Export dialog — the preset is saved automatically into
+      <code>export_presets.cfg</code>.</li>
+  </ol>
+
+  <h2>Part 3 — Export the build</h2>
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, right-click <code>res://</code> →
+      <kbd>Create Folder…</kbd> and name it <code>export</code>. This keeps the binary
+      out of the scenes folder.</li>
+    <li>Go to <strong>Project</strong> → <kbd>Export…</kbd> again.</li>
+    <li>Select the <strong>macOS</strong> preset on the left.</li>
+    <li>Click <kbd>Export Project…</kbd> (not "Export PCK/ZIP").</li>
+    <li>In the file dialog navigate to <code>res://export/</code> and save as
+      <code>BoomerShooter.app</code>. Godot will produce a
+      <code>BoomerShooter.zip</code> containing the <code>.app</code> bundle —
+      that is normal.</li>
+    <li>Wait for the export to finish. Check the Output panel for errors.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    In the <strong>FileSystem</strong> dock you should now see an <code>export/</code>
+    folder containing <code>BoomerShooter.zip</code>. To run it: open a
+    terminal, navigate to <code>boomer-shooter-game/export/</code>, unzip the archive
+    (<code>unzip BoomerShooter.zip</code>), then run
+    <code>open BoomerShooter.app</code>. The game should launch into the walkable grey
+    room outside the editor. If macOS shows a security warning, right-click the
+    <code>.app</code> → <kbd>Open</kbd> to bypass Gatekeeper for ad-hoc builds.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>What</th><th>Detail</th></tr>
+    <tr><td>Export templates</td><td>Downloaded and installed for Godot 4.6</td></tr>
+    <tr><td>export_presets.cfg</td><td>macOS preset, ad-hoc signing, Universal binary</td></tr>
+    <tr><td>export/BoomerShooter.zip</td><td>Packaged macOS .app bundle</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/export-macos-dev-build.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

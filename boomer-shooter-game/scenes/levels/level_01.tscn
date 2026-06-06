@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://1eh3mc3w2bsd"]
+
+[node name="Level01" type="Node3D" unique_id=1161356094]
+
+[node name="Floor" type="CSGBox3D" parent="." unique_id=1409246700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(20, 1, 20)
+
+[node name="WallNorth" type="CSGBox3D" parent="." unique_id=313992730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10)
+use_collision = true
+size = Vector3(20, 6, 1)
+
+[node name="WallSouth" type="CSGBox3D" parent="." unique_id=2016604011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 10)
+use_collision = true
+size = Vector3(20, 6, 1)
+
+[node name="WallEast" type="CSGBox3D" parent="." unique_id=150723979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3, 0)
+use_collision = true
+size = Vector3(1, 6, 20)
+
+[node name="WallWest" type="CSGBox3D" parent="." unique_id=908960881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3, 0)
+use_collision = true
+size = Vector3(1, 6, 20)
+
+[node name="Ceiling" type="CSGBox3D" parent="." unique_id=2063073873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 0)
+use_collision = true
+size = Vector3(20, 1, 20)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=711714351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+omni_range = 20.0

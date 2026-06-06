@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Assemble the Main Scene</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Assemble the Main Scene</h1>
+    <p class="meta">Godot 4.x editor task · est. 5 min · macOS</p>
+  </header>
+
+  <p>
+    You now have a player and a level as separate scenes. This tutorial creates
+    <code>scenes/main.tscn</code> — the root scene that instances both together — and
+    sets it as the project's entry point. After this step you will be able to press Play
+    and walk around the grey room.
+  </p>
+
+  <div class="callout">
+    <span class="label">What is scene instancing?</span>
+    In Godot, a scene can be placed inside another scene as an <em>instance</em>. The
+    instance is a live copy of that scene; editing the original updates every instance
+    automatically. This is how we reuse <code>player.tscn</code> and
+    <code>level_01.tscn</code> without duplicating their nodes.
+  </div>
+
+  <h2>Part 1 — Create main.tscn</h2>
+  <ol class="steps">
+    <li>In the top menu bar: <strong>Scene</strong> → <kbd>New Scene</kbd>.</li>
+    <li>In the <strong>Scene</strong> panel click <kbd>Other Node</kbd>, search for
+      <code>Node3D</code>, select it, and click <kbd>Create</kbd>.</li>
+    <li>Rename the root node <code>Main</code>.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd> → navigate to <code>res://scenes/</code>
+      and save as <code>main.tscn</code>.</li>
+  </ol>
+
+  <h2>Part 2 — Instance the level</h2>
+  <ol class="steps">
+    <li>With <code>Main</code> selected in the Scene panel, click the
+      <strong>chain-link icon</strong> at the top of the Scene panel
+      (<kbd>Instance Child Scene</kbd>), or go to <strong>Scene</strong> →
+      <kbd>Instantiate Child Scene…</kbd>.</li>
+    <li>Navigate to <code>res://scenes/levels/level_01.tscn</code> and click
+      <kbd>Open</kbd>. A <code>Level01</code> node appears as a child of
+      <code>Main</code>.</li>
+  </ol>
+
+  <h2>Part 3 — Instance the player</h2>
+  <ol class="steps">
+    <li>With <code>Main</code> selected again, use <kbd>Instance Child Scene…</kbd>
+      once more.</li>
+    <li>Navigate to <code>res://scenes/player/player.tscn</code> and click
+      <kbd>Open</kbd>. A <code>Player</code> node appears as a child of
+      <code>Main</code>.</li>
+    <li>The player spawns at the world origin (0, 0, 0) by default, which is on the
+      floor surface. Lift it slightly so it starts above the floor: with
+      <code>Player</code> selected, set <strong>Transform → Position → Y</strong> =
+      <code>1.0</code> in the Inspector.</li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>Part 4 — Set as the main (run) scene</h2>
+  <ol class="steps">
+    <li>Go to <strong>Project</strong> → <kbd>Project Settings…</kbd>.</li>
+    <li>In the left sidebar select <strong>Application → Run</strong>.</li>
+    <li>Click the folder icon next to <strong>Main Scene</strong> and select
+      <code>res://scenes/main.tscn</code>.</li>
+    <li>Close Project Settings.</li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Press the main <strong>Play</strong> button (▶) or <kbd>F5</kbd>. The game window
+    should appear in low-res letterboxed mode. The mouse cursor will be captured
+    immediately. You should be able to:
+    <ul>
+      <li>Look around with the mouse</li>
+      <li>Walk with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></li>
+      <li>Jump with <kbd>Space</kbd></li>
+      <li>Release the mouse with <kbd>Esc</kbd></li>
+    </ul>
+    If you fall through the floor, the CollisionShape3D on the Player or the CSG
+    collision on the Floor may be missing — go back and check those nodes.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>Main (Node3D)</td><td>—</td><td>new root scene</td></tr>
+    <tr><td>Level01</td><td>—</td><td>instanced from level_01.tscn</td></tr>
+    <tr><td>Player</td><td>Transform → Position → Y</td><td>1.0</td></tr>
+    <tr><td>Project Settings</td><td>Application → Run → Main Scene</td><td>res://scenes/main.tscn</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/assemble-main-scene.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

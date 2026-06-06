@@ -1,0 +1,52 @@
+class_name Health
+extends Node
+
+signal health_changed(current: int, max_health: int)
+signal died
+
+@export var max_health: int = 100
+var current_health: int
+var _is_dead: bool = false
+
+
+func _ready() -> void:
+	current_health = max_health
+
+
+func take_damage(amount: int) -> void:
+	# Guard: ignore non-positive damage
+	if amount <= 0:
+		return
+
+	# Guard: do not re-emit died signal if already dead
+	if _is_dead:
+		return
+
+	# Reduce health, clamped to min 0
+	current_health = max(0, current_health - amount)
+	emit_signal("health_changed", current_health, max_health)
+
+	# Check for death and emit once
+	if current_health == 0:
+		_is_dead = true
+		emit_signal("died")
+		if get_parent() != null:
+			Log.write("[Health] %s died" % get_parent().name)
+
+
+func heal(amount: int) -> void:
+	# Guard: ignore non-positive healing
+	if amount <= 0:
+		return
+
+	# Guard: do not heal when dead
+	if _is_dead:
+		return
+
+	# Increase health, clamped to max
+	current_health = min(max_health, current_health + amount)
+	emit_signal("health_changed", current_health, max_health)
+
+
+func is_dead() -> bool:
+	return _is_dead

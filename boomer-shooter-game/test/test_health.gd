@@ -1,0 +1,139 @@
+extends GutTest
+
+# Preload forces the script into scope regardless of class registry state.
+const HealthScript = preload("res://scripts/components/health.gd")
+
+
+func test_health_initializes_current_to_max() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	# After _ready, current_health should equal max_health
+	assert_eq(health.current_health, 100, "current_health should initialize to max_health")
+
+
+func test_take_damage_reduces_health() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	health.take_damage(30)
+	assert_eq(health.current_health, 70, "taking 30 damage from 100 should leave 70")
+
+
+func test_take_damage_clamps_at_zero() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	health.take_damage(200)
+	assert_eq(health.current_health, 0, "damage should clamp at 0, not go negative")
+
+
+func test_take_damage_emits_health_changed() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	watch_signals(health)
+	health.take_damage(30)
+	assert_signal_emitted(health, "health_changed", "health_changed should emit when taking damage")
+
+
+func test_take_damage_to_zero_emits_died() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	watch_signals(health)
+	health.take_damage(100)
+	assert_signal_emitted(health, "died", "died signal should emit when health reaches 0")
+
+
+func test_take_damage_after_death_does_not_re_emit_died() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	# First, bring health to 0
+	health.take_damage(100)
+	# Now watch signals for the second take_damage call
+	watch_signals(health)
+	health.take_damage(50)
+	assert_signal_not_emitted(health, "died", "died should not emit a second time after death")
+
+
+func test_take_damage_ignores_non_positive_amount() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	watch_signals(health)
+	health.take_damage(0)
+	health.take_damage(-5)
+	assert_signal_not_emitted(
+		health,
+		"health_changed",
+		"non-positive damage amounts should not emit signals"
+	)
+	assert_eq(health.current_health, 100, "health should remain unchanged")
+
+
+func test_heal_increases_health() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	health.take_damage(50)
+	health.heal(20)
+	assert_eq(health.current_health, 70, "healing 20 from 50 should give 70")
+
+
+func test_heal_clamps_at_max() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	health.take_damage(50)
+	health.heal(200)
+	assert_eq(health.current_health, 100, "heal should clamp at max_health")
+
+
+func test_heal_emits_health_changed() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	health.take_damage(50)
+	watch_signals(health)
+	health.heal(20)
+	assert_signal_emitted(health, "health_changed", "heal should emit health_changed")
+
+
+func test_heal_does_nothing_when_dead() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	health.take_damage(100)
+	watch_signals(health)
+	health.heal(50)
+	assert_eq(health.current_health, 0, "healing when dead should not increase health")
+	assert_signal_not_emitted(health, "health_changed", "healing when dead should not emit signals")
+
+
+func test_heal_ignores_non_positive_amount() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	health.take_damage(50)
+	watch_signals(health)
+	health.heal(0)
+	health.heal(-5)
+	assert_signal_not_emitted(health, "health_changed", "non-positive heal amounts should not emit")
+	assert_eq(health.current_health, 50, "health should remain unchanged")
+
+
+func test_is_dead_false_initially() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	assert_false(health.is_dead(), "is_dead should be false initially")
+
+
+func test_is_dead_true_after_lethal_damage() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	health.take_damage(100)
+	assert_true(health.is_dead(), "is_dead should be true after lethal damage")

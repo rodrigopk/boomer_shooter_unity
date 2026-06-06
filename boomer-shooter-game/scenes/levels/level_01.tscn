@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://1eh3mc3w2bsd"]
 
+[ext_resource type="PackedScene" uid="uid://dwsr0dkuq0pjr" path="res://scenes/enemies/enemy.tscn" id="1_m802k"]
+
 [node name="Level01" type="Node3D" unique_id=1161356094]
+
+[node name="Enemy" parent="." unique_id=1846793027 instance=ExtResource("1_m802k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -5)
 
 [node name="Floor" type="CSGBox3D" parent="." unique_id=1409246700]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)

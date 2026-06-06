@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Place the Enemy in the Level</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Place the Enemy in the Level</h1>
+    <p class="meta">Godot 4.x editor task · est. 3 min · macOS</p>
+  </header>
+
+  <p>
+    Add a Melee Chaser instance to <code>level_01.tscn</code> and verify the full combat
+    loop works — firing projectiles, taking damage, and enemy death.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    Tutorials 1–3 are complete:
+    <ul style="margin-top: 0.5rem;">
+      <li><code>projectile.tscn</code> is saved at <code>res://scenes/spells/projectile.tscn</code>.</li>
+      <li><code>enemy.tscn</code> is saved at <code>res://scenes/enemies/enemy.tscn</code>.</li>
+      <li>The player has a <code>Health</code> and <code>SpellCaster</code> component.</li>
+    </ul>
+  </div>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, double-click
+      <code>res://scenes/levels/level_01.tscn</code> to open it in the editor.</li>
+    <li>In the <strong>FileSystem</strong> dock, find <code>res://scenes/enemies/enemy.tscn</code>.
+      Drag it into the <strong>Scene</strong> panel onto the <code>Level01</code> node. An
+      <code>Enemy</code> instance appears as a child.</li>
+    <li>With the <code>Enemy</code> instance selected, use the <strong>Inspector</strong> →
+      <strong>Transform → Position</strong> to place it across the arena from the player's
+      start position. For the grey test room, try <code>X=0, Y=1, Z=-5</code>. (You can
+      adjust this later based on the level layout.)</li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+    <li><strong>Confirm player group:</strong> Open <code>res://scenes/player/player.tscn</code>.
+      Select the <code>Player</code> root node, go to the <strong>Node</strong> tab →
+      <strong>Groups</strong>, and confirm <code>player</code> is listed. If not, add it
+      now (type <code>player</code> and click <kbd>Add</kbd>).</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Press <kbd>F5</kbd> to run the project. You should see the enemy in the arena.
+    Walk toward it — it should start moving toward you when within ~15 units. Fire
+    Firebolt (left mouse button). Watch the <strong>Debugger → Output</strong> log:
+    <ul style="margin-top: 0.5rem;">
+      <li>First hit: <code>[Health] health_changed</code></li>
+      <li>Second hit: <code>[Health] Enemy died</code> → <code>[Enemy] Melee Chaser died</code>
+        and the enemy disappears.</li>
+    </ul>
+    <strong>Optional:</strong> Walk into the enemy without firing. After ~1 second of
+    contact, you should see <code>[Health] health_changed</code> for the player in the
+    logs or in <code>logs/game.log</code> (check the Debugger Output tab).
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Location</th><th>Change</th></tr>
+    <tr><td>level_01.tscn</td><td>Enemy instance added as child of Level01</td></tr>
+    <tr><td>Enemy instance</td><td>Transform → Position: approximately 0, 1, -5</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/place-enemy-in-level.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

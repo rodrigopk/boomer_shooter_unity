@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build the Projectile Scene</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build the Projectile Scene</h1>
+    <p class="meta">Godot 4.x editor task · est. 5 min · macOS</p>
+  </header>
+
+  <p>
+    Create <code>scenes/spells/projectile.tscn</code> — the shared <code>Area3D</code>
+    projectile scene used by all spells. The script <code>res://scenes/spells/projectile.gd</code>
+    already exists; you need to wire it up and configure collision layers.
+  </p>
+
+  <div class="callout warn">
+    <span class="label">Open the Week 2 worktree project</span>
+    All new scripts live in the worktree, not the main project. In Godot, go to
+    <strong>Project → Quit to Project Manager</strong> to return to the launcher, then click <kbd>Import</kbd> and navigate to:<br>
+    <code>/Users/rodrigo/Projects/boomer_shooter/.claude/worktrees/week-2-combat-core/boomer-shooter-game/project.godot</code><br>
+    Open that project. You should now see <code>res://scenes/spells/projectile.gd</code>
+    in the FileSystem dock. If the FileSystem dock shows it as missing, go to
+    <strong>Project → Reimport All</strong> (or press <kbd>Cmd+Shift+I</kbd>).
+  </div>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    The script <code>res://scenes/spells/projectile.gd</code> already exists in the
+    worktree project. You just need to create the <code>.tscn</code> scene, attach the
+    script, and configure collision layers.
+  </div>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, navigate to <code>res://scenes/</code>.
+      Right-click → <kbd>Create Folder…</kbd> and name it <code>spells</code>. (Skip this
+      step if the folder already exists.)</li>
+    <li>In the top menu bar: <strong>Scene</strong> → <kbd>New Scene</kbd>. In the
+      <strong>Scene</strong> panel click <kbd>Other Node</kbd>, search for
+      <code>Area3D</code>, select it, and click <kbd>Create</kbd>.</li>
+    <li>Double-click the new root node and rename it to <code>Projectile</code>.</li>
+    <li>With <code>Projectile</code> selected in the <strong>Inspector</strong>, scroll to
+      <strong>Node</strong> → <strong>Script</strong>. Click the folder icon and select
+      <code>res://scenes/spells/projectile.gd</code>.</li>
+    <li>Right-click <code>Projectile</code> in the Scene panel → <kbd>Add Child Node</kbd> →
+      search <code>MeshInstance3D</code> → <kbd>Create</kbd>. This is a placeholder mesh.
+      With <code>MeshInstance3D</code> selected, in the <strong>Inspector</strong> click
+      <strong>Mesh</strong> → <kbd>New SphereMesh</kbd>. Set <strong>Radius</strong> to
+      <code>0.1</code> and <strong>Height</strong> to <code>0.2</code>.</li>
+    <li>Right-click <code>Projectile</code> → <kbd>Add Child Node</kbd> →
+      search <code>CollisionShape3D</code> → <kbd>Create</kbd>. With it selected, in the
+      <strong>Inspector</strong> click <strong>Shape</strong> → <kbd>New SphereShape3D</kbd>.
+      Set <strong>Radius</strong> to <code>0.1</code>.</li>
+    <li>Select the root <code>Projectile</code> (Area3D). In the <strong>Inspector</strong> →
+      <strong>Collision</strong> section:
+      <ul>
+        <li><strong>Layer:</strong> Click the layer buttons to turn off layers 1, 2, 3 and
+          turn on <strong>layer 4 only</strong> (named <code>player_projectile</code>).</li>
+        <li><strong>Mask:</strong> Click to turn off layer 2 and 4, leaving
+          <strong>layers 1 and 3 on</strong> (named <code>world</code> and
+          <code>enemy</code>).</li>
+        <li><strong>Monitoring:</strong> Make sure it is <strong>ON</strong> (checked).</li>
+      </ul>
+    </li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd> → save as
+      <code>res://scenes/spells/projectile.tscn</code>.</li>
+    <li><strong>Assign to Firebolt:</strong> In the <strong>FileSystem</strong> dock open
+      <code>res://resources/spells/firebolt.tres</code>. In the <strong>Inspector</strong>
+      find <strong>Projectile Scene</strong> and drag <code>projectile.tscn</code> onto it.
+      Save with <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Press <kbd>F6</kbd> to run the current scene. The scene itself won't do anything yet.
+    Verify through the <strong>Scene</strong> panel that the <code>Projectile</code> node
+    has both a <code>MeshInstance3D</code> and <code>CollisionShape3D</code> as children.
+    In the <strong>Inspector</strong>, confirm that <strong>Collision → Layer</strong>
+    shows only layer 4 lit, and <strong>Mask</strong> shows layers 1 and 3 lit.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>Projectile (Area3D)</td><td>Script</td><td>res://scenes/spells/projectile.gd</td></tr>
+    <tr><td>Projectile</td><td>Collision → Layer</td><td>4 (player_projectile)</td></tr>
+    <tr><td>Projectile</td><td>Collision → Mask</td><td>1 (world) + 3 (enemy)</td></tr>
+    <tr><td>Projectile</td><td>Monitoring</td><td>On</td></tr>
+    <tr><td>MeshInstance3D</td><td>Mesh</td><td>SphereMesh (r=0.1, h=0.2)</td></tr>
+    <tr><td>CollisionShape3D</td><td>Shape</td><td>SphereShape3D (r=0.1)</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-projectile-scene.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

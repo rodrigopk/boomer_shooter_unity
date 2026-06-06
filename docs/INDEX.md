@@ -29,6 +29,9 @@ on every ADR create or status change.**
 | [0007](adr/0007-gut-for-testing.md) | Use GUT for testing, run from the command line | Accepted | 2026-06-04 |
 | [0008](adr/0008-lavish-axi-for-presented-docs-and-tutorials.md) | Use lavish-axi for presented docs and editor tutorials | Accepted | 2026-06-04 |
 | [0009](adr/0009-window-scaling-and-fullscreen-debug-windowed.md) | Window scaling + fullscreen-release / windowed-debug | Proposed | 2026-06-06 |
+| [0010](adr/0010-collision-layers-friendly-fire.md) | Collision layers for friendly-fire prevention | Proposed | 2026-06-06 |
+| [0011](adr/0011-player-hp-authority-game-state-and-health-component.md) | Player HP authority — game_state and health component | Proposed | 2026-06-06 |
+| [0012](adr/0012-spell-caster-component-pattern.md) | Spell-caster component pattern | Proposed | 2026-06-06 |
 
 ## Plans
 
@@ -39,6 +42,7 @@ the work it describes.
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |
+| [Week 2 — Combat Core](plans/week-2-combat-core.md) | Active |
 | [Window Scaling and Display Mode](plans/window-scaling-and-display-mode.md) | Implemented |
 
 ## Tooling

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Add Combat to the Player</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Add Combat to the Player</h1>
+    <p class="meta">Godot 4.x editor task · est. 8 min · macOS</p>
+  </header>
+
+  <p>
+    Give the <code>Player</code> a <code>Health</code> component and a
+    <code>SpellCaster</code> component so they can take damage and cast Firebolt. Also
+    set up the <code>GameState</code> connection and add the player to the
+    <code>player</code> group so enemies can find them.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    The scripts <code>res://scripts/components/health.gd</code> and
+    <code>res://scenes/player/spell_caster.gd</code> already exist. The Firebolt resource
+    exists at <code>res://resources/spells/firebolt.tres</code>. Open
+    <code>res://scenes/player/player.tscn</code> in the editor and have
+    <code>res://scenes/player/player.gd</code> open in the script editor.
+  </div>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+    <li><strong>Add Health component:</strong> In the <strong>Scene</strong> panel,
+      right-click the <code>Player</code> node → <kbd>Add Child Node</kbd> → search for
+      plain <code>Node</code> (not Node2D or Node3D) → <kbd>Create</kbd>. Rename it to
+      <code>Health</code>. With <code>Health</code> selected, set its <strong>Script</strong>
+      in the <strong>Inspector</strong> to <code>res://scripts/components/health.gd</code>.
+      Set <strong>Max Health</strong> to <code>100</code>.</li>
+    <li><strong>Add SpellCaster component:</strong> Right-click <code>Player</code> →
+      <kbd>Add Child Node</kbd> → search <code>Node3D</code> → <kbd>Create</kbd>. Rename it
+      to <code>SpellCaster</code>. Set its <strong>Script</strong> to
+      <code>res://scenes/player/spell_caster.gd</code>.</li>
+    <li><strong>Assign Firebolt:</strong> With <code>SpellCaster</code> selected in the
+      <strong>Inspector</strong>, find the <strong>Spell</strong> property. Drag
+      <code>res://resources/spells/firebolt.tres</code> onto it.</li>
+    <li><strong>Assign Muzzle:</strong> For the <strong>Muzzle</strong> property, drag the
+      <code>Camera3D</code> node from the <strong>Scene</strong> panel onto the
+      <strong>Muzzle</strong> field in the <strong>Inspector</strong>. This makes the
+      camera the spawn point and forward direction for projectiles.</li>
+    <li><strong>Set player collision layer:</strong> Select the root <code>Player</code> node.
+      In the <strong>Inspector</strong> → <strong>Collision</strong> section, set
+      <strong>Layer</strong> to <strong>layer 2 only</strong> (named <code>player</code>).
+      Set <strong>Mask</strong> to <strong>layer 1</strong> (named <code>world</code>) — the
+      player needs to collide with the world.</li>
+    <li><strong>Add player to the "player" group (scene group):</strong> With <code>Player</code>
+      selected, click the <strong>Node</strong> tab at the top of the <strong>Inspector</strong>
+      panel (next to "Inspector"). Select <strong>Groups</strong>. Type <code>player</code> in
+      the text field and click <kbd>Add</kbd>.<br><br>
+      Use a <em>scene group</em> (added here directly on the node) — not a global group. Scene
+      groups are stored in the <code>.tscn</code> file as a tag on the node and are found at
+      runtime by <code>get_first_node_in_group("player")</code> scanning the scene tree. Global
+      groups (Project Settings → Global Groups) add autocomplete, but are optional — the
+      runtime behaviour is identical. A scene group is all we need here.</li>
+    <li><strong>Wire GameState:</strong> In the script editor with
+      <code>res://scenes/player/player.gd</code> open, locate the <code>_ready()</code>
+      function. At the end of the function, add this line:
+      <pre><code>GameState.connect_to_player_health($Health)</code></pre>
+      Save the script with <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Press <kbd>F5</kbd> to run the project. Open the <strong>Debugger</strong> tab →
+    <strong>Output</strong>. You should see <code>[GameState] Connected to player Health</code>
+    in the log. Click the left mouse button — you should see
+    <code>[SpellCaster] Cast Firebolt</code> in the log. (The projectile.tscn scene must be
+    built first for the projectile to actually spawn and be visible.)
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>Health (child of Player)</td><td>Script</td><td>res://scripts/components/health.gd</td></tr>
+    <tr><td>Health</td><td>Max Health</td><td>100</td></tr>
+    <tr><td>SpellCaster (child of Player)</td><td>Script</td><td>res://scenes/player/spell_caster.gd</td></tr>
+    <tr><td>SpellCaster</td><td>Spell</td><td>firebolt.tres</td></tr>
+    <tr><td>SpellCaster</td><td>Muzzle</td><td>Camera3D</td></tr>
+    <tr><td>Player</td><td>Collision → Layer</td><td>2 (player)</td></tr>
+    <tr><td>Player</td><td>Collision → Mask</td><td>1 (world)</td></tr>
+    <tr><td>Player</td><td>Group</td><td>player</td></tr>
+    <tr><td colspan="3">In player.gd _ready(): add <code>GameState.connect_to_player_health($Health)</code></td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/add-combat-to-player.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

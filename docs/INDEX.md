@@ -28,6 +28,7 @@ on every ADR create or status change.**
 | [0006](adr/0006-macos-only-mvp-target.md) | Target macOS only for the MVP | Accepted | 2026-06-04 |
 | [0007](adr/0007-gut-for-testing.md) | Use GUT for testing, run from the command line | Accepted | 2026-06-04 |
 | [0008](adr/0008-lavish-axi-for-presented-docs-and-tutorials.md) | Use lavish-axi for presented docs and editor tutorials | Accepted | 2026-06-04 |
+| [0009](adr/0009-window-scaling-and-fullscreen-debug-windowed.md) | Window scaling + fullscreen-release / windowed-debug | Proposed | 2026-06-06 |
 
 ## Plans
 
@@ -38,6 +39,7 @@ the work it describes.
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |
+| [Window Scaling and Display Mode](plans/window-scaling-and-display-mode.md) | Implemented |
 
 ## Tooling
 

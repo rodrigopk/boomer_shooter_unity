@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://c5yxd0ohib34q"]
+
+[ext_resource type="PackedScene" uid="uid://c6evl5dxu0ip2" path="res://scenes/spells/projectile.tscn" id="1_b2j88"]
+[ext_resource type="Script" uid="uid://c4rfh4p7imqg4" path="res://scripts/data/spell_data.gd" id="1_spelldata"]
+
+[resource]
+script = ExtResource("1_spelldata")
+display_name = "Firebolt"
+mana_cost = 10
+damage = 25
+projectile_scene = ExtResource("1_b2j88")
+projectile_speed = 20.0
+cooldown = 0.4

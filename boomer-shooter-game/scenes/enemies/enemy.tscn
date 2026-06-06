@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://dwsr0dkuq0pjr"]
+
+[ext_resource type="Script" uid="uid://cibyybtovorp1" path="res://scenes/enemies/enemy.gd" id="1_6xk8f"]
+[ext_resource type="Resource" path="res://resources/enemies/melee_chaser.tres" id="2_8e3ao"]
+[ext_resource type="Texture2D" uid="uid://d3luer2ulxqim" path="res://icon.svg" id="3_38ino"]
+[ext_resource type="Script" uid="uid://b5d8bu3o782o5" path="res://scripts/components/health.gd" id="4_fcftc"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_38ino"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_fcftc"]
+radius = 0.6
+
+[node name="Enemy" type="CharacterBody3D" unique_id=1846793027]
+collision_layer = 4
+script = ExtResource("1_6xk8f")
+data = ExtResource("2_8e3ao")
+
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=2098483654]
+billboard = 1
+texture_filter = 0
+texture = ExtResource("3_38ino")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1575302383]
+shape = SubResource("CapsuleShape3D_38ino")
+
+[node name="Health" type="Node" parent="." unique_id=162895750]
+script = ExtResource("4_fcftc")
+
+[node name="Hitbox" type="Area3D" parent="." unique_id=1662246298]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=135863467]
+shape = SubResource("SphereShape3D_fcftc")
+debug_fill = false

@@ -1,12 +1,16 @@
 [gd_scene format=3 uid="uid://cugo03kdsgnkj"]
 
 [ext_resource type="Script" uid="uid://bvko3bblpu12b" path="res://scenes/player/player.gd" id="1_8afob"]
+[ext_resource type="Script" uid="uid://b5d8bu3o782o5" path="res://scripts/components/health.gd" id="2_dovo2"]
+[ext_resource type="Script" uid="uid://bmufvewlwn1m5" path="res://scenes/player/spell_caster.gd" id="3_lvxji"]
+[ext_resource type="Resource" uid="uid://c5yxd0ohib34q" path="res://resources/spells/firebolt.tres" id="4_p47bc"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8afob"]
 radius = 0.4
 height = 1.8
 
-[node name="Player" type="CharacterBody3D" unique_id=1757035039]
+[node name="Player" type="CharacterBody3D" unique_id=1757035039 groups=["player"]]
+collision_layer = 2
 script = ExtResource("1_8afob")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1420632311]
@@ -15,3 +19,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=196420592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_8afob")
+
+[node name="Health" type="Node" parent="." unique_id=746042417]
+script = ExtResource("2_dovo2")
+
+[node name="SpellCaster" type="Node3D" parent="." unique_id=159564506 node_paths=PackedStringArray("muzzle")]
+script = ExtResource("3_lvxji")
+spell = ExtResource("4_p47bc")
+muzzle = NodePath("../Camera3D")

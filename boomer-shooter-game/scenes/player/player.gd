@@ -18,6 +18,9 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	# Capture the cursor so mouse movement drives the camera instead of the OS pointer.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	
+	# Wire player health to GameState
+	GameState.connect_to_player_health($Health)
 
 
 func _unhandled_input(event: InputEvent) -> void:

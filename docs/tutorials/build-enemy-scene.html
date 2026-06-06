@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build the Melee Chaser Enemy Scene</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build the Melee Chaser Enemy Scene</h1>
+    <p class="meta">Godot 4.x editor task · est. 10 min · macOS</p>
+  </header>
+
+  <p>
+    Create <code>scenes/enemies/enemy.tscn</code> — a <code>CharacterBody3D</code> enemy
+    with a billboard sprite, a health component, and a melee hitbox for damaging the
+    player. The script <code>res://scenes/enemies/enemy.gd</code> and the resource
+    <code>res://resources/enemies/melee_chaser.tres</code> already exist.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    You need the Godot editor open with the boomer-shooter project loaded. The enemy
+    script and data resource already exist. You will need a placeholder enemy texture —
+    any small PNG will do. For testing, you can use Godot's built-in
+    <code>res://icon.svg</code> temporarily.
+  </div>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, right-click <code>res://scenes/</code> →
+      <kbd>Create Folder…</kbd> → name it <code>enemies</code>. (Skip if it already
+      exists.)</li>
+    <li>In the top menu bar: <strong>Scene</strong> → <kbd>New Scene</kbd>. In the
+      <strong>Scene</strong> panel click <kbd>Other Node</kbd>, search
+      <code>CharacterBody3D</code> → <kbd>Create</kbd>. Rename it to <code>Enemy</code>.</li>
+    <li>Set script: with <code>Enemy</code> selected, <strong>Inspector</strong> →
+      <strong>Script</strong> → select <code>res://scenes/enemies/enemy.gd</code>.</li>
+    <li><strong>Data resource:</strong> In the <strong>Inspector</strong> find
+      <strong>Data</strong> → drag <code>res://resources/enemies/melee_chaser.tres</code>
+      onto it.</li>
+    <li><strong>Add Sprite3D (billboard):</strong> Right-click <code>Enemy</code> →
+      <kbd>Add Child Node</kbd> → <code>Sprite3D</code> → <kbd>Create</kbd>. With
+      <code>Sprite3D</code> selected:
+      <ul>
+        <li><strong>Texture:</strong> Drag any placeholder PNG (e.g.
+          <code>res://icon.svg</code>) onto the <strong>Texture</strong> field.</li>
+        <li><strong>Billboard:</strong> Set to <strong>Enabled</strong> (mode
+          <code>Enabled</code>).</li>
+        <li><strong>Texture Filter:</strong> Set to <strong>Nearest</strong> (for the
+          retro pixel look).</li>
+        <li><strong>Pixel Size:</strong> Set to <code>0.01</code> (makes a 100px sprite
+          approximately 1 unit tall).</li>
+      </ul>
+    </li>
+    <li><strong>Add CollisionShape3D (body):</strong> Right-click <code>Enemy</code> →
+      <kbd>Add Child Node</kbd> → <code>CollisionShape3D</code> → <kbd>Create</kbd>.
+      <strong>Inspector</strong> → <strong>Shape</strong> → <kbd>New CapsuleShape3D</kbd>.
+      Set <strong>Radius</strong> to <code>0.4</code>, <strong>Height</strong> to
+      <code>1.8</code>.</li>
+    <li><strong>Set enemy collision:</strong> Select root <code>Enemy</code>.
+      <strong>Inspector</strong> → <strong>Collision</strong> →
+      <strong>Layer:</strong> turn off all except layer 3 (named <code>enemy</code>).
+      <strong>Mask:</strong> turn on layer 1 (world) only.</li>
+    <li><strong>Add Health component:</strong> Right-click <code>Enemy</code> →
+      <kbd>Add Child Node</kbd> → plain <code>Node</code> → <kbd>Create</kbd>. Rename to
+      <code>Health</code>. Set <strong>Script</strong> to
+      <code>res://scripts/components/health.gd</code>. (Max Health will be overridden from
+      EnemyData in <code>_ready()</code> — leave it at 100 for now.)</li>
+    <li><strong>Add Hitbox (melee contact area):</strong> Right-click <code>Enemy</code> →
+      <kbd>Add Child Node</kbd> → <code>Area3D</code> → <kbd>Create</kbd>. Rename to
+      <code>Hitbox</code>. Right-click <code>Hitbox</code> → <kbd>Add Child Node</kbd> →
+      <code>CollisionShape3D</code> → <kbd>Create</kbd>. Set its <strong>Shape</strong> to
+      <kbd>New SphereShape3D</kbd>, <strong>Radius</strong> <code>0.6</code> (slightly
+      larger than the body so contact triggers before visual overlap).
+      <ul>
+        <li>Select the <code>Hitbox</code> Area3D. <strong>Collision</strong> →
+          <strong>Layer:</strong> all off (hitbox doesn't need a layer).
+          <strong>Mask:</strong> layer 2 only (named <code>player</code>) so it detects
+          the player body.</li>
+        <li>Make sure <strong>Monitoring</strong> is <strong>ON</strong> (checked).</li>
+      </ul>
+    </li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd> → <code>res://scenes/enemies/enemy.tscn</code>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    In the <strong>Scene</strong> panel you should see:
+    <ul style="margin-top: 0.5rem;">
+      <li><code>Enemy (CharacterBody3D)</code> with children:
+        <ul>
+          <li><code>Sprite3D</code></li>
+          <li><code>CollisionShape3D</code></li>
+          <li><code>Health (Node)</code></li>
+          <li><code>Hitbox (Area3D)</code> with child <code>CollisionShape3D</code></li>
+        </ul>
+      </li>
+    </ul>
+    The enemy script should be attached to the root. No errors should appear in the Output tab.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>Enemy (CharacterBody3D)</td><td>Script</td><td>res://scenes/enemies/enemy.gd</td></tr>
+    <tr><td>Enemy</td><td>Data</td><td>melee_chaser.tres</td></tr>
+    <tr><td>Enemy</td><td>Collision → Layer</td><td>3 (enemy)</td></tr>
+    <tr><td>Enemy</td><td>Collision → Mask</td><td>1 (world)</td></tr>
+    <tr><td>Sprite3D</td><td>Texture</td><td>placeholder PNG</td></tr>
+    <tr><td>Sprite3D</td><td>Billboard</td><td>Enabled</td></tr>
+    <tr><td>Sprite3D</td><td>Texture Filter</td><td>Nearest</td></tr>
+    <tr><td>Sprite3D</td><td>Pixel Size</td><td>0.01</td></tr>
+    <tr><td>CollisionShape3D (body)</td><td>Shape</td><td>CapsuleShape3D r=0.4 h=1.8</td></tr>
+    <tr><td>Health (Node)</td><td>Script</td><td>health.gd</td></tr>
+    <tr><td>Hitbox (Area3D)</td><td>Collision → Layer</td><td>off</td></tr>
+    <tr><td>Hitbox</td><td>Collision → Mask</td><td>2 (player)</td></tr>
+    <tr><td>Hitbox</td><td>Monitoring</td><td>On</td></tr>
+    <tr><td>Hitbox/CollisionShape3D</td><td>Shape</td><td>SphereShape3D r=0.6</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-enemy-scene.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

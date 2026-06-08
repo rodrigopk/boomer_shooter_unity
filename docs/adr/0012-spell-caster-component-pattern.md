@@ -1,6 +1,6 @@
 # ADR-0012: Spell-caster component pattern
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-06-06
 
 ## Context

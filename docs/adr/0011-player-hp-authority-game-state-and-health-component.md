@@ -1,6 +1,6 @@
 # ADR-0011: Player HP authority — game_state and health component
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-06-06
 
 ## Context

@@ -8,3 +8,9 @@ extends Resource
 @export var detection_range: float = 0.0
 @export var sprite_texture: Texture2D
 @export var attack_projectile: PackedScene
+
+# Ranged-only fields (unused when attack_projectile is null).
+@export var attack_range: float = 0.0
+@export var preferred_distance: float = 0.0
+@export var attack_cooldown: float = 0.0
+@export var projectile_speed: float = 0.0

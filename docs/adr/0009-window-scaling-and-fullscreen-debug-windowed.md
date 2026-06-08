@@ -1,6 +1,6 @@
 # ADR-0009: Window scaling + fullscreen-release / windowed-debug
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-06-06
 
 ## Context

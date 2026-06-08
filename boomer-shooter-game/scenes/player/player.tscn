@@ -3,7 +3,9 @@
 [ext_resource type="Script" uid="uid://bvko3bblpu12b" path="res://scenes/player/player.gd" id="1_8afob"]
 [ext_resource type="Script" uid="uid://b5d8bu3o782o5" path="res://scripts/components/health.gd" id="2_dovo2"]
 [ext_resource type="Script" uid="uid://bmufvewlwn1m5" path="res://scenes/player/spell_caster.gd" id="3_lvxji"]
+[ext_resource type="Script" uid="uid://c4rfh4p7imqg4" path="res://scripts/data/spell_data.gd" id="4_75vfm"]
 [ext_resource type="Resource" uid="uid://c5yxd0ohib34q" path="res://resources/spells/firebolt.tres" id="4_p47bc"]
+[ext_resource type="Resource" uid="uid://lightning001" path="res://resources/spells/lightning.tres" id="6_0owmy"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8afob"]
 radius = 0.4
@@ -25,5 +27,5 @@ script = ExtResource("2_dovo2")
 
 [node name="SpellCaster" type="Node3D" parent="." unique_id=159564506 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("3_lvxji")
-spell = ExtResource("4_p47bc")
+spells = Array[ExtResource("4_75vfm")]([ExtResource("4_p47bc"), ExtResource("6_0owmy")])
 muzzle = NodePath("../Camera3D")

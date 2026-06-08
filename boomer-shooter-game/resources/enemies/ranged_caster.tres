@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://b5mpvj32tnd5j"]
+
+[ext_resource type="Script" uid="uid://dy0evoojybknu" path="res://scripts/data/enemy_data.gd" id="1_enemydata"]
+[ext_resource type="PackedScene" uid="uid://cfbcmnyvfxw6a" path="res://scenes/spells/enemy_projectile.tscn" id="1_yjh0g"]
+
+[resource]
+script = ExtResource("1_enemydata")
+display_name = "Ranged Caster"
+max_health = 30
+move_speed = 2.0
+damage = 15
+detection_range = 20.0
+attack_projectile = ExtResource("1_yjh0g")
+attack_range = 12.0
+preferred_distance = 8.0
+attack_cooldown = 2.0
+projectile_speed = 15.0

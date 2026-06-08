@@ -6,5 +6,9 @@ extends Node
 ## Emitted when an enemy's health reaches zero and it is about to free itself.
 signal enemy_died(enemy: Node)
 
-## Emitted when the player's health changes. Subscribed to by future HUD (Week 3).
 signal player_health_changed(current: int, max_health: int)
+signal player_mana_changed(current: int, max_mana: int)
+signal active_spell_changed(spell: Resource)
+signal objective_activated()
+signal level_exit_reached()
+signal player_died()

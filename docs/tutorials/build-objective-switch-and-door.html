@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build the Objective Switch, Door, and Level Exit</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build the Objective Switch, Door, and Level Exit</h1>
+    <p class="meta">Godot 4.x editor task · est. 20 min · macOS</p>
+  </header>
+
+  <p>
+    Create three interactive elements in <code>res://scenes/levels/level_01.tscn</code>:
+    an objective switch the player must activate, a door that blocks the path until the
+    switch is pressed, and a level exit that the player reaches after passing through
+    the open door. All three scripts already exist; you are wiring them together in the
+    scene.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    You need the Godot editor open with the boomer-shooter project loaded. The three
+    scripts already exist at <code>res://scripts/objective_switch.gd</code>,
+    <code>res://scripts/door.gd</code>, and <code>res://scripts/level_exit.gd</code>. You
+    will add these as root nodes and child nodes to the level, then position them to
+    create a simple objective flow: find the switch, press E, door opens, walk through
+    to the exit.
+  </div>
+
+  <h2>Section 1: Objective Switch</h2>
+  <p>
+    The objective switch is an <code>Area3D</code> trigger with a visible gold mesh and
+    a slightly larger collision volume. When the player is inside the collision volume
+    and presses <kbd>E</kbd>, the switch activates and signals the event bus.
+  </p>
+
+  <ol class="steps">
+    <li>Open <code>res://scenes/levels/level_01.tscn</code> in the Godot editor.</li>
+    <li>In the <strong>Scene</strong> panel, right-click <code>Level01</code> →
+      <kbd>Add Child Node</kbd> → <code>Area3D</code> → <kbd>Create</kbd>. Rename it to
+      <code>ObjectiveSwitch</code>.</li>
+    <li>With <code>ObjectiveSwitch</code> selected, in the <strong>Inspector</strong> →
+      <strong>Script</strong>, drag or select <code>res://scripts/objective_switch.gd</code>.</li>
+    <li><strong>Add mesh (visual):</strong> Right-click <code>ObjectiveSwitch</code> →
+      <kbd>Add Child Node</kbd> → <code>MeshInstance3D</code> → <kbd>Create</kbd>. Rename
+      it to <code>Mesh</code>. With <code>Mesh</code> selected:
+      <ul>
+        <li><strong>Mesh:</strong> <strong>Inspector</strong> → <strong>Mesh</strong> →
+          click the dropdown and select <kbd>New BoxMesh</kbd>.</li>
+        <li><strong>Size:</strong> Set <strong>Size X</strong>, <strong>Y</strong>,
+          <strong>Z</strong> all to <code>0.5</code>.</li>
+        <li><strong>Material:</strong> <strong>Inspector</strong> →
+          <strong>Surface Material Override</strong> → slot 0 → select
+          <kbd>New StandardMaterial3D</kbd>. Click it to open its inspector, then set
+          <strong>Albedo</strong> → <strong>Color</strong> to <code>#ffcc00</code> (bright
+          gold).</li>
+      </ul>
+    </li>
+    <li><strong>Add collision (trigger volume):</strong> Right-click
+      <code>ObjectiveSwitch</code> → <kbd>Add Child Node</kbd> →
+      <code>CollisionShape3D</code> → <kbd>Create</kbd>. With it selected:
+      <ul>
+        <li><strong>Shape:</strong> <strong>Inspector</strong> → <strong>Shape</strong> →
+          click the dropdown and select <kbd>New BoxShape3D</kbd>.</li>
+        <li><strong>Size:</strong> Set <strong>Size X</strong>, <strong>Y</strong>,
+          <strong>Z</strong> all to <code>0.8</code> (slightly larger than the mesh so
+          the trigger fires before visual contact).</li>
+      </ul>
+    </li>
+    <li><strong>Set collision layer and mask:</strong> Select the root
+      <code>ObjectiveSwitch</code> node. <strong>Inspector</strong> →
+      <strong>Collision</strong> section:
+      <ul>
+        <li><strong>Layer:</strong> Turn off all layers (set to <code>0</code>). This is
+          a sensor, so it doesn't occupy a layer.</li>
+        <li><strong>Mask:</strong> Turn ON only <strong>layer 2</strong> (the player
+          layer). Value should be <code>2</code>.</li>
+        <li><strong>Monitoring:</strong> Make sure it is <strong>ON</strong> (checked).</li>
+      </ul>
+    </li>
+    <li><strong>Position the switch:</strong> With <code>ObjectiveSwitch</code> selected,
+      <strong>Inspector</strong> → <strong>Transform</strong> → <strong>Position</strong>.
+      Set it somewhere in the level the player must reach. For example: <strong>X</strong>
+      = <code>-5</code>, <strong>Y</strong> = <code>0.5</code>, <strong>Z</strong> =
+      <code>-5</code>.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>Section 2: Door</h2>
+  <p>
+    The door is a <code>Node3D</code> container with a <code>CSGBox3D</code> child named
+    <strong>exactly</strong> <code>DoorMesh</code>. When the objective is activated, the
+    door script hides this child and disables its collision. <strong>The child name must
+    be exactly <code>DoorMesh</code></strong> or the script will not find it.
+  </p>
+
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel (level_01.tscn still open), right-click
+      <code>Level01</code> → <kbd>Add Child Node</kbd> → <code>Node3D</code> →
+      <kbd>Create</kbd>. Rename it to <code>Door</code>.</li>
+    <li>With <code>Door</code> selected, <strong>Inspector</strong> → <strong>Script</strong>,
+      select <code>res://scripts/door.gd</code>.</li>
+    <li><strong>Add the door mesh:</strong> Right-click <code>Door</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename it to
+      <strong><code>DoorMesh</code></strong> (this exact name is required by the script).
+    </li>
+    <li>With <code>DoorMesh</code> selected, <strong>Inspector</strong> →
+      <strong>Size</strong>. Set:
+      <ul>
+        <li><strong>Size X:</strong> <code>2</code></li>
+        <li><strong>Size Y:</strong> <code>3</code></li>
+        <li><strong>Size Z:</strong> <code>0.3</code></li>
+      </ul>
+    </li>
+    <li><strong>Enable collision on the door:</strong> <strong>Inspector</strong> →
+      <strong>Geometry</strong> → <strong>Use Collision</strong> → turn it ON (checked).
+    </li>
+    <li><strong>Optional visual polish:</strong> Add a material to make the door look
+      solid. With <code>DoorMesh</code> selected, <strong>Inspector</strong> →
+      <strong>Material</strong> → <strong>Material</strong> slot 0 → select
+      <kbd>New StandardMaterial3D</kbd>. Set <strong>Albedo</strong> → <strong>Color</strong>
+      to a dark grey or brown (e.g., <code>#664422</code>).</li>
+    <li><strong>Position the door:</strong> Select the root <code>Door</code> node.
+      <strong>Inspector</strong> → <strong>Transform</strong> → <strong>Position</strong>.
+      Place it in the gap between the switch area and the exit to block the path. For
+      example: <strong>X</strong> = <code>0</code>, <strong>Y</strong> = <code>1.5</code>,
+      <strong>Z</strong> = <code>-7</code>.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Important</span>
+    The child <code>CSGBox3D</code> <strong>must be named exactly <code>DoorMesh</code></strong>.
+    The <code>door.gd</code> script looks it up by this name. If you name it anything else
+    (e.g., <code>Mesh</code> or <code>CSGBox</code>), the door will not hide or disable
+    collision when the objective is activated.
+  </div>
+
+  <h2>Section 3: Level Exit</h2>
+  <p>
+    The level exit is an <code>Area3D</code> sensor with a bright green mesh. It arms
+    itself when the objective is activated and signals the event bus when the player walks
+    into it. This is how the game knows the level is complete.
+  </p>
+
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel, right-click <code>Level01</code> →
+      <kbd>Add Child Node</kbd> → <code>Area3D</code> → <kbd>Create</kbd>. Rename it to
+      <code>LevelExit</code>.</li>
+    <li>With <code>LevelExit</code> selected, <strong>Inspector</strong> → <strong>Script</strong>,
+      select <code>res://scripts/level_exit.gd</code>.</li>
+    <li><strong>Add exit mesh (visual):</strong> Right-click <code>LevelExit</code> →
+      <kbd>Add Child Node</kbd> → <code>MeshInstance3D</code> → <kbd>Create</kbd>. Rename
+      it to <code>Mesh</code>. With <code>Mesh</code> selected:
+      <ul>
+        <li><strong>Mesh:</strong> <strong>Inspector</strong> → <strong>Mesh</strong> →
+          <kbd>New BoxMesh</kbd>.</li>
+        <li><strong>Size:</strong> Set <strong>Size X</strong> = <code>2</code>,
+          <strong>Y</strong> = <code>3</code>, <strong>Z</strong> = <code>0.3</code>.</li>
+        <li><strong>Material:</strong> <strong>Surface Material Override</strong> → slot 0
+          → <kbd>New StandardMaterial3D</kbd>. Set <strong>Albedo</strong> →
+          <strong>Color</strong> to <code>#00cc44</code> (bright green) so the exit is
+          visually distinct.</li>
+      </ul>
+    </li>
+    <li><strong>Add collision (trigger volume):</strong> Right-click <code>LevelExit</code>
+      → <kbd>Add Child Node</kbd> → <code>CollisionShape3D</code> → <kbd>Create</kbd>.
+      With it selected:
+      <ul>
+        <li><strong>Shape:</strong> <strong>Inspector</strong> → <strong>Shape</strong> →
+          <kbd>New BoxShape3D</kbd>.</li>
+        <li><strong>Size:</strong> Set <strong>Size X</strong> = <code>2</code>,
+          <strong>Y</strong> = <code>3</code>, <strong>Z</strong> = <code>1</code>. (The
+          Z is 1 unit deep so the player has a trigger zone to walk through.)</li>
+      </ul>
+    </li>
+    <li><strong>Set collision layer and mask:</strong> Select the root <code>LevelExit</code>
+      node. <strong>Inspector</strong> → <strong>Collision</strong> section:
+      <ul>
+        <li><strong>Layer:</strong> Turn off all layers (set to <code>0</code>).</li>
+        <li><strong>Mask:</strong> Turn ON only <strong>layer 2</strong> (the player).
+          Value should be <code>2</code>.</li>
+        <li><strong>Monitoring:</strong> Make sure it is <strong>ON</strong> (checked).</li>
+      </ul>
+    </li>
+    <li><strong>Position the exit:</strong> Select <code>LevelExit</code>.
+      <strong>Inspector</strong> → <strong>Transform</strong> → <strong>Position</strong>.
+      Place it just past the door, at the end of the path. For example: <strong>X</strong>
+      = <code>0</code>, <strong>Y</strong> = <code>1.5</code>, <strong>Z</strong> =
+      <code>-9</code>.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">Verify</span>
+    Run the scene (<kbd>F5</kbd> with level_01.tscn active, or click <strong>Play</strong> →
+    <strong>Play Scene</strong>). Then:
+    <ul style="margin-top: 0.5rem;">
+      <li>Walk the player to the gold switch (ObjectiveSwitch).</li>
+      <li>Stand next to it and press <kbd>E</kbd>. The gold switch should stay (it does not
+        disappear), but the door should vanish.</li>
+      <li>Walk through the space where the door was and into the green exit portal.</li>
+      <li>Check the <strong>Output</strong> tab. You should see messages like:
+        <ul style="margin-top: 0.25rem;">
+          <li><code>[ObjectiveSwitch] Activated</code></li>
+          <li><code>[LevelExit] Player reached exit</code></li>
+          <li><code>[GameState] Level exit reached — run state: WON</code></li>
+        </ul>
+      </li>
+    </ul>
+    If you don't see these messages, or if the door doesn't disappear, check the node
+    names and script assignments in the Scene panel.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>ObjectiveSwitch (Area3D)</td><td>Script</td><td>res://scripts/objective_switch.gd</td></tr>
+    <tr><td>ObjectiveSwitch</td><td>Collision → Layer</td><td>0 (off)</td></tr>
+    <tr><td>ObjectiveSwitch</td><td>Collision → Mask</td><td>2 (player)</td></tr>
+    <tr><td>ObjectiveSwitch</td><td>Monitoring</td><td>On</td></tr>
+    <tr><td>ObjectiveSwitch</td><td>Transform → Position</td><td>(-5, 0.5, -5) or similar</td></tr>
+    <tr><td>ObjectiveSwitch/Mesh (MeshInstance3D)</td><td>Mesh</td><td>BoxMesh (0.5, 0.5, 0.5)</td></tr>
+    <tr><td>ObjectiveSwitch/Mesh</td><td>Material → Albedo Color</td><td>#ffcc00 (gold)</td></tr>
+    <tr><td>ObjectiveSwitch/CollisionShape3D</td><td>Shape</td><td>BoxShape3D (0.8, 0.8, 0.8)</td></tr>
+    <tr><td>Door (Node3D)</td><td>Script</td><td>res://scripts/door.gd</td></tr>
+    <tr><td>Door</td><td>Transform → Position</td><td>(0, 1.5, -7) or similar</td></tr>
+    <tr><td>Door/DoorMesh (CSGBox3D)</td><td>Size</td><td>(2, 3, 0.3)</td></tr>
+    <tr><td>Door/DoorMesh</td><td>Geometry → Use Collision</td><td>On</td></tr>
+    <tr><td>Door/DoorMesh</td><td>Material → Albedo Color</td><td>#664422 or similar (dark)</td></tr>
+    <tr><td>LevelExit (Area3D)</td><td>Script</td><td>res://scripts/level_exit.gd</td></tr>
+    <tr><td>LevelExit</td><td>Collision → Layer</td><td>0 (off)</td></tr>
+    <tr><td>LevelExit</td><td>Collision → Mask</td><td>2 (player)</td></tr>
+    <tr><td>LevelExit</td><td>Monitoring</td><td>On</td></tr>
+    <tr><td>LevelExit</td><td>Transform → Position</td><td>(0, 1.5, -9) or similar</td></tr>
+    <tr><td>LevelExit/Mesh (MeshInstance3D)</td><td>Mesh</td><td>BoxMesh (2, 3, 0.3)</td></tr>
+    <tr><td>LevelExit/Mesh</td><td>Material → Albedo Color</td><td>#00cc44 (green)</td></tr>
+    <tr><td>LevelExit/CollisionShape3D</td><td>Shape</td><td>BoxShape3D (2, 3, 1)</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-objective-switch-and-door.html</code>, annotate,
+    then the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

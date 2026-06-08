@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build a Mini-Level Blockout</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build a Mini-Level Blockout</h1>
+    <p class="meta">Godot 4.x editor task · est. 30 min · macOS</p>
+  </header>
+
+  <p>
+    Replace the current single-room test level in <code>res://scenes/levels/level_01.tscn</code>
+    with a proper traversable mini-level: a start room, a corridor, and a switch room
+    connected in a simple linear progression. You'll move the existing enemies, switch,
+    door, and exit to their new positions within the expanded geometry.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    You should have completed the previous three tutorials:
+    <ul style="margin-top: 0.5rem;">
+      <li>Build the HUD</li>
+      <li>Build the Ranged Caster Enemy Scene</li>
+      <li>Build the Objective Switch &amp; Door</li>
+    </ul>
+    Your <code>level_01.tscn</code> should already contain: <code>Enemy</code> (Melee Chaser),
+    <code>RangedCaster</code>, <code>ObjectiveSwitch</code>, <code>Door</code>, and
+    <code>LevelExit</code> nodes. You will keep these and rebuild the room geometry around them.
+  </div>
+
+  <h2>Level Layout Overview</h2>
+  <p>
+    The new level consists of three connected spaces:
+  </p>
+  <pre style="background: #f5f5f5; padding: 1rem; border-radius: 4px; font-size: 0.9rem; overflow-x: auto;">
+┌──────────────────┐
+│  [door]          │
+│  [LevelExit]     │
+│  Switch Room     │  ← ObjectiveSwitch is on the west side
+│ (switch room)    │
+└────────┬─────────┘
+         │
+      ┌──┴──┐
+      │Corr.│
+      │idor│
+      └──┬──┘
+         │
+┌────────┴─────────┐
+│  Start Room      │  ← Player spawns here
+│ (Melee Chaser)   │
+└──────────────────┘
+</pre>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+    <li>
+      <strong>Open level_01.tscn:</strong> In the <strong>FileSystem</strong> dock,
+      navigate to <code>res://scenes/levels/</code> and double-click
+      <code>level_01.tscn</code> to open it in the editor.
+    </li>
+
+    <li>
+      <strong>Delete the existing test room geometry:</strong> In the <strong>Scene</strong>
+      panel, expand <code>level_01</code>. Select and delete the following nodes:
+      <code>Floor</code>, <code>WallNorth</code>, <code>WallSouth</code>, <code>WallEast</code>,
+      <code>WallWest</code>, <code>Ceiling</code>, and <code>OmniLight3D</code>.
+      <span style="color: #666;">
+        Keep <code>Enemy</code>, <code>RangedCaster</code>, <code>ObjectiveSwitch</code>,
+        <code>Door</code>, and <code>LevelExit</code>.
+      </span>
+    </li>
+
+    <li>
+      <strong>Build Start Room — Floor:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>StartFloor</code>. In the <strong>Inspector</strong>:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, -0.25, 4)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(20, 0.5, 12)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Start Room — Ceiling:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>StartCeiling</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, 5.25, 4)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(20, 0.5, 12)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Start Room — Wall South:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>StartWallSouth</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, 2.5, 10)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(20, 5, 0.5)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Start Room — Wall East:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>StartWallEast</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(10, 2.5, 4)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(0.5, 5, 12)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Start Room — Wall West:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>StartWallWest</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(-10, 2.5, 4)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(0.5, 5, 12)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Start Room — North Wall East segment:</strong> The corridor opening is only
+      6 units wide, so you need wall pieces flanking it on both sides. Right-click
+      <code>level_01</code> → <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> →
+      <kbd>Create</kbd>. Rename to <code>StartWallNorthEast</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(6.5, 2.5, -2)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(7, 5, 0.5)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+      <span style="color: #666;">Fills the gap from X=3 (corridor edge) to X=10 (room corner).</span>
+    </li>
+
+    <li>
+      <strong>Build Start Room — North Wall West segment:</strong> Right-click
+      <code>level_01</code> → <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> →
+      <kbd>Create</kbd>. Rename to <code>StartWallNorthWest</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(-6.5, 2.5, -2)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(7, 5, 0.5)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+      <span style="color: #666;">Fills the gap from X=-10 to X=-3 (corridor edge).</span>
+    </li>
+
+    <li>
+      <strong>Build Corridor — Floor:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>CorridorFloor</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, -0.25, -4)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(6, 0.5, 8)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Corridor — Ceiling:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>CorridorCeiling</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, 5.25, -4)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(6, 0.5, 8)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Corridor — Wall East:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>CorridorWallEast</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(3, 2.5, -4)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(0.5, 5, 8)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Corridor — Wall West:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>CorridorWallWest</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(-3, 2.5, -4)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(0.5, 5, 8)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Switch Room — Floor:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>SwitchFloor</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, -0.25, -14)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(20, 0.5, 12)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Switch Room — Ceiling:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>SwitchCeiling</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, 5.25, -14)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(20, 0.5, 12)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Switch Room — Wall North:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>SwitchWallNorth</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, 2.5, -20)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(20, 5, 0.5)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Switch Room — Wall East:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>SwitchWallEast</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(10, 2.5, -14)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(0.5, 5, 12)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Switch Room — Wall West:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> → <kbd>Create</kbd>. Rename to
+      <code>SwitchWallWest</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(-10, 2.5, -14)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(0.5, 5, 12)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Switch Room — South Wall East segment:</strong> Same as the start room,
+      the switch room needs wall pieces flanking the corridor opening on its south face.
+      Right-click <code>level_01</code> → <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> →
+      <kbd>Create</kbd>. Rename to <code>SwitchWallSouthEast</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(6.5, 2.5, -8)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(7, 5, 0.5)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Build Switch Room — South Wall West segment:</strong> Right-click
+      <code>level_01</code> → <kbd>Add Child Node</kbd> → <code>CSGBox3D</code> →
+      <kbd>Create</kbd>. Rename to <code>SwitchWallSouthWest</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(-6.5, 2.5, -8)</code></li>
+        <li><strong>Transform → Scale:</strong> <code>(7, 5, 0.5)</code></li>
+        <li><strong>Collision → Use Collision:</strong> checked</li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Move Melee Chaser enemy:</strong> In the <strong>Scene</strong> panel,
+      select <code>Enemy</code> (the Melee Chaser). In the <strong>Inspector</strong>,
+      set <strong>Transform → Position</strong> to <code>(4, 1, 2)</code>.
+      <span style="color: #666;">
+        This places the melee enemy in the start room where the player encounters it first.
+      </span>
+    </li>
+
+    <li>
+      <strong>Move Ranged Caster enemy:</strong> In the <strong>Scene</strong> panel,
+      select <code>RangedCaster</code>. Set <strong>Transform → Position</strong> to
+      <code>(0, 1, -14)</code>.
+      <span style="color: #666;">
+        This places the ranged enemy in the centre of the switch room.
+      </span>
+    </li>
+
+    <li>
+      <strong>Move ObjectiveSwitch:</strong> In the <strong>Scene</strong> panel,
+      select <code>ObjectiveSwitch</code>. Set <strong>Transform → Position</strong> to
+      <code>(-6, 0.5, -14)</code>.
+      <span style="color: #666;">
+        This places the switch on the west side of the switch room, away from the door.
+      </span>
+    </li>
+
+    <li>
+      <strong>Move Door:</strong> In the <strong>Scene</strong> panel,
+      select <code>Door</code>. Set <strong>Transform → Position</strong> to
+      <code>(0, 1.5, -17)</code>.
+      <span style="color: #666;">
+        Positions the door 3 units south of the north wall, leaving an alcove behind it for the exit.
+      </span>
+    </li>
+
+    <li>
+      <strong>Move LevelExit:</strong> In the <strong>Scene</strong> panel,
+      select <code>LevelExit</code>. Set <strong>Transform → Position</strong> to
+      <code>(0, 1.5, -19)</code>.
+      <span style="color: #666;">
+        Places the exit portal in the alcove between the door (Z=-17) and the north wall (Z=-20), well inside the switch room.
+      </span>
+    </li>
+
+    <li>
+      <strong>Add StartRoom light:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>OmniLight3D</code> → <kbd>Create</kbd>. Rename to
+      <code>StartLight</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, 4, 4)</code></li>
+        <li><strong>Light → Omni Range:</strong> <code>18</code></li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Add Corridor light:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>OmniLight3D</code> → <kbd>Create</kbd>. Rename to
+      <code>CorridorLight</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, 3, -4)</code></li>
+        <li><strong>Light → Omni Range:</strong> <code>10</code></li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Add Switch Room light:</strong> Right-click <code>level_01</code> →
+      <kbd>Add Child Node</kbd> → <code>OmniLight3D</code> → <kbd>Create</kbd>. Rename to
+      <code>SwitchLight</code>. Set:
+      <ul>
+        <li><strong>Transform → Position:</strong> <code>(0, 4, -14)</code></li>
+        <li><strong>Light → Omni Range:</strong> <code>18</code></li>
+      </ul>
+    </li>
+
+    <li>
+      <strong>Save the scene:</strong> Press <kbd>Cmd</kbd> + <kbd>S</kbd>.
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Now test the level by running the game:
+    <ul style="margin-top: 0.5rem;">
+      <li>From the <strong>FileSystem</strong> dock, open <code>res://main.tscn</code> and
+        press <kbd>F5</kbd> (or <strong>Run</strong> → <kbd>Play</kbd>) to start the game.</li>
+      <li>You should spawn in the start room and see the Melee Chaser enemy.</li>
+      <li>Walk forward (or strafe) past the enemy and move into the corridor.</li>
+      <li>Continue north through the corridor into the switch room.</li>
+      <li>You should see the Ranged Caster enemy and a gold switch on the west side.</li>
+      <li>Press <kbd>E</kbd> on the switch to trigger the objective.</li>
+      <li>The door should disappear, allowing you to move north to the exit portal.</li>
+      <li>Step onto the exit portal — you should see <code>[GameState] Level exit reached — run state: WON</code> in the Output tab.</li>
+      <li>If anything is missing, misaligned, or not working, check the scene tree and node
+        positions against the steps above.</li>
+    </ul>
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Type</th><th>Position</th><th>Scale</th></tr>
+    <tr><td colspan="4"><strong>Start Room</strong></td></tr>
+    <tr><td>StartFloor</td><td>CSGBox3D</td><td>(0, -0.25, 4)</td><td>(20, 0.5, 12)</td></tr>
+    <tr><td>StartCeiling</td><td>CSGBox3D</td><td>(0, 5.25, 4)</td><td>(20, 0.5, 12)</td></tr>
+    <tr><td>StartWallSouth</td><td>CSGBox3D</td><td>(0, 2.5, 10)</td><td>(20, 5, 0.5)</td></tr>
+    <tr><td>StartWallEast</td><td>CSGBox3D</td><td>(10, 2.5, 4)</td><td>(0.5, 5, 12)</td></tr>
+    <tr><td>StartWallWest</td><td>CSGBox3D</td><td>(-10, 2.5, 4)</td><td>(0.5, 5, 12)</td></tr>
+    <tr><td>StartWallNorthEast</td><td>CSGBox3D</td><td>(6.5, 2.5, -2)</td><td>(7, 5, 0.5)</td></tr>
+    <tr><td>StartWallNorthWest</td><td>CSGBox3D</td><td>(-6.5, 2.5, -2)</td><td>(7, 5, 0.5)</td></tr>
+    <tr><td colspan="4"><strong>Corridor</strong></td></tr>
+    <tr><td>CorridorFloor</td><td>CSGBox3D</td><td>(0, -0.25, -4)</td><td>(6, 0.5, 8)</td></tr>
+    <tr><td>CorridorCeiling</td><td>CSGBox3D</td><td>(0, 5.25, -4)</td><td>(6, 0.5, 8)</td></tr>
+    <tr><td>CorridorWallEast</td><td>CSGBox3D</td><td>(3, 2.5, -4)</td><td>(0.5, 5, 8)</td></tr>
+    <tr><td>CorridorWallWest</td><td>CSGBox3D</td><td>(-3, 2.5, -4)</td><td>(0.5, 5, 8)</td></tr>
+    <tr><td colspan="4"><strong>Switch Room</strong></td></tr>
+    <tr><td>SwitchFloor</td><td>CSGBox3D</td><td>(0, -0.25, -14)</td><td>(20, 0.5, 12)</td></tr>
+    <tr><td>SwitchCeiling</td><td>CSGBox3D</td><td>(0, 5.25, -14)</td><td>(20, 0.5, 12)</td></tr>
+    <tr><td>SwitchWallNorth</td><td>CSGBox3D</td><td>(0, 2.5, -20)</td><td>(20, 5, 0.5)</td></tr>
+    <tr><td>SwitchWallEast</td><td>CSGBox3D</td><td>(10, 2.5, -14)</td><td>(0.5, 5, 12)</td></tr>
+    <tr><td>SwitchWallWest</td><td>CSGBox3D</td><td>(-10, 2.5, -14)</td><td>(0.5, 5, 12)</td></tr>
+    <tr><td>SwitchWallSouthEast</td><td>CSGBox3D</td><td>(6.5, 2.5, -8)</td><td>(7, 5, 0.5)</td></tr>
+    <tr><td>SwitchWallSouthWest</td><td>CSGBox3D</td><td>(-6.5, 2.5, -8)</td><td>(7, 5, 0.5)</td></tr>
+    <tr><td colspan="4"><strong>Existing nodes (repositioned)</strong></td></tr>
+    <tr><td>Enemy</td><td>CharacterBody3D</td><td>(4, 1, 2)</td><td>—</td></tr>
+    <tr><td>RangedCaster</td><td>Node3D</td><td>(0, 1, -14)</td><td>—</td></tr>
+    <tr><td>ObjectiveSwitch</td><td>Area3D</td><td>(-6, 0.5, -14)</td><td>—</td></tr>
+    <tr><td>Door</td><td>Node3D</td><td>(0, 1.5, -17)</td><td>—</td></tr>
+    <tr><td>LevelExit</td><td>Area3D</td><td>(0, 1.5, -19)</td><td>—</td></tr>
+    <tr><td colspan="4"><strong>Lighting</strong></td></tr>
+    <tr><td>StartLight</td><td>OmniLight3D</td><td>(0, 4, 4)</td><td>range=18</td></tr>
+    <tr><td>CorridorLight</td><td>OmniLight3D</td><td>(0, 3, -4)</td><td>range=10</td></tr>
+    <tr><td>SwitchLight</td><td>OmniLight3D</td><td>(0, 4, -14)</td><td>range=18</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-mini-level-blockout.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

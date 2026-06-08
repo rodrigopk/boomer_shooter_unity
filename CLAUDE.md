@@ -146,5 +146,8 @@ We present output through **`lavish-axi`** (see `docs/tooling/lavish-axi.md`,
   into the gitignored `.lavish/`, runs the lavish annotate/poll loop, and folds feedback
   back into the markdown. Trivial replies stay in the terminal; fall back to markdown when
   lavish or a browser isn't available.
+- **ADR drafts and plans MUST always be presented via lavish before implementation
+  begins.** After writing the markdown, immediately render it, open it with `lavish-axi`,
+  and poll for feedback. Do not proceed to code until the human has approved via lavish.
 - **Godot-editor instructions** are authored as **committed self-contained HTML tutorials**
   in `docs/tutorials/`, using the shared `_theme.css` (no CDN).

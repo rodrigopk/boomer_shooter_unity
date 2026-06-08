@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://bn3pshri6g4g7"]
+
+[ext_resource type="Script" uid="uid://bhy5s510l7ise" path="res://scenes/ui/hud.gd" id="1_kw0id"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kw0id"]
+bg_color = Color(0.8, 0.13333334, 0.13333334, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_atyv1"]
+bg_color = Color(0.26666668, 0.46666667, 1, 1)
+
+[node name="Hud" type="CanvasLayer" unique_id=107280949]
+script = ExtResource("1_kw0id")
+
+[node name="Control" type="Control" parent="." unique_id=792985403]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HealthBar" type="ProgressBar" parent="Control" unique_id=1470285689]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 158.0
+offset_bottom = 35.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
+theme_override_styles/fill = SubResource("StyleBoxFlat_kw0id")
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="Control" unique_id=762678132]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 37.0
+offset_right = 78.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.8, 0.13333334, 0.13333334, 1)
+text = "100 / 100"
+
+[node name="ManaBar" type="ProgressBar" parent="Control" unique_id=1287764824]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 70.0
+offset_right = 158.0
+offset_bottom = 97.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
+theme_override_styles/fill = SubResource("StyleBoxFlat_atyv1")
+value = 100.0
+show_percentage = false
+
+[node name="ManaLabel" type="Label" parent="Control" unique_id=264101550]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 100.0
+offset_right = 78.0
+offset_bottom = 123.0
+theme_override_colors/font_color = Color(0.26666668, 0.46666667, 1, 1)
+text = "100 / 100"
+
+[node name="SpellIcon" type="TextureRect" parent="Control" unique_id=924227858]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 8.0
+offset_right = 528.0
+offset_bottom = 56.0
+mouse_filter = 2

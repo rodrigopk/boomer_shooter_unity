@@ -1,42 +1,157 @@
 [gd_scene format=3 uid="uid://1eh3mc3w2bsd"]
 
 [ext_resource type="PackedScene" uid="uid://dwsr0dkuq0pjr" path="res://scenes/enemies/enemy.tscn" id="1_m802k"]
+[ext_resource type="Resource" uid="uid://b5mpvj32tnd5j" path="res://resources/enemies/ranged_caster.tres" id="2_i2aat"]
+[ext_resource type="Script" uid="uid://dnwyccd1rga80" path="res://scripts/objective_switch.gd" id="3_2djvx"]
+[ext_resource type="Script" uid="uid://ny5y3mrjyvph" path="res://scripts/door.gd" id="4_uvc87"]
+[ext_resource type="Script" uid="uid://ch2xwh6v0ubn" path="res://scripts/level_exit.gd" id="5_qdh5e"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_uvc87"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qdh5e"]
+albedo_color = Color(1, 0.8, 0, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2djvx"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_50wog"]
+albedo_color = Color(0.4, 0.26666668, 0.13333334, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qdh5e"]
+size = Vector3(2, 3, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ey3t"]
+albedo_color = Color(0, 0.8, 0.26666668, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t0hvh"]
+size = Vector3(2, 3, 1)
 
 [node name="Level01" type="Node3D" unique_id=1161356094]
 
-[node name="Enemy" parent="." unique_id=1846793027 instance=ExtResource("1_m802k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -5)
+[node name="MeleeEnemy" parent="." unique_id=1846793027 instance=ExtResource("1_m802k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 2)
 
-[node name="Floor" type="CSGBox3D" parent="." unique_id=1409246700]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+[node name="RangedEnemy" parent="." unique_id=549288382 instance=ExtResource("1_m802k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -14)
+data = ExtResource("2_i2aat")
+
+[node name="ObjectiveSwitch" type="Area3D" parent="." unique_id=1300504717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, -14)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("3_2djvx")
+
+[node name="Mesh" type="MeshInstance3D" parent="ObjectiveSwitch" unique_id=718612043]
+mesh = SubResource("BoxMesh_uvc87")
+surface_material_override/0 = SubResource("StandardMaterial3D_qdh5e")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ObjectiveSwitch" unique_id=1170655051]
+shape = SubResource("BoxShape3D_2djvx")
+
+[node name="Door" type="Node3D" parent="." unique_id=1459854305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17)
+script = ExtResource("4_uvc87")
+
+[node name="DoorMesh" type="CSGBox3D" parent="Door" unique_id=1267864033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 use_collision = true
-size = Vector3(20, 1, 20)
+size = Vector3(2, 3, 0.3)
+material = SubResource("StandardMaterial3D_50wog")
 
-[node name="WallNorth" type="CSGBox3D" parent="." unique_id=313992730]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10)
+[node name="LevelExit" type="Area3D" parent="." unique_id=866371458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -19)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_qdh5e")
+
+[node name="Mesh" type="MeshInstance3D" parent="LevelExit" unique_id=89808391]
+mesh = SubResource("BoxMesh_qdh5e")
+surface_material_override/0 = SubResource("StandardMaterial3D_1ey3t")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LevelExit" unique_id=1700429219]
+shape = SubResource("BoxShape3D_t0hvh")
+
+[node name="StartFloor" type="CSGBox3D" parent="." unique_id=1853379722]
+transform = Transform3D(20, 0, 0, 0, 0.5, 0, 0, 0, 12, 0, -0.25, 4)
 use_collision = true
-size = Vector3(20, 6, 1)
 
-[node name="WallSouth" type="CSGBox3D" parent="." unique_id=2016604011]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 10)
+[node name="StartCeiling" type="CSGBox3D" parent="." unique_id=1817334696]
+transform = Transform3D(20, 0, 0, 0, 0.5, 0, 0, 0, 12, 0, 5.25, 4)
 use_collision = true
-size = Vector3(20, 6, 1)
 
-[node name="WallEast" type="CSGBox3D" parent="." unique_id=150723979]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3, 0)
+[node name="StartWallSouth" type="CSGBox3D" parent="." unique_id=1801535466]
+transform = Transform3D(20, 0, 0, 0, 5, 0, 0, 0, 0.5, 0, 2.5, 10)
 use_collision = true
-size = Vector3(1, 6, 20)
 
-[node name="WallWest" type="CSGBox3D" parent="." unique_id=908960881]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3, 0)
+[node name="StartWallEast" type="CSGBox3D" parent="." unique_id=31503020]
+transform = Transform3D(0.5, 0, 0, 0, 5, 0, 0, 0, 12, 10, 2.5, 4)
 use_collision = true
-size = Vector3(1, 6, 20)
 
-[node name="Ceiling" type="CSGBox3D" parent="." unique_id=2063073873]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 0)
+[node name="StartWallWest" type="CSGBox3D" parent="." unique_id=1283996804]
+transform = Transform3D(0.5, 0, 0, 0, 5, 0, 0, 0, 12, -10, 2.5, 4)
 use_collision = true
-size = Vector3(20, 1, 20)
 
-[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=711714351]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
-omni_range = 20.0
+[node name="StartWallNorthEast" type="CSGBox3D" parent="." unique_id=313471350]
+transform = Transform3D(7, 0, 0, 0, 5, 0, 0, 0, 0.5, 6.5, 2.5, -2)
+use_collision = true
+
+[node name="StartWallNorthWest" type="CSGBox3D" parent="." unique_id=274174667]
+transform = Transform3D(7, 0, 0, 0, 5, 0, 0, 0, 0.5, -6.5, 2.5, -2)
+use_collision = true
+
+[node name="CorridorFloor" type="CSGBox3D" parent="." unique_id=1405821979]
+transform = Transform3D(6, 0, 0, 0, 0.5, 0, 0, 0, 8, 0, -0.25, -4)
+use_collision = true
+
+[node name="CorridorCeiling" type="CSGBox3D" parent="." unique_id=635028810]
+transform = Transform3D(6, 0, 0, 0, 0.5, 0, 0, 0, 8, 0, 5.25, -4)
+use_collision = true
+
+[node name="CorridorWallEast" type="CSGBox3D" parent="." unique_id=746087316]
+transform = Transform3D(0.5, 0, 0, 0, 5, 0, 0, 0, 8, 3, 2.5, -4)
+use_collision = true
+
+[node name="CorridorWallWest" type="CSGBox3D" parent="." unique_id=1000316645]
+transform = Transform3D(0.5, 0, 0, 0, 5, 0, 0, 0, 8, -3, 2.5, -4)
+use_collision = true
+
+[node name="SwitchFloor" type="CSGBox3D" parent="." unique_id=255411902]
+transform = Transform3D(20, 0, 0, 0, 0.5, 0, 0, 0, 12, 0, -0.25, -14)
+use_collision = true
+
+[node name="SwitchCeiling" type="CSGBox3D" parent="." unique_id=842979207]
+transform = Transform3D(20, 0, 0, 0, 0.5, 0, 0, 0, 12, 0, 5.25, -14)
+use_collision = true
+
+[node name="SwitchWallNorth" type="CSGBox3D" parent="." unique_id=711903361]
+transform = Transform3D(20, 0, 0, 0, 5, 0, 0, 0, 0.5, 0, 2.5, -20)
+use_collision = true
+
+[node name="SwitchWallEast" type="CSGBox3D" parent="." unique_id=1624186449]
+transform = Transform3D(0.5, 0, 0, 0, 5, 0, 0, 0, 12, 10, 2.5, -14)
+use_collision = true
+
+[node name="SwitchWallWest" type="CSGBox3D" parent="." unique_id=787605783]
+transform = Transform3D(0.5, 0, 0, 0, 5, 0, 0, 0, 12, -10, 2.5, -14)
+use_collision = true
+
+[node name="SwitchWallSouthEast" type="CSGBox3D" parent="." unique_id=311535902]
+transform = Transform3D(7, 0, 0, 0, 5, 0, 0, 0, 0.5, 6.5, 2.5, -8)
+use_collision = true
+
+[node name="SwitchWallSouthWest" type="CSGBox3D" parent="." unique_id=1564610793]
+transform = Transform3D(7, 0, 0, 0, 5, 0, 0, 0, 0.5, -6.5, 2.5, -8)
+use_collision = true
+
+[node name="StartLight" type="OmniLight3D" parent="." unique_id=1306486689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 4)
+omni_range = 18.0
+
+[node name="CorridorLight" type="OmniLight3D" parent="." unique_id=1691680970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4)
+omni_range = 10.0
+
+[node name="SwitchLight" type="OmniLight3D" parent="." unique_id=306856514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -14)
+omni_range = 18.0

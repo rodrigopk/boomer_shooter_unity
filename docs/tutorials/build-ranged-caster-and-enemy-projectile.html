@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build Ranged Caster and Enemy Projectile</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build Ranged Caster and Enemy Projectile</h1>
+    <p class="meta">Godot 4.x editor task · est. 15 min · macOS</p>
+  </header>
+
+  <p>
+    Create <code>enemy_projectile.tscn</code> — an <code>Area3D</code> projectile scene
+    that differs from the player's <code>projectile.tscn</code> in collision setup and
+    appearance — then assign it to the <code>ranged_caster.tres</code> enemy resource,
+    and place a Ranged Caster in <code>level_01.tscn</code>. The script
+    <code>res://scenes/spells/projectile.gd</code> and resource
+    <code>res://resources/enemies/ranged_caster.tres</code> already exist.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    You need the Godot editor open with the boomer-shooter project loaded. You should
+    have already built <code>enemy.tscn</code> (the generic enemy scene) and placed a
+    Melee Chaser in <code>level_01.tscn</code>. In this tutorial you will: (1) create
+    the enemy projectile scene, (2) wire it into the ranged caster data resource, and
+    (3) place a Ranged Caster instance in the level.
+  </div>
+
+  <h2>Part 1: Create enemy_projectile.tscn</h2>
+
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, navigate to <code>res://scenes/spells/</code>.
+      (It should already exist from the player projectile.)</li>
+    <li>In the top menu bar: <strong>Scene</strong> → <kbd>New Scene</kbd>. In the
+      <strong>Scene</strong> panel click <kbd>Other Node</kbd>, search
+      <code>Area3D</code> → <kbd>Create</kbd>. Rename it to <code>EnemyProjectile</code>.</li>
+    <li>Set script: with <code>EnemyProjectile</code> selected, <strong>Inspector</strong> →
+      <strong>Script</strong> → select <code>res://scenes/spells/projectile.gd</code>. (This
+      reuses the same script as player projectiles; the collision layers determine
+      which targets it hits.)</li>
+    <li><strong>Add visual mesh:</strong> Right-click <code>EnemyProjectile</code> →
+      <kbd>Add Child Node</kbd> → <code>MeshInstance3D</code> → <kbd>Create</kbd>. With
+      <code>MeshInstance3D</code> selected:
+      <ul>
+        <li><strong>Mesh:</strong> <strong>Inspector</strong> → <strong>Mesh</strong> →
+          <kbd>New SphereMesh</kbd>. Then click the SphereMesh to expand it:
+          <strong>Radius</strong> <code>0.1</code>, <strong>Height</strong>
+          <code>0.2</code>.</li>
+        <li><strong>Material:</strong> <strong>Inspector</strong> →
+          <strong>Material Override</strong> → <kbd>New StandardMaterial3D</kbd>. Click
+          the material to expand it. Find <strong>Albedo</strong> →
+          <strong>Color</strong> and set it to orange: <code>#ff8800</code>. (Orange
+          helps players visually distinguish enemy projectiles from player ones.)</li>
+      </ul>
+    </li>
+    <li><strong>Add CollisionShape3D:</strong> Right-click <code>EnemyProjectile</code> →
+      <kbd>Add Child Node</kbd> → <code>CollisionShape3D</code> → <kbd>Create</kbd>.
+      <strong>Inspector</strong> → <strong>Shape</strong> → <kbd>New SphereShape3D</kbd>.
+      Set <strong>Radius</strong> to <code>0.1</code> (matches the mesh radius).</li>
+    <li><strong>Set collision layer and mask:</strong> Select root
+      <code>EnemyProjectile</code>. <strong>Inspector</strong> →
+      <strong>Collision</strong> section.
+      <ul>
+        <li><strong>Layer:</strong> Turn <strong>off</strong> all layers except
+          <strong>layer 5</strong> (named <code>enemy_projectile</code>). Only layer 5
+          should be checked. (This places the projectile on the enemy_projectile layer.)</li>
+        <li><strong>Mask:</strong> Turn <strong>on</strong> <strong>layer 1</strong>
+          (world) and <strong>layer 2</strong> (player) only. Layers 3, 4, 5 should be
+          off. (This makes the projectile collide with world geometry and the player.)</li>
+      </ul>
+    </li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd> → <code>res://scenes/spells/enemy_projectile.tscn</code>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Collision layers explained</span>
+    Godot stores collision layers as bitmasks. Layer checkboxes map to bit positions:
+    <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+      <li>Layer 1 (world) = bit value 1</li>
+      <li>Layer 2 (player) = bit value 2</li>
+      <li>Layer 3 (enemy) = bit value 4</li>
+      <li>Layer 4 (player_projectile) = bit value 8</li>
+      <li>Layer 5 (enemy_projectile) = bit value 16</li>
+    </ul>
+    When you turn on only layer 5 in the Layer row, Godot shows <code>16</code> in the
+    field. When you turn on layers 1 and 2 in the Mask row, Godot shows <code>3</code>
+    (because 1 + 2 = 3). <strong>This is the most common setup mistake.</strong> If your
+    enemy projectiles pass through the player without collision, check that Layer is
+    <code>16</code> and Mask is <code>3</code>.
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Verify Part 1</span>
+    In the <strong>Scene</strong> panel you should see:
+    <ul style="margin-top: 0.5rem;">
+      <li><code>EnemyProjectile (Area3D)</code> with children:
+        <ul>
+          <li><code>MeshInstance3D</code> (with orange sphere mesh)</li>
+          <li><code>CollisionShape3D</code> (with SphereShape3D)</li>
+        </ul>
+      </li>
+    </ul>
+    In the <strong>Inspector</strong> with <code>EnemyProjectile</code> selected, verify
+    <strong>Collision</strong> → <strong>Layer</strong> shows <code>16</code> and
+    <strong>Mask</strong> shows <code>3</code>.
+  </div>
+
+  <h2>Part 2: Assign enemy_projectile.tscn to ranged_caster.tres</h2>
+
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, navigate to
+      <code>res://resources/enemies/</code> and double-click
+      <code>ranged_caster.tres</code>. It opens in the <strong>Inspector</strong>.</li>
+    <li>Scroll down to find the <strong>Attack Projectile</strong> field. It is currently
+      empty (a PackedScene slot waiting for a scene reference).</li>
+    <li>Drag <code>res://scenes/spells/enemy_projectile.tscn</code> from the
+      <strong>FileSystem</strong> dock into the <strong>Attack Projectile</strong> field.
+      (Alternatively, click the field and use the scene picker dialog.)</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify Part 2</span>
+    With <code>ranged_caster.tres</code> still open in the Inspector, the
+    <strong>Attack Projectile</strong> field should now show
+    <code>res://scenes/spells/enemy_projectile.tscn</code>.
+  </div>
+
+  <h2>Part 3: Place a Ranged Caster in level_01.tscn</h2>
+
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, navigate to
+      <code>res://scenes/levels/</code> and double-click
+      <code>level_01.tscn</code> to open it for editing.</li>
+    <li>In the <strong>Scene</strong> panel, right-click <code>Level01</code> (the root
+      node) → <kbd>Instantiate Child Scene</kbd>. A file picker appears. Select
+      <code>res://scenes/enemies/enemy.tscn</code>. A new <code>enemy</code> child node
+      appears. Rename it to <code>RangedCaster</code>.</li>
+    <li>With <code>RangedCaster</code> selected, go to the <strong>Inspector</strong> →
+      <strong>Data</strong> field. Drag <code>res://resources/enemies/ranged_caster.tres</code>
+      from the <strong>FileSystem</strong> onto the <strong>Data</strong> field.</li>
+    <li><strong>Set transform:</strong> With <code>RangedCaster</code> still selected, in
+      the <strong>Inspector</strong> find <strong>Transform</strong> →
+      <strong>Position</strong>. Set:
+      <ul>
+        <li><strong>X</strong> <code>5</code></li>
+        <li><strong>Y</strong> <code>1</code></li>
+        <li><strong>Z</strong> <code>-3</code></li>
+      </ul>
+      (This places it away from the Melee Chaser at (0, 1, -5), giving it room to
+      maintain its preferred 8-unit distance from the player.)</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify Part 3</span>
+    With <code>level_01.tscn</code> open in the editor:
+    <ul style="margin-top: 0.5rem;">
+      <li>You should see two enemy instances in the <strong>Scene</strong> panel under
+        <code>Level01</code>: the <code>MeleeChasen</code> (or similar) and the new
+        <code>RangedCaster</code>.</li>
+      <li>In the 3D viewport, you should see two billboard sprites in the level — one at
+        the original melee chaser spawn, and one at (5, 1, -3).</li>
+      <li>The ranged caster's <strong>Data</strong> field should show
+        <code>res://resources/enemies/ranged_caster.tres</code>.</li>
+    </ul>
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>File / Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>enemy_projectile.tscn (new)</td><td>Root node type</td><td>Area3D named EnemyProjectile</td></tr>
+    <tr><td>EnemyProjectile</td><td>Script</td><td>res://scenes/spells/projectile.gd</td></tr>
+    <tr><td>EnemyProjectile</td><td>Collision → Layer</td><td>16 (layer 5 only)</td></tr>
+    <tr><td>EnemyProjectile</td><td>Collision → Mask</td><td>3 (layers 1 + 2)</td></tr>
+    <tr><td>MeshInstance3D</td><td>Mesh</td><td>SphereMesh r=0.1 h=0.2</td></tr>
+    <tr><td>MeshInstance3D</td><td>Material Override → Albedo Color</td><td>#ff8800 (orange)</td></tr>
+    <tr><td>CollisionShape3D</td><td>Shape</td><td>SphereShape3D r=0.1</td></tr>
+    <tr><td>ranged_caster.tres</td><td>Attack Projectile</td><td>res://scenes/spells/enemy_projectile.tscn</td></tr>
+    <tr><td>RangedCaster (in level_01)</td><td>Data</td><td>res://resources/enemies/ranged_caster.tres</td></tr>
+    <tr><td>RangedCaster</td><td>Transform → Position</td><td>X=5, Y=1, Z=-3</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-ranged-caster-and-enemy-projectile.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

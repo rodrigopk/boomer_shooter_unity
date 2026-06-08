@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build the HUD Scene</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build the HUD Scene</h1>
+    <p class="meta">Godot 4.x editor task · est. 15 min · macOS</p>
+  </header>
+
+  <p>
+    Create <code>scenes/ui/hud.tscn</code> — a <code>CanvasLayer</code> with health, mana,
+    and spell icon displays. The script <code>res://scenes/ui/hud.gd</code> already exists
+    and expects specific node paths and properties. You'll also update the
+    <code>SpellCaster</code> component in the player scene to use a spell array instead of
+    a single spell.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    You need the Godot editor open with the boomer-shooter project loaded. The HUD script
+    already exists at <code>res://scenes/ui/hud.gd</code>, and the spell resources
+    <code>firebolt.tres</code> and <code>lightning.tres</code> are in
+    <code>res://resources/spells/</code>. The game viewport is 640×360.
+  </div>
+
+  <h2>Part 1: Update SpellCaster to use spell array</h2>
+  <p>
+    The <code>SpellCaster</code> script has been refactored to support multiple spells
+    via an <code>Array[SpellData]</code> instead of a single spell. The player scene still
+    has the old single-spell setup, so you must update it.
+  </p>
+
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, navigate to and open
+      <code>res://scenes/player/player.tscn</code>.</li>
+    <li>In the <strong>Scene</strong> panel, select the <code>SpellCaster</code> node.</li>
+    <li><strong>Update the spell array:</strong> In the <strong>Inspector</strong>, find the
+      <strong>Spells</strong> property (it should be an empty array). Click the array field
+      to expand it. Set <strong>Size</strong> to <code>2</code>. Then:
+      <ul>
+        <li>Drag <code>res://resources/spells/firebolt.tres</code> into element
+          <strong>[0]</strong>.</li>
+        <li>Drag <code>res://resources/spells/lightning.tres</code> into element
+          <strong>[1]</strong>.</li>
+      </ul>
+      <div style="margin-top: 0.5rem; padding: 0.5rem; background: #f5f5f5; border-left: 3px solid #999; font-size: 0.9em;">
+        <strong>Note:</strong> The old <strong>Spell</strong> property may appear as an error
+        (red text in the Inspector) — this is expected. It has been removed and replaced by
+        the new <strong>Spells</strong> array.
+      </div>
+    </li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>Part 2: Build hud.tscn</h2>
+
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, right-click <code>res://scenes/</code> →
+      <kbd>Create Folder…</kbd> → name it <code>ui</code>. (Skip if it already
+      exists.)</li>
+    <li>In the top menu bar: <strong>Scene</strong> → <kbd>New Scene</kbd>. In the
+      <strong>Scene</strong> panel click <kbd>Other Node</kbd>, search
+      <code>CanvasLayer</code> → <kbd>Create</kbd>. Rename it to <code>HUD</code>.</li>
+    <li>Set script: with <code>HUD</code> selected, <strong>Inspector</strong> →
+      <strong>Script</strong> → select <code>res://scenes/ui/hud.gd</code>.</li>
+    <li><strong>Add Control node:</strong> Right-click <code>HUD</code> →
+      <kbd>Add Child Node</kbd> → <code>Control</code> → <kbd>Create</kbd>. Rename it to
+      <code>Control</code>.</li>
+    <li><strong>Set Control to fill the viewport:</strong> With <code>Control</code>
+      selected, <strong>Inspector</strong> → <strong>Layout</strong> →
+      <strong>Anchors Preset</strong> → click <strong>Full Rect</strong>. This makes the
+      Control fill the entire 640×360 viewport.</li>
+    <div class="callout">
+      <span class="label">How to position Control nodes in Godot 4</span>
+      Select the node, then switch to the <strong>2D</strong> view (tab at top of viewport).
+      In the toolbar at the top of the 2D viewport you will see four fields:
+      <strong>X</strong>, <strong>Y</strong>, <strong>W</strong> (width), <strong>H</strong> (height).
+      Type values directly into those fields. Alternatively, in the <strong>Inspector</strong>
+      scroll to the <strong>Layout</strong> section and edit
+      <strong>Offset Left</strong> (= X), <strong>Offset Top</strong> (= Y),
+      <strong>Offset Right</strong> (= X + W), <strong>Offset Bottom</strong> (= Y + H).
+    </div>
+    <li><strong>Add HealthBar (ProgressBar):</strong> Right-click <code>Control</code> →
+      <kbd>Add Child Node</kbd> → <code>ProgressBar</code> → <kbd>Create</kbd>. Rename to
+      <code>HealthBar</code>. With <code>HealthBar</code> selected:
+      <ul>
+        <li><strong>Position and size:</strong> In the 2D toolbar set
+          X = <code>8</code>, Y = <code>8</code>, W = <code>150</code>, H = <code>20</code>.</li>
+        <li><strong>Min Value:</strong> <code>0</code></li>
+        <li><strong>Max Value:</strong> <code>100</code></li>
+        <li><strong>Show Percentage:</strong> Inspector → <strong>Show Percentage</strong> → turn <strong>OFF</strong> (removes the built-in "100%" label inside the bar).</li>
+        <li><strong>Color (optional):</strong> Inspector →
+          <strong>Theme Overrides</strong> → <strong>Colors</strong> → <strong>Fill</strong>
+          → set to a red tone (e.g., <code>#cc2222</code>) for health.</li>
+      </ul>
+    </li>
+    <li><strong>Add HealthLabel (Label):</strong> Right-click <code>Control</code> →
+      <kbd>Add Child Node</kbd> → <code>Label</code> → <kbd>Create</kbd>. Rename to
+      <code>HealthLabel</code>. With <code>HealthLabel</code> selected:
+      <ul>
+        <li><strong>Position:</strong> 2D toolbar — X = <code>8</code>, Y = <code>30</code>
+          (just below HealthBar).</li>
+        <li><strong>Text:</strong> Inspector → <strong>Text</strong> → type
+          <code>100 / 100</code> (the script overwrites this at runtime).</li>
+      </ul>
+    </li>
+    <li><strong>Add ManaBar (ProgressBar):</strong> Right-click <code>Control</code> →
+      <kbd>Add Child Node</kbd> → <code>ProgressBar</code> → <kbd>Create</kbd>. Rename to
+      <code>ManaBar</code>. With <code>ManaBar</code> selected:
+      <ul>
+        <li><strong>Position and size:</strong> 2D toolbar —
+          X = <code>8</code>, Y = <code>56</code>, W = <code>150</code>, H = <code>20</code>.</li>
+        <li><strong>Min Value:</strong> <code>0</code></li>
+        <li><strong>Max Value:</strong> <code>100</code></li>
+        <li><strong>Show Percentage:</strong> Inspector → <strong>Show Percentage</strong> → turn <strong>OFF</strong>.</li>
+        <li><strong>Color:</strong> Inspector →
+          <strong>Theme Overrides</strong> → <strong>Colors</strong> → <strong>Fill</strong>
+          → set to a blue tone (e.g., <code>#4477ff</code>) for mana.</li>
+      </ul>
+    </li>
+    <li><strong>Add ManaLabel (Label):</strong> Right-click <code>Control</code> →
+      <kbd>Add Child Node</kbd> → <code>Label</code> → <kbd>Create</kbd>. Rename to
+      <code>ManaLabel</code>. With <code>ManaLabel</code> selected:
+      <ul>
+        <li><strong>Position:</strong> 2D toolbar — X = <code>8</code>, Y = <code>80</code>.</li>
+        <li><strong>Text:</strong> Inspector → <strong>Text</strong> → type
+          <code>100 / 100</code>.</li>
+      </ul>
+    </li>
+    <li><strong>Add SpellIcon (TextureRect):</strong> Right-click <code>Control</code> →
+      <kbd>Add Child Node</kbd> → <code>TextureRect</code> → <kbd>Create</kbd>. Rename to
+      <code>SpellIcon</code>. With <code>SpellIcon</code> selected:
+      <ul>
+        <li><strong>Position and size:</strong> 2D toolbar —
+          X = <code>480</code>, Y = <code>8</code>, W = <code>48</code>, H = <code>48</code>
+          (top-right area of the 640×360 canvas).</li>
+        <li><strong>Texture:</strong> Leave blank — the script assigns spell icons dynamically.</li>
+      </ul>
+    </li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd> → <code>res://scenes/ui/hud.tscn</code>.</li>
+    <li><strong>Add HUD to main scene:</strong> Open <code>res://scenes/main.tscn</code>.
+      In the <strong>Scene</strong> panel, right-click the root <code>Main</code> node →
+      <kbd>Instantiate Child Scene</kbd> → navigate to and select
+      <code>res://scenes/ui/hud.tscn</code> → <kbd>Open</kbd>. Save the main scene
+      (<kbd>Cmd</kbd> + <kbd>S</kbd>).</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    In the <strong>Scene</strong> panel you should see:
+    <ul style="margin-top: 0.5rem;">
+      <li><code>HUD (CanvasLayer)</code> with child <code>Control</code>, which contains:
+        <ul>
+          <li><code>HealthBar (ProgressBar)</code></li>
+          <li><code>HealthLabel (Label)</code></li>
+          <li><code>ManaBar (ProgressBar)</code></li>
+          <li><code>ManaLabel (Label)</code></li>
+          <li><code>SpellIcon (TextureRect)</code></li>
+        </ul>
+      </li>
+    </ul>
+    The HUD script should be attached to the root. In <code>main.tscn</code>, you should
+    see the HUD instance in the Scene panel. No errors should appear in the Output tab.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node / Scene</th><th>Property</th><th>Value</th></tr>
+    <tr><td colspan="3" style="background: #f5f5f5; font-weight: bold;">player.tscn</td></tr>
+    <tr><td>SpellCaster (Node3D)</td><td>Spells [0]</td><td>firebolt.tres</td></tr>
+    <tr><td>SpellCaster</td><td>Spells [1]</td><td>lightning.tres</td></tr>
+    <tr><td colspan="3" style="background: #f5f5f5; font-weight: bold;">hud.tscn (new)</td></tr>
+    <tr><td>HUD (CanvasLayer)</td><td>Script</td><td>res://scenes/ui/hud.gd</td></tr>
+    <tr><td>Control</td><td>Layout</td><td>Full Rect</td></tr>
+    <tr><td>HealthBar (ProgressBar)</td><td>Position</td><td>X=8, Y=8</td></tr>
+    <tr><td>HealthBar</td><td>Size</td><td>W=150, H=20</td></tr>
+    <tr><td>HealthBar</td><td>Min Value</td><td>0</td></tr>
+    <tr><td>HealthBar</td><td>Max Value</td><td>100</td></tr>
+    <tr><td>HealthBar</td><td>Fill Color</td><td>#cc2222 (red)</td></tr>
+    <tr><td>HealthLabel (Label)</td><td>Position</td><td>X=8, Y=30</td></tr>
+    <tr><td>HealthLabel</td><td>Text</td><td>"100 / 100"</td></tr>
+    <tr><td>ManaBar (ProgressBar)</td><td>Position</td><td>X=8, Y=56</td></tr>
+    <tr><td>ManaBar</td><td>Size</td><td>W=150, H=20</td></tr>
+    <tr><td>ManaBar</td><td>Min Value</td><td>0</td></tr>
+    <tr><td>ManaBar</td><td>Max Value</td><td>100</td></tr>
+    <tr><td>ManaBar</td><td>Fill Color</td><td>#4477ff (blue)</td></tr>
+    <tr><td>ManaLabel (Label)</td><td>Position</td><td>X=8, Y=80</td></tr>
+    <tr><td>ManaLabel</td><td>Text</td><td>"100 / 100"</td></tr>
+    <tr><td>SpellIcon (TextureRect)</td><td>Position</td><td>X=480, Y=8</td></tr>
+    <tr><td>SpellIcon</td><td>Size</td><td>W=48, H=48</td></tr>
+    <tr><td>SpellIcon</td><td>Texture</td><td>(empty, assigned dynamically)</td></tr>
+    <tr><td colspan="3" style="background: #f5f5f5; font-weight: bold;">main.tscn</td></tr>
+    <tr><td>Main</td><td>Instances</td><td>HUD (hud.tscn)</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-hud-scene.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

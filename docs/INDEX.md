@@ -45,7 +45,7 @@ the work it describes.
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |
 | [Week 2 — Combat Core](plans/week-2-combat-core.md) | Implemented |
-| [Week 3 — Level + Systems](plans/week-3-level-and-systems.md) | Active |
+| [Week 3 — Level + Systems](plans/week-3-level-and-systems.md) | Implemented |
 | [Window Scaling and Display Mode](plans/window-scaling-and-display-mode.md) | Implemented |
 
 ## Tooling

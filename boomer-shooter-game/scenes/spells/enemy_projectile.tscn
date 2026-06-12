@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cfbcmnyvfxw6a"]
+
+[ext_resource type="Script" uid="uid://b3nsob28e7nuy" path="res://scenes/spells/projectile.gd" id="1_mgnd3"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_dqn11"]
+radius = 0.1
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mgnd3"]
+albedo_color = Color(1, 0.53333336, 0, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_mgnd3"]
+radius = 0.1
+
+[node name="EnemyProjectile" type="Area3D" unique_id=1652153347]
+collision_layer = 16
+collision_mask = 3
+script = ExtResource("1_mgnd3")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1084614375]
+mesh = SubResource("SphereMesh_dqn11")
+surface_material_override/0 = SubResource("StandardMaterial3D_mgnd3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=475148315]
+shape = SubResource("SphereShape3D_mgnd3")

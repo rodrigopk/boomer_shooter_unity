@@ -41,6 +41,21 @@ func connect_to_player_health(health: Health) -> void:
 	Log.write("[GameState] Connected to player Health")
 
 
+## Resets run state for a fresh playthrough. Called by the game-over overlay
+## before returning to the title screen — autoloads persist across scene
+## changes, so a run's state must be cleared explicitly (see ADR-0015).
+##
+## Health is intentionally NOT reset here: connect_to_player_health() re-seeds
+## current/max_health when the fresh level loads. No signals are emitted — the
+## reloaded scene's _ready re-seeds the HUD (see hud.gd), so emitting here would
+## be redundant and could race with HUD subscription order.
+func reset() -> void:
+	run_state = RunState.PLAYING
+	current_mana = max_mana
+	_mana_regen_accum = 0.0
+	Log.write("[GameState] Reset for a new playthrough")
+
+
 func try_spend_mana(cost: int) -> bool:
 	if current_mana < cost:
 		return false

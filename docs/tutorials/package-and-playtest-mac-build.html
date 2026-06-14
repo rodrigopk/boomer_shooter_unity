@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Package &amp; Playtest the macOS Build</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Package &amp; Playtest the macOS Build</h1>
+    <p class="meta">Godot 4.x editor task · est. 15 min · macOS</p>
+  </header>
+
+  <p>
+    Export the game to a standalone macOS app using the existing preset and play the full
+    loop end-to-end — the Week-4 "Done when" acceptance test. The export preset
+    (<code>export_presets.cfg</code>, ad-hoc signed, universal) is already configured from
+    Week 1; this is export + a structured playtest.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    The title screen, game-over overlay, and WorldEnvironment tutorials are done, and the
+    GUT suite is green. Export templates for Godot 4.6 are installed (Week 1). The macOS
+    preset outputs <code>export/BoomerShooterGame.app</code>.
+  </div>
+
+  <h2>Part 1: Export</h2>
+  <ol class="steps">
+    <li>Open <strong>Project</strong> → <strong>Export…</strong>. Confirm the
+      <strong>macOS</strong> preset is present (Architecture <strong>Universal</strong>,
+      codesign <strong>Ad Hoc</strong>).</li>
+    <li>If <code>res://export/</code> doesn't exist: in the <strong>FileSystem</strong> dock,
+      right-click <code>res://</code> → <kbd>Create Folder…</kbd> → <code>export</code>.</li>
+    <li>Click <kbd>Export Project…</kbd>, navigate to <code>res://export/</code>, keep the
+      name <code>BoomerShooterGame.app</code>, and ensure <strong>Export With Debug</strong>
+      is <strong>OFF</strong> (release build → fullscreen via DisplayManager). Click
+      <kbd>Save</kbd> and wait for it to finish.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Gatekeeper (expected, not a bug)</span>
+    The build is <strong>ad-hoc signed</strong> (ADR-0006), so on first launch macOS may say
+    the developer "cannot be verified." This is expected for the MVP. Open it anyway:
+    <strong>right-click the .app → Open → Open</strong> (or
+    <em>System Settings → Privacy &amp; Security → Open Anyway</em>).
+  </div>
+
+  <h2>Part 2: Full playthrough checklist</h2>
+  <p>Launch <code>export/BoomerShooterGame.app</code> (not the editor) and confirm each step:</p>
+  <ol class="steps">
+    <li><strong>Title:</strong> the title screen appears with a visible cursor; pressing
+      <strong>Start</strong> loads the level and captures the mouse.</li>
+    <li><strong>Combat:</strong> move (WASD + mouse-look), cast Firebolt/Lightning
+      (<kbd>1</kbd>/<kbd>2</kbd>); the HUD mana drains and regenerates, the spell icon swaps,
+      and a killed enemy is logged as an audio cue.</li>
+    <li><strong>Damage:</strong> take hits from both the Melee Chaser and the Ranged Caster;
+      the HUD health drops (hit cue logged on each decrease).</li>
+    <li><strong>Objective:</strong> press <kbd>E</kbd> at the switch → the door opens → the
+      exit becomes reachable.</li>
+    <li><strong>Win:</strong> reach the exit → <strong>YOU WIN!</strong> overlay, game paused,
+      cursor free → <kbd>Enter</kbd> → back to the title.</li>
+    <li><strong>Replay fresh:</strong> Start again → full health and mana,
+      run state PLAYING (no carryover from the last run).</li>
+    <li><strong>Lose:</strong> let the enemies finish you → <strong>GAME OVER</strong> →
+      <kbd>Enter</kbd> → title; replaying works identically.</li>
+    <li><strong>Atmosphere:</strong> fog reads as depth, enemies are visible at range, and
+      pixels stay sharp (no blur).</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">If something's off</span>
+    Note which step failed and the on-screen / Output behavior, then hand it back — fixes go
+    through GDScript/tests, not the editor. The packaged build has no
+    <code>logs/game.log</code> (debug-only), so report what you saw.
+  </div>
+
+  <h2>What you produced</h2>
+  <table>
+    <tr><th>Artifact</th><th>Location</th></tr>
+    <tr><td>macOS app bundle</td><td>export/BoomerShooterGame.app</td></tr>
+    <tr><td>Acceptance</td><td>Full Title → win/lose → Title loop verified in the build</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/package-and-playtest-mac-build.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

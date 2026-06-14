@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build the Game-Over Overlay</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build the Game-Over Overlay</h1>
+    <p class="meta">Godot 4.x editor task · est. 12 min · macOS</p>
+  </header>
+
+  <p>
+    Create <code>scenes/ui/game_over_overlay.tscn</code> — a <code>CanvasLayer</code> that
+    shows <strong>YOU WIN!</strong> or <strong>GAME OVER</strong>, pauses the game, and
+    returns to the title on confirm (ADR-0015). The script
+    <code>res://scenes/ui/game_over_overlay.gd</code> already exists and expects an exact
+    node path for its label.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    The script <code>res://scenes/ui/game_over_overlay.gd</code> exists. It reads its label
+    at the node path <code>Control/PanelContainer/VBoxContainer/OutcomeLabel</code> — build
+    that hierarchy <strong>exactly</strong>, or the outcome text won't update. The script
+    reacts to <code>EventBus.player_died</code> and <code>EventBus.level_exit_reached</code>;
+    confirm is the <code>ui_accept</code> action (<kbd>Enter</kbd> / <kbd>Space</kbd>).
+  </div>
+
+  <h2>Part 1: Build game_over_overlay.tscn</h2>
+  <ol class="steps">
+    <li><strong>Scene</strong> → <kbd>New Scene</kbd> → <kbd>Other Node</kbd> →
+      <code>CanvasLayer</code> → <kbd>Create</kbd>. Rename the root to
+      <code>GameOverOverlay</code>.</li>
+    <li><strong>Attach the script:</strong> Inspector → <strong>Script</strong> →
+      <strong>Load</strong> → <code>res://scenes/ui/game_over_overlay.gd</code>.</li>
+    <li><strong>Run while paused:</strong> with <code>GameOverOverlay</code> selected,
+      Inspector → <strong>Process</strong> → <strong>Mode</strong> → <strong>Always</strong>.
+      (So the overlay still takes input after it pauses the tree. The script also sets this
+      defensively, but set it here too.)</li>
+    <li><strong>Add Control:</strong> right-click <code>GameOverOverlay</code> →
+      <kbd>Add Child Node</kbd> → <code>Control</code> → <kbd>Create</kbd>. Layout →
+      <strong>Anchors Preset</strong> → <strong>Full Rect</strong>. Inspector →
+      <strong>Mouse</strong> → <strong>Filter</strong> → <strong>Stop</strong> (so clicks
+      don't fall through to the game).</li>
+    <li><strong>Add a dimmed panel (optional but nice):</strong> right-click
+      <code>Control</code> → <kbd>Add Child Node</kbd> → <code>ColorRect</code> →
+      <kbd>Create</kbd>. Layout → <strong>Full Rect</strong>; Inspector →
+      <strong>Color</strong> → black with alpha ~<code>0.6</code> (e.g.
+      <code>#00000099</code>). Leave it as the first child so it sits behind the text.</li>
+    <li><strong>Add PanelContainer:</strong> right-click <code>Control</code> →
+      <kbd>Add Child Node</kbd> → <code>PanelContainer</code> → <kbd>Create</kbd>. Layout →
+      <strong>Anchors Preset</strong> → <strong>Center</strong>.</li>
+    <li><strong>Add VBoxContainer:</strong> right-click <code>PanelContainer</code> →
+      <kbd>Add Child Node</kbd> → <code>VBoxContainer</code> → <kbd>Create</kbd>.</li>
+    <li><strong>Add OutcomeLabel:</strong> right-click <code>VBoxContainer</code> →
+      <kbd>Add Child Node</kbd> → <code>Label</code> → <kbd>Create</kbd>. Rename to
+      <code>OutcomeLabel</code> (exact name). Text → <code>GAME OVER</code> (placeholder; the
+      script overwrites it). Horizontal Alignment → <strong>Center</strong>.</li>
+    <li><strong>Add PromptLabel:</strong> right-click <code>VBoxContainer</code> →
+      <kbd>Add Child Node</kbd> → <code>Label</code> → <kbd>Create</kbd>. Rename to
+      <code>PromptLabel</code>. Text → <code>Press Enter to return to title</code>.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd> →
+      <code>res://scenes/ui/game_over_overlay.tscn</code>.</li>
+  </ol>
+
+  <h2>Part 2: Add it to the level scene</h2>
+  <ol class="steps">
+    <li>Open <code>res://scenes/main.tscn</code>.</li>
+    <li>Right-click the root <code>Main</code> node → <kbd>Instantiate Child Scene</kbd> →
+      select <code>res://scenes/ui/game_over_overlay.tscn</code> → <kbd>Open</kbd>. It should
+      sit as a sibling of <code>Hud</code>.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Run the level. The overlay is hidden during play. Reach the exit → <strong>YOU WIN!</strong>
+    appears, the game pauses, and the cursor frees. Press <kbd>Enter</kbd> → back to the
+    title. Then die (let an enemy finish you) → <strong>GAME OVER</strong> → <kbd>Enter</kbd>
+    → title. Output logs <code>[GameOverOverlay] ...</code> lines.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node / Scene</th><th>Property</th><th>Value</th></tr>
+    <tr><td colspan="3" style="background:#f5f5f5;font-weight:bold;">game_over_overlay.tscn (new)</td></tr>
+    <tr><td>GameOverOverlay (CanvasLayer)</td><td>Script</td><td>res://scenes/ui/game_over_overlay.gd</td></tr>
+    <tr><td>GameOverOverlay</td><td>Process Mode</td><td>Always</td></tr>
+    <tr><td>Control</td><td>Layout / Mouse Filter</td><td>Full Rect / Stop</td></tr>
+    <tr><td>ColorRect (optional)</td><td>Color</td><td>#00000099 (dim)</td></tr>
+    <tr><td>PanelContainer</td><td>Layout</td><td>Center</td></tr>
+    <tr><td>VBoxContainer → OutcomeLabel (Label)</td><td>Name (exact)</td><td>OutcomeLabel</td></tr>
+    <tr><td>PromptLabel (Label)</td><td>Text</td><td>"Press Enter to return to title"</td></tr>
+    <tr><td colspan="3" style="background:#f5f5f5;font-weight:bold;">main.tscn</td></tr>
+    <tr><td>Main</td><td>Instances</td><td>GameOverOverlay (sibling of Hud)</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-game-over-overlay.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

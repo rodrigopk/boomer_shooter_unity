@@ -1,0 +1,74 @@
+extends GutTest
+
+## AudioManager subscribes to existing EventBus signals and plays a cue per
+## event (ADR-0016). We spy on `_play` with a partial double so we can assert
+## the signal→cue mapping without a real audio device.
+
+const AudioManagerScript = preload("res://scripts/autoload/audio_manager.gd")
+
+
+# Build a spy-able AudioManager. Not added to the tree (so _ready is not called
+# twice); we invoke _ready() once to wire its EventBus subscriptions.
+func _make_manager() -> Object:
+	var am: Object = partial_double(AudioManagerScript).new()
+	autofree(am)
+	am._ready()
+	return am
+
+
+# ── Cue on each subscribed event ────────────────────────────────────────────────
+
+func test_plays_cue_on_enemy_died() -> void:
+	var am: Object = _make_manager()
+	var enemy: Node = autofree(Node.new())
+	EventBus.enemy_died.emit(enemy)
+	assert_called(am, "_play", ["enemy_died"])
+
+
+func test_plays_cue_on_player_died() -> void:
+	var am: Object = _make_manager()
+	EventBus.player_died.emit()
+	assert_called(am, "_play", ["player_died"])
+
+
+func test_plays_cue_on_objective_activated() -> void:
+	var am: Object = _make_manager()
+	EventBus.objective_activated.emit()
+	assert_called(am, "_play", ["objective_activated"])
+
+
+func test_plays_cue_on_level_exit_reached() -> void:
+	var am: Object = _make_manager()
+	EventBus.level_exit_reached.emit()
+	assert_called(am, "_play", ["level_exit_reached"])
+
+
+# ── Health: hit cue only on a decrease ──────────────────────────────────────────
+
+func test_plays_hit_cue_when_health_decreases() -> void:
+	var am: Object = _make_manager()
+	am._last_health = 100
+	EventBus.player_health_changed.emit(60, 100)
+	assert_called(am, "_play", ["player_hit"])
+
+
+func test_no_cue_when_health_increases() -> void:
+	var am: Object = _make_manager()
+	am._last_health = 60
+	EventBus.player_health_changed.emit(90, 100)
+	assert_eq(get_call_count(am, "_play"), 0, "regen / health increase should not play a cue")
+
+
+func test_no_cue_when_health_unchanged() -> void:
+	var am: Object = _make_manager()
+	am._last_health = 80
+	EventBus.player_health_changed.emit(80, 100)
+	assert_eq(get_call_count(am, "_play"), 0, "an unchanged health value should not play a cue")
+
+
+func test_first_health_change_seeds_from_max_and_plays_on_damage() -> void:
+	# With no prior value, the player is assumed to have started at full health,
+	# so the first change being a drop still plays a hit cue.
+	var am: Object = _make_manager()
+	EventBus.player_health_changed.emit(70, 100)
+	assert_called(am, "_play", ["player_hit"])

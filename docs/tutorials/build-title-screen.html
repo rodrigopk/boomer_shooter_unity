@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Build the Title Screen</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Build the Title Screen</h1>
+    <p class="meta">Godot 4.x editor task · est. 10 min · macOS</p>
+  </header>
+
+  <p>
+    Create <code>scenes/ui/title_screen.tscn</code> — the game's new boot scene
+    (ADR-0015). It shows a title and a <strong>Press Start</strong> button that loads the
+    level (<code>main.tscn</code>). The script <code>res://scenes/ui/title_screen.gd</code>
+    already exists; you build the scene and point the project at it.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    Godot editor open with the project loaded. The script
+    <code>res://scenes/ui/title_screen.gd</code> exists. The viewport is 640×360. The
+    script's <code>_start_game()</code> loads <code>res://scenes/main.tscn</code>, and it
+    also starts on the <code>ui_accept</code> action (<kbd>Enter</kbd> / <kbd>Space</kbd>).
+  </div>
+
+  <h2>Part 1: Build title_screen.tscn</h2>
+  <ol class="steps">
+    <li>In the top menu: <strong>Scene</strong> → <kbd>New Scene</kbd>. In the
+      <strong>Scene</strong> panel click <kbd>Other Node</kbd>, search
+      <code>Control</code> → <kbd>Create</kbd>. Rename the root to <code>TitleScreen</code>.</li>
+    <li><strong>Fill the viewport:</strong> with <code>TitleScreen</code> selected,
+      <strong>Inspector</strong> → <strong>Layout</strong> → <strong>Anchors Preset</strong>
+      → <strong>Full Rect</strong>.</li>
+    <li><strong>Attach the script:</strong> with <code>TitleScreen</code> selected,
+      <strong>Inspector</strong> → <strong>Script</strong> → <strong>Load</strong> →
+      <code>res://scenes/ui/title_screen.gd</code>.</li>
+    <li><strong>Add a centered layout:</strong> right-click <code>TitleScreen</code> →
+      <kbd>Add Child Node</kbd> → <code>CenterContainer</code> → <kbd>Create</kbd>. With it
+      selected, set <strong>Layout</strong> → <strong>Anchors Preset</strong> →
+      <strong>Full Rect</strong> so it centers within the whole screen.</li>
+    <li><strong>Add a VBox:</strong> right-click <code>CenterContainer</code> →
+      <kbd>Add Child Node</kbd> → <code>VBoxContainer</code> → <kbd>Create</kbd>.</li>
+    <li><strong>Add the title:</strong> right-click <code>VBoxContainer</code> →
+      <kbd>Add Child Node</kbd> → <code>Label</code> → <kbd>Create</kbd>. Rename to
+      <code>TitleLabel</code>. Inspector → <strong>Text</strong> → <code>BOOMER SHOOTER</code>.
+      Optionally set <strong>Horizontal Alignment</strong> → <strong>Center</strong>.</li>
+    <li><strong>Add the start button:</strong> right-click <code>VBoxContainer</code> →
+      <kbd>Add Child Node</kbd> → <code>Button</code> → <kbd>Create</kbd>. Rename to
+      <code>StartButton</code>. Inspector → <strong>Text</strong> → <code>Press Start</code>.</li>
+    <li><strong>Wire the button:</strong> select <code>StartButton</code> → <strong>Node</strong>
+      dock (next to Inspector) → <strong>Signals</strong> → double-click
+      <code>pressed()</code>. In the dialog, pick the <code>TitleScreen</code> node as
+      receiver and accept the default method name <code>_on_start_button_pressed</code> →
+      <kbd>Connect</kbd>. The script already implements that callback (it just calls the
+      shared start path), so no code editing is needed.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd> → <code>res://scenes/ui/title_screen.tscn</code>.</li>
+  </ol>
+
+  <h2>Part 2: Make it the boot scene</h2>
+  <ol class="steps">
+    <li>Open <strong>Project</strong> → <strong>Project Settings…</strong> →
+      <strong>Application</strong> → <strong>Run</strong>.</li>
+    <li>Set <strong>Main Scene</strong> → browse to and select
+      <code>res://scenes/ui/title_screen.tscn</code>. Close the dialog.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Press <kbd>F5</kbd> (Run Project). The title screen appears with a visible cursor.
+    Clicking <strong>Press Start</strong> (or pressing <kbd>Enter</kbd>) loads the level and
+    captures the mouse. The Output tab logs <code>[TitleScreen] Starting game</code>.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node / Setting</th><th>Property</th><th>Value</th></tr>
+    <tr><td colspan="3" style="background:#f5f5f5;font-weight:bold;">title_screen.tscn (new)</td></tr>
+    <tr><td>TitleScreen (Control)</td><td>Layout</td><td>Full Rect</td></tr>
+    <tr><td>TitleScreen</td><td>Script</td><td>res://scenes/ui/title_screen.gd</td></tr>
+    <tr><td>CenterContainer</td><td>Layout</td><td>Full Rect</td></tr>
+    <tr><td>TitleLabel (Label)</td><td>Text</td><td>"BOOMER SHOOTER"</td></tr>
+    <tr><td>StartButton (Button)</td><td>Text</td><td>"Press Start"</td></tr>
+    <tr><td>StartButton</td><td>pressed() →</td><td>TitleScreen._on_start_button_pressed</td></tr>
+    <tr><td colspan="3" style="background:#f5f5f5;font-weight:bold;">Project Settings</td></tr>
+    <tr><td>Application/Run</td><td>Main Scene</td><td>res://scenes/ui/title_screen.tscn</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/build-title-screen.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

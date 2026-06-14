@@ -1,0 +1,24 @@
+[gd_resource type="Environment" format=3 uid="uid://bqr8tnvfg7x2a"]
+
+; Retro dungeon atmosphere (ADR-0017). Global, no per-object shaders, no
+; pixel-blurring post-FX — keeps the 640x360 integer-scaled look intact.
+; Conservative defaults; tune fog_density / ambient_light_energy in the editor.
+
+[resource]
+background_mode = 1
+background_color = Color(0.04, 0.035, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.4, 0.36, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.32, 0.28, 0.26, 1)
+fog_light_energy = 1.0
+fog_density = 0.02
+fog_aerial_perspective = 0.0
+fog_sky_affect = 0.0
+glow_enabled = false
+ssao_enabled = false
+ssr_enabled = false
+sdfgi_enabled = false
+adjustment_enabled = false

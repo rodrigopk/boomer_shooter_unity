@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Add WorldEnvironment & Fog</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Add WorldEnvironment &amp; Fog</h1>
+    <p class="meta">Godot 4.x editor task · est. 10 min · macOS</p>
+  </header>
+
+  <p>
+    Give the level its retro dungeon atmosphere (ADR-0017): subtle fog for depth and a muted
+    ambient palette. The environment is a committed resource
+    (<code>res://resources/environment/retro_environment.tres</code>) — you attach it to a
+    <code>WorldEnvironment</code> node and add a fill light. No per-object shaders (ADR-0003).
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    The resource <code>res://resources/environment/retro_environment.tres</code> exists. Keep
+    the look <strong>global</strong> (no per-mesh materials) and avoid pixel-blurring post-FX
+    so the 640×360 integer-scaled pixels stay crisp.
+  </div>
+
+  <h2>Part 1: Attach the environment</h2>
+  <ol class="steps">
+    <li>Open <code>res://scenes/main.tscn</code>.</li>
+    <li>Right-click the root <code>Main</code> node → <kbd>Add Child Node</kbd> →
+      <code>WorldEnvironment</code> → <kbd>Create</kbd>.</li>
+    <li>With <code>WorldEnvironment</code> selected, Inspector → <strong>Environment</strong>
+      → click the dropdown → <strong>Load</strong> → select
+      <code>res://resources/environment/retro_environment.tres</code>.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>Part 2: Add a fill light</h2>
+  <p>The level currently has only three point lights. A weak directional light evens out the
+    overall exposure so fog reads as depth rather than darkness.</p>
+  <ol class="steps">
+    <li>Still in <code>main.tscn</code> (or open <code>res://scenes/levels/level_01.tscn</code>
+      if you prefer it level-local), right-click the root → <kbd>Add Child Node</kbd> →
+      <code>DirectionalLight3D</code> → <kbd>Create</kbd>.</li>
+    <li>Rotate it to angle down into the rooms: Inspector → <strong>Transform</strong> →
+      <strong>Rotation</strong> → e.g. X = <code>-50</code>, Y = <code>-30</code>.</li>
+    <li>Lower its strength: Inspector → <strong>Light</strong> → <strong>Energy</strong> →
+      around <code>0.4</code> (keep it dim; the point lights do the main work).</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify &amp; tune</span>
+    Run the level and walk the corridors. Fog should suggest depth without hiding the
+    <strong>Ranged Caster</strong> at the distance it starts shooting you, and walls/edges
+    must stay <strong>sharp</strong> (no blur). To tune, select <code>WorldEnvironment</code>,
+    open the environment resource, and adjust:
+    <ul style="margin-top:.5rem;">
+      <li><strong>Fog → Density</strong> — raise for thicker haze, lower if enemies vanish.</li>
+      <li><strong>Ambient Light → Energy</strong> — raise if the scene is too dark.</li>
+    </ul>
+    If anything looks blurry, confirm <strong>Glow</strong> and <strong>Adjustments</strong>
+    stay disabled.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node / Scene</th><th>Property</th><th>Value</th></tr>
+    <tr><td colspan="3" style="background:#f5f5f5;font-weight:bold;">main.tscn</td></tr>
+    <tr><td>WorldEnvironment (new)</td><td>Environment</td><td>retro_environment.tres</td></tr>
+    <tr><td>DirectionalLight3D (new)</td><td>Rotation</td><td>X≈-50, Y≈-30</td></tr>
+    <tr><td>DirectionalLight3D</td><td>Energy</td><td>≈0.4</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/add-world-environment-and-fog.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

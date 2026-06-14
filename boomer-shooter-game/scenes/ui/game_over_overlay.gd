@@ -1,0 +1,81 @@
+extends CanvasLayer
+
+## Win/lose presentation overlay (ADR-0015). Hidden until a terminal EventBus
+## signal fires, then shows the outcome, pauses the game, and frees the mouse.
+## Confirming returns to the title screen after resetting the run.
+##
+## Set this node's `process_mode` to PROCESS_MODE_ALWAYS in the editor (also set
+## here defensively) so it keeps receiving input while the tree is paused.
+
+const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
+
+# Resolved when the node enters the tree (the human-built scene supplies these);
+# null in unit tests, where every access below is guarded.
+@onready var _outcome_label: Label = get_node_or_null("Control/PanelContainer/VBoxContainer/OutcomeLabel")
+
+# Testable state surface.
+var is_showing: bool = false
+var outcome_text: String = ""
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	is_showing = false
+	EventBus.player_died.connect(_on_player_died)
+	EventBus.level_exit_reached.connect(_on_level_exit_reached)
+
+
+func _on_player_died() -> void:
+	_show("GAME OVER")
+
+
+func _on_level_exit_reached() -> void:
+	_show("YOU WIN!")
+
+
+## Presents the overlay. Idempotent — only the first terminal event presents,
+## so a death and a win racing in the same frame can't double-fire.
+func _show(outcome: String) -> void:
+	if is_showing:
+		return
+	is_showing = true
+	outcome_text = outcome
+	_apply_presentation()
+	Log.write("[GameOverOverlay] %s" % outcome)
+
+
+## Applies the visible state to the scene: shows the layer, sets the label,
+## pauses the game, and frees the cursor. Guarded by is_inside_tree() so the
+## pure state transition above stays unit-testable on a bare instance.
+func _apply_presentation() -> void:
+	if not is_inside_tree():
+		return
+	visible = true
+	if _outcome_label != null:
+		_outcome_label.text = outcome_text
+	get_tree().paused = true
+	# Free the cursor so the player can read the overlay; player.gd captures it
+	# again on the next run.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_showing:
+		return
+	if event.is_action_pressed("ui_accept"):
+		_return_to_title()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
+
+
+## Unpause, reset the run (autoloads persist across scenes — see ADR-0015), and
+## go back to the title screen.
+func _return_to_title() -> void:
+	if not is_inside_tree():
+		return
+	var tree := get_tree()
+	tree.paused = false
+	GameState.reset()
+	Log.write("[GameOverOverlay] Returning to title")
+	tree.change_scene_to_file(TITLE_SCENE)

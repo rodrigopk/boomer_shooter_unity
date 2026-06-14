@@ -34,6 +34,9 @@ on every ADR create or status change.**
 | [0012](adr/0012-spell-caster-component-pattern.md) | Spell-caster component pattern — spell-switching is an independent add-on | Accepted | 2026-06-06 |
 | [0013](adr/0013-player-mana-model-game-state-no-mana-component.md) | Player mana model — game_state fields, no Mana component | Accepted | 2026-06-06 |
 | [0014](adr/0014-objective-interaction-and-win-lose-loop.md) | Objective + interaction + win/lose loop | Accepted | 2026-06-06 |
+| [0015](adr/0015-win-lose-presentation-scene-flow-and-restart.md) | Win/lose presentation, scene flow & restart loop | Accepted | 2026-06-12 |
+| [0016](adr/0016-audio-manager-autoload-and-sound-stubs.md) | AudioManager autoload + sound-stub architecture | Accepted | 2026-06-12 |
+| [0017](adr/0017-retro-environment-and-fog-resource.md) | Retro environment & fog via committed `Environment` resource | Accepted | 2026-06-12 |
 
 ## Plans
 
@@ -46,6 +49,7 @@ the work it describes.
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |
 | [Week 2 — Combat Core](plans/week-2-combat-core.md) | Implemented |
 | [Week 3 — Level + Systems](plans/week-3-level-and-systems.md) | Implemented |
+| [Week 4 — Close the Loop + Polish](plans/week-4-close-the-loop-and-polish.md) | Implemented |
 | [Window Scaling and Display Mode](plans/window-scaling-and-display-mode.md) | Implemented |
 
 ## Tooling

@@ -121,3 +121,48 @@ func test_won_state_does_not_change_on_repeated_exit() -> void:
 	gs._on_level_exit_reached()
 	gs._on_level_exit_reached()
 	assert_eq(gs.run_state, gs.RunState.WON, "WON state should be idempotent")
+
+
+# ── Reset (Week 4) ──────────────────────────────────────────────────────────────
+
+func test_reset_returns_run_state_to_playing() -> void:
+	var gs := GameStateScript.new()
+	add_child_autofree(gs)
+	gs._on_level_exit_reached()
+	assert_eq(gs.run_state, gs.RunState.WON, "precondition: run_state is WON")
+
+	gs.reset()
+	assert_eq(gs.run_state, gs.RunState.PLAYING, "reset should return run_state to PLAYING")
+
+
+func test_reset_restores_mana_to_max() -> void:
+	var gs := GameStateScript.new()
+	add_child_autofree(gs)
+	gs.try_spend_mana(gs.max_mana)
+	assert_eq(gs.current_mana, 0, "precondition: mana drained")
+
+	gs.reset()
+	assert_eq(gs.current_mana, gs.max_mana, "reset should restore current_mana to max_mana")
+
+
+func test_reset_clears_regen_accumulator() -> void:
+	var gs := GameStateScript.new()
+	add_child_autofree(gs)
+	gs.try_spend_mana(gs.max_mana)
+	# Partial-second regen leaves a fractional remainder in the accumulator.
+	gs._process(0.05)
+	assert_gt(gs._mana_regen_accum, 0.0, "precondition: accumulator has a fractional remainder")
+
+	gs.reset()
+	assert_eq(gs._mana_regen_accum, 0.0, "reset should zero the regen accumulator")
+
+
+func test_reset_is_idempotent() -> void:
+	var gs := GameStateScript.new()
+	add_child_autofree(gs)
+	gs._on_level_exit_reached()
+
+	gs.reset()
+	gs.reset()
+	assert_eq(gs.run_state, gs.RunState.PLAYING, "reset should be idempotent for run_state")
+	assert_eq(gs.current_mana, gs.max_mana, "reset should be idempotent for mana")

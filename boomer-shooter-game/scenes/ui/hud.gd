@@ -43,4 +43,15 @@ func _on_spell_changed(spell: SpellData) -> void:
 	if spell == null:
 		_spell_icon.texture = null
 		return
-	_spell_icon.texture = spell.icon
+	_spell_icon.texture = icon_for(spell)
+
+
+## Resolves the texture to show for a spell: its assigned icon if any, otherwise a
+## solid swatch in the spell's color so the indicator is visible without art
+## (the same color the crosshair ring uses).
+static func icon_for(spell: SpellData) -> Texture2D:
+	if spell.icon != null:
+		return spell.icon
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(spell.color)
+	return ImageTexture.create_from_image(img)

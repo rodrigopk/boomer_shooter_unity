@@ -8,3 +8,6 @@ extends Resource
 @export var projectile_speed: float = 0.0
 @export var cooldown: float = 0.0
 @export var icon: Texture2D
+
+## Tint for the HUD crosshair ring when this spell is active. White = neutral.
+@export var color: Color = Color.WHITE

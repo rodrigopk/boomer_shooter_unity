@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bn3pshri6g4g7"]
 
 [ext_resource type="Script" uid="uid://bhy5s510l7ise" path="res://scenes/ui/hud.gd" id="1_kw0id"]
+[ext_resource type="Script" uid="uid://hkeuhv7wy8qi" path="res://scenes/ui/crosshair.gd" id="2_atyv1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kw0id"]
 bg_color = Color(0.8, 0.13333334, 0.13333334, 1)
@@ -69,3 +70,19 @@ offset_top = 8.0
 offset_right = 528.0
 offset_bottom = 56.0
 mouse_filter = 2
+
+[node name="Crosshair" type="Control" parent="Control" unique_id=2114519427]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_atyv1")

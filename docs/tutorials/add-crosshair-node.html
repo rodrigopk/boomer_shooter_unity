@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Add the spell-indicator Crosshair to the HUD</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Add the spell-indicator Crosshair to the HUD</h1>
+    <p class="meta">Godot 4.x editor task · est. 3 min · macOS</p>
+  </header>
+
+  <p>
+    The new <code>res://scenes/ui/crosshair.gd</code> script draws a minimal aiming
+    crosshair — a white center dot inside a thin ring. The ring is tinted with the
+    <strong>active spell's color</strong> (orange Firebolt, blue Lightning) and recolors
+    automatically via <code>EventBus.active_spell_changed</code>. The script is written and
+    tested; this one-time wiring adds it as a centered node in the HUD scene.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    Open <code>res://scenes/ui/HUD.tscn</code> so its node tree shows in the
+    <strong>Scene</strong> panel. You'll see a <code>Hud</code> (CanvasLayer) with a child
+    <code>Control</code> that holds <code>HealthBar</code>, <code>ManaBar</code>, and
+    <code>SpellIcon</code>.
+  </div>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel, right-click the <code>Control</code> node →
+      <strong>Add Child Node</strong>. Choose <code>Control</code> and click
+      <kbd>Create</kbd>.</li>
+    <li>Rename the new node to <code>Crosshair</code> (double-click it, or <kbd>F2</kbd>).</li>
+    <li>With <code>Crosshair</code> selected, click the <strong>script attach</strong> icon
+      (scroll-with-plus, top-right of the Scene panel) → <kbd>Load</kbd> → pick
+      <code>res://scenes/ui/crosshair.gd</code> → <kbd>Open</kbd>.</li>
+    <li>Center it on screen: in the toolbar above the viewport (the
+      <strong>anchors preset</strong> dropdown that appears for Control nodes), choose
+      <strong>Center</strong>. The node's origin now sits at the middle of the screen,
+      which is where the dot+ring are drawn.</li>
+    <li>In the <strong>Inspector</strong>, set <strong>Mouse → Filter</strong> to
+      <code>Ignore</code> so the crosshair never intercepts clicks.</li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">Optional tuning</span>
+    The script exposes <code>Ring Radius</code>, <code>Ring Width</code>, and
+    <code>Dot Radius</code> (in pixels, before the retro upscale) in the Inspector. The
+    defaults (8 / 1.5 / 1.5) are a good starting point — adjust to taste.
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Play the game. A small white dot inside a thin ring should sit at screen center. Press
+    <kbd>1</kbd> and <kbd>2</kbd> to switch spells — the ring should flip between orange
+    (Firebolt) and blue (Lightning) while the center dot stays white. If nothing appears,
+    re-check that the script is attached and the anchors preset is <strong>Center</strong>.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Type</th><th>Parent</th><th>Script</th></tr>
+    <tr><td>Crosshair</td><td>Control</td><td>Control</td><td><code>crosshair.gd</code></td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/add-crosshair-node.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

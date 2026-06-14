@@ -11,3 +11,4 @@ damage = 60
 projectile_scene = ExtResource("1_b2j88")
 projectile_speed = 35.0
 cooldown = 1.2
+color = Color(0.3, 0.55, 1, 1)

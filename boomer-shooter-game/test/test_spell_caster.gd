@@ -68,6 +68,28 @@ func test_select_out_of_range_is_ignored() -> void:
 	assert_eq(_caster.active_spell(), _spell_a, "out-of-range index should leave active spell unchanged")
 
 
+# ── Initial broadcast (so HUD/crosshair paint at spawn) ───────────────────────
+
+func test_emits_active_spell_changed_on_ready() -> void:
+	# A fresh caster with spells assigned BEFORE entering the tree should announce
+	# its starting spell so the crosshair/HUD are colored once the scene settles.
+	# The emit is deferred (avoids init-ordering races), so we await a frame.
+	var caster: SpellCaster = SpellCasterScript.new()
+	caster.spells = [_spell_a, _spell_b]
+	watch_signals(EventBus)
+	add_child_autofree(caster)
+	await get_tree().process_frame
+	assert_signal_emitted(EventBus, "active_spell_changed", "caster should broadcast its starting spell on ready")
+
+
+func test_does_not_emit_on_ready_when_no_spells() -> void:
+	var caster: SpellCaster = SpellCasterScript.new()
+	watch_signals(EventBus)
+	add_child_autofree(caster)
+	await get_tree().process_frame
+	assert_signal_not_emitted(EventBus, "active_spell_changed", "no spells => nothing to announce")
+
+
 # ── Mana gating (via GameState) ───────────────────────────────────────────────
 
 func test_cast_blocked_when_mana_insufficient() -> void:

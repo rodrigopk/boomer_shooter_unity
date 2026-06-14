@@ -12,6 +12,23 @@ var _active_index: int = 0
 var _cooldown_remaining: float = 0.0
 
 
+func _ready() -> void:
+	# Announce the starting spell so the HUD spell icon and crosshair ring are
+	# painted correctly. Deferred so it fires after every node has finished
+	# _ready() and connected to EventBus — otherwise a listener that connects
+	# after us (e.g. the HUD crosshair) misses this first emit and stays blank
+	# until the player switches spells.
+	_broadcast_active_spell.call_deferred()
+
+
+## Emits the current spell on EventBus, if one is set. Idempotent and safe to call
+## any time.
+func _broadcast_active_spell() -> void:
+	var spell: SpellData = active_spell()
+	if spell != null:
+		EventBus.active_spell_changed.emit(spell)
+
+
 func _process(delta: float) -> void:
 	if _cooldown_remaining > 0.0:
 		_cooldown_remaining -= delta

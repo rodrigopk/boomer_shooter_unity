@@ -37,6 +37,27 @@ func test_take_damage_emits_health_changed() -> void:
 	assert_signal_emitted(health, "health_changed", "health_changed should emit when taking damage")
 
 
+func test_take_damage_emits_damaged_with_amount() -> void:
+	# Enemies react to being shot (e.g. flee to cover) by listening to `damaged`.
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	watch_signals(health)
+	health.take_damage(30)
+	# 4th arg is the emission index (default -1 = most recent), not a message.
+	assert_signal_emitted_with_parameters(health, "damaged", [30])
+
+
+func test_non_positive_damage_does_not_emit_damaged() -> void:
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	watch_signals(health)
+	health.take_damage(0)
+	health.take_damage(-5)
+	assert_signal_not_emitted(health, "damaged", "non-positive damage should not emit damaged")
+
+
 func test_take_damage_to_zero_emits_died() -> void:
 	var health := HealthScript.new()
 	health.max_health = 100

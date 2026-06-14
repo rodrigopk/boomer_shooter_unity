@@ -22,3 +22,14 @@ func test_ranged_fields_have_sane_defaults() -> void:
 func test_attack_projectile_defaults_null() -> void:
 	var enemy := EnemyDataScript.new()
 	assert_null(enemy.attack_projectile, "attack_projectile should default to null")
+
+
+func test_tactical_ai_fields_have_sane_defaults() -> void:
+	# New tuning for smarter AI (ADR-0021). Defaults of 0 mean an un-tuned enemy
+	# degrades gracefully (no strafing / no fleeing) rather than misbehaving.
+	var enemy := EnemyDataScript.new()
+	assert_eq(enemy.strafe_distance, 0.0, "strafe_distance default should be 0.0")
+	assert_eq(enemy.strafe_speed, 0.0, "strafe_speed default should be 0.0")
+	assert_eq(enemy.orbit_flip_interval, 0.0, "orbit_flip_interval default should be 0.0")
+	assert_eq(enemy.flee_speed, 0.0, "flee_speed default should be 0.0")
+	assert_eq(enemy.flee_dwell_time, 0.0, "flee_dwell_time default should be 0.0")

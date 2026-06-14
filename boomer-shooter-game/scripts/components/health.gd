@@ -2,6 +2,9 @@ class_name Health
 extends Node
 
 signal health_changed(current: int, max_health: int)
+## Emitted whenever a positive amount of damage lands (before any death). Lets
+## actors react to being hit — e.g. an enemy fleeing to cover (ADR-0021).
+signal damaged(amount: int)
 signal died
 
 @export var max_health: int = 100
@@ -32,6 +35,7 @@ func take_damage(amount: int) -> void:
 	# Reduce health, clamped to min 0
 	current_health = max(0, current_health - amount)
 	health_changed.emit(current_health, max_health)
+	damaged.emit(amount)
 
 	# Check for death and emit once
 	if current_health == 0:

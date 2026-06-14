@@ -15,3 +15,5 @@ attack_range = 12.0
 preferred_distance = 8.0
 attack_cooldown = 2.0
 projectile_speed = 15.0
+flee_speed = 4.0
+flee_dwell_time = 1.5

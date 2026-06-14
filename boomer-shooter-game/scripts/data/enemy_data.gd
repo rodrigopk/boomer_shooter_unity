@@ -14,3 +14,19 @@ extends Resource
 @export var preferred_distance: float = 0.0
 @export var attack_cooldown: float = 0.0
 @export var projectile_speed: float = 0.0
+
+# Tactical AI tuning (ADR-0021). All default to 0 so an un-tuned enemy degrades
+# gracefully — no orbiting, no fleeing — rather than misbehaving.
+
+# Melee: once the player is within strafe_distance, the chaser orbits instead of
+# beelining, at strafe_speed, flipping orbit direction every orbit_flip_interval
+# seconds to dodge projectiles.
+@export var strafe_distance: float = 0.0
+@export var strafe_speed: float = 0.0
+@export var orbit_flip_interval: float = 0.0
+
+# Ranged: when shot, the caster flees at flee_speed until it has broken
+# line-of-sight for flee_dwell_time seconds, then resumes attacking.
+# flee_speed falls back to move_speed when left at 0.
+@export var flee_speed: float = 0.0
+@export var flee_dwell_time: float = 0.0

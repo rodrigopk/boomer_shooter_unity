@@ -6,6 +6,9 @@
 script = ExtResource("1_enemydata")
 display_name = "Melee Chaser"
 max_health = 50
-move_speed = 3.0
+move_speed = 4.5
 damage = 10
 detection_range = 15.0
+strafe_distance = 6.0
+strafe_speed = 4.5
+orbit_flip_interval = 2.0

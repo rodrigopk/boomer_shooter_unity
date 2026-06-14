@@ -40,6 +40,7 @@ on every ADR create or status change.**
 | [0018](adr/0018-centralized-health-lookup.md) | Centralized Health lookup for damage resolution | Accepted | 2026-06-14 |
 | [0019](adr/0019-editor-wired-node-references.md) | Prefer editor-assigned `@export` node references over name lookups | Accepted | 2026-06-14 |
 | [0020](adr/0020-projectile-spawn-factory.md) | Shared projectile spawn factory | Accepted | 2026-06-14 |
+| [0021](adr/0021-state-machine-component-for-enemy-ai.md) | Reusable state-machine component for enemy AI | Accepted | 2026-06-14 |
 
 ## Plans
 
@@ -49,6 +50,7 @@ the work it describes.
 | Plan | Status |
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
+| [Spell-Indicator Crosshair + Smarter Enemy AI](plans/crosshair-and-smarter-enemy-ai.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |
 | [Refactor — Decouple Fragile Bindings & Remove Duplication](plans/refactor-decouple-and-dedupe.md) | Accepted |
 | [Week 2 — Combat Core](plans/week-2-combat-core.md) | Implemented |

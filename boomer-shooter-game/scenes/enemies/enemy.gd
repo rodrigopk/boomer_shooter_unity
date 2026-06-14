@@ -7,13 +7,18 @@ extends CharacterBody3D
 ## Time between melee hits in seconds.
 const MELEE_COOLDOWN: float = 1.0
 
+## Collision mask for line-of-sight rays: layer 1 = world geometry (ADR-0010).
+## Masking to world only means actors (player layer 2, enemies layer 3) never
+## block sight — only walls do.
+const WORLD_LAYER_MASK: int = 1
+
 @onready var _health: Health = $Health
 @onready var _hitbox: Area3D = $Hitbox
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _melee_cooldown_remaining: float = 0.0
 var _ranged_cooldown_remaining: float = 0.0
-var _is_chasing: bool = false
+var _state_machine: StateMachine
 
 
 func _ready() -> void:
@@ -22,6 +27,36 @@ func _ready() -> void:
 		_health.current_health = data.max_health
 	_health.died.connect(_on_died)
 	_hitbox.body_entered.connect(_on_hitbox_body_entered)
+	_build_state_machine()
+
+
+## Builds the AI state machine for this enemy's archetype (ADR-0021). Ranged
+## enemies (those with a projectile) reposition-and-fire, fleeing to cover when
+## hit; melee enemies chase then circle-strafe.
+func _build_state_machine() -> void:
+	_state_machine = StateMachine.new()
+	add_child(_state_machine)
+	# Connect before start() so the initial state shows in the log too.
+	_state_machine.state_changed.connect(_on_state_changed)
+
+	if data != null and data.attack_projectile != null:
+		var reposition := RepositionState.new()
+		reposition.enemy = self
+		_state_machine.add_state("reposition", reposition)
+		var flee := FleeState.new()
+		flee.enemy = self
+		_state_machine.add_state("flee", flee)
+		# React to being shot by breaking off to find cover.
+		_health.damaged.connect(_on_damaged)
+		_state_machine.start("reposition")
+	else:
+		var chase := ChaseState.new()
+		chase.enemy = self
+		_state_machine.add_state("chase", chase)
+		var strafe := StrafeState.new()
+		strafe.enemy = self
+		_state_machine.add_state("strafe", strafe)
+		_state_machine.start("chase")
 
 
 func _physics_process(delta: float) -> void:
@@ -31,67 +66,44 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 
-	_update_horizontal_velocity()
+	if _state_machine != null:
+		_state_machine.physics_update(delta)
 	move_and_slide()
 
 
-## Decides this frame's horizontal velocity from the player's position and the
-## enemy's AI mode. Sets velocity.x/z only; the single move_and_slide() in
-## _physics_process applies it.
-func _update_horizontal_velocity() -> void:
-	var player: Node3D = get_tree().get_first_node_in_group("player") as Node3D
-	if player == null or data == null:
-		_stop_horizontal()
-		return
+# ── Helpers used by the AI states ─────────────────────────────────────────────
 
-	var to_player: Vector3 = player.global_position - global_position
-	var distance: float = to_player.length()
-
-	if distance > data.detection_range:
-		_is_chasing = false
-		_stop_horizontal()
-		return
-
-	if not _is_chasing:
-		_is_chasing = true
-		Log.write("[Enemy] %s detected player" % data.display_name)
-
-	if data.attack_projectile != null:
-		_ranged_movement(to_player, distance, player)
-	else:
-		_melee_movement(to_player)
+## The player node, or null. Group-based discovery, per ADR-0019's scope note.
+func get_player() -> Node3D:
+	return get_tree().get_first_node_in_group("player") as Node3D
 
 
-func _stop_horizontal() -> void:
+func stop_horizontal() -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 
 
-func _melee_movement(to_player: Vector3) -> void:
-	var dir: Vector3 = to_player.normalized()
-	velocity.x = dir.x * data.move_speed
-	velocity.z = dir.z * data.move_speed
+func ranged_cooldown_ready() -> bool:
+	return _ranged_cooldown_remaining <= 0.0
 
 
-func _ranged_movement(to_player: Vector3, distance: float, player: Node3D) -> void:
-	var dir: Vector3 = to_player.normalized()
-
-	# Keep preferred distance: advance if too far, back off if too close.
-	if distance > data.preferred_distance * 1.2:
-		velocity.x = dir.x * data.move_speed
-		velocity.z = dir.z * data.move_speed
-	elif distance < data.preferred_distance * 0.8:
-		velocity.x = -dir.x * data.move_speed
-		velocity.z = -dir.z * data.move_speed
-	else:
-		_stop_horizontal()
-
-	# Fire when within attack range and cooldown ready.
-	if distance <= data.attack_range and _ranged_cooldown_remaining <= 0.0:
-		_fire_at(player)
+## True if no world geometry blocks the line from this enemy's "eye" to target_pos.
+func has_line_of_sight_to(target_pos: Vector3) -> bool:
+	return los_clear(global_position + Vector3(0.0, 0.8, 0.0), target_pos)
 
 
-func _fire_at(target: Node3D) -> void:
+## True if a ray from `from` to `to` is not blocked by world geometry. Used for
+## both LOS checks and flee cover-seeking. Areas and actors are ignored.
+func los_clear(from: Vector3, to: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = WORLD_LAYER_MASK
+	query.collide_with_areas = false
+	query.exclude = [get_rid()]
+	return space.intersect_ray(query).is_empty()
+
+
+func fire_at(target: Node3D) -> void:
 	# Fire from roughly chest height so projectiles don't clip the floor.
 	var from: Vector3 = global_position + Vector3(0.0, 0.8, 0.0)
 	var direction: Vector3 = (target.global_position - from).normalized()
@@ -102,6 +114,18 @@ func _fire_at(target: Node3D) -> void:
 		return
 	_ranged_cooldown_remaining = data.attack_cooldown
 	Log.write("[Enemy] %s fired at player" % data.display_name)
+
+
+# ── Signal handlers ───────────────────────────────────────────────────────────
+
+func _on_damaged(_amount: int) -> void:
+	# Only ranged casters have a flee state; the call is ignored otherwise.
+	_state_machine.transition_to("flee")
+
+
+func _on_state_changed(from_name: String, to_name: String) -> void:
+	var name_str: String = data.display_name if data != null else "Enemy"
+	Log.write("[Enemy] %s state: %s -> %s" % [name_str, from_name, to_name])
 
 
 func _on_hitbox_body_entered(body: Node3D) -> void:

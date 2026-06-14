@@ -58,19 +58,15 @@ func _do_cast(spell: SpellData) -> void:
 	if muzzle == null:
 		Log.write("[SpellCaster] No muzzle assigned — cannot cast")
 		return
-	if spell.projectile_scene == null:
-		Log.write("[SpellCaster] No projectile scene on %s" % spell.display_name)
-		return
 
-	var projectile: Projectile = spell.projectile_scene.instantiate() as Projectile
-	if projectile == null:
-		Log.write("[SpellCaster] Failed to instantiate projectile scene")
-		return
-
-	get_tree().root.add_child(projectile)
-	projectile.global_position = muzzle.global_position
 	var forward: Vector3 = -muzzle.global_basis.z
-	projectile.launch(forward, spell.projectile_speed, spell.damage)
+	var projectile: Projectile = Projectile.spawn(
+		spell.projectile_scene, muzzle.global_position, forward,
+		spell.projectile_speed, spell.damage
+	)
+	if projectile == null:
+		Log.write("[SpellCaster] Could not spawn projectile for %s" % spell.display_name)
+		return
 
 	_cooldown_remaining = spell.cooldown
 	Log.write("[SpellCaster] Cast %s" % spell.display_name)

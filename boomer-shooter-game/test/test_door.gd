@@ -29,3 +29,22 @@ func test_door_open_is_idempotent() -> void:
 	door.open()
 	door.open()
 	assert_true(door.is_open(), "double-open should leave door open")
+
+
+# ── door_mesh @export wiring (ADR-0019) ───────────────────────────────────────
+
+func test_open_hides_assigned_door_mesh() -> void:
+	var door := DoorScript.new()
+	var mesh := Node3D.new()
+	door.door_mesh = mesh
+	door.add_child(mesh)
+	add_child_autofree(door)
+	door.open()
+	assert_false(mesh.visible, "opening the door should hide the assigned door_mesh")
+
+
+func test_open_without_assigned_mesh_does_not_crash() -> void:
+	var door := DoorScript.new()
+	add_child_autofree(door)  # door_mesh left null
+	door.open()
+	assert_true(door.is_open(), "open() should succeed even when door_mesh is unassigned")

@@ -137,3 +137,22 @@ func test_is_dead_true_after_lethal_damage() -> void:
 	add_child_autofree(health)
 	health.take_damage(100)
 	assert_true(health.is_dead(), "is_dead should be true after lethal damage")
+
+
+# ── Health.of() resolver (ADR-0018) ───────────────────────────────────────────
+
+func test_of_finds_child_health_component() -> void:
+	# A body with a child node literally named "Health" — the convention the
+	# damage systems rely on. Health.of() centralizes that lookup.
+	var body := Node3D.new()
+	add_child_autofree(body)
+	var health := HealthScript.new()
+	health.name = "Health"
+	body.add_child(health)
+	assert_eq(HealthScript.of(body), health, "of() should return the body's Health child")
+
+
+func test_of_returns_null_when_no_health_child() -> void:
+	var body := Node3D.new()
+	add_child_autofree(body)
+	assert_null(HealthScript.of(body), "of() should return null when the body has no Health child")

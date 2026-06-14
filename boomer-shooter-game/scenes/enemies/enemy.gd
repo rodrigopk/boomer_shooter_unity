@@ -31,21 +31,25 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 
+	_update_horizontal_velocity()
+	move_and_slide()
+
+
+## Decides this frame's horizontal velocity from the player's position and the
+## enemy's AI mode. Sets velocity.x/z only; the single move_and_slide() in
+## _physics_process applies it.
+func _update_horizontal_velocity() -> void:
 	var player: Node3D = get_tree().get_first_node_in_group("player") as Node3D
 	if player == null or data == null:
-		velocity.x = 0.0
-		velocity.z = 0.0
-		move_and_slide()
+		_stop_horizontal()
 		return
 
 	var to_player: Vector3 = player.global_position - global_position
 	var distance: float = to_player.length()
 
 	if distance > data.detection_range:
-		velocity.x = 0.0
-		velocity.z = 0.0
 		_is_chasing = false
-		move_and_slide()
+		_stop_horizontal()
 		return
 
 	if not _is_chasing:
@@ -57,7 +61,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		_melee_movement(to_player)
 
-	move_and_slide()
+
+func _stop_horizontal() -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
 
 
 func _melee_movement(to_player: Vector3) -> void:
@@ -77,8 +84,7 @@ func _ranged_movement(to_player: Vector3, distance: float, player: Node3D) -> vo
 		velocity.x = -dir.x * data.move_speed
 		velocity.z = -dir.z * data.move_speed
 	else:
-		velocity.x = 0.0
-		velocity.z = 0.0
+		_stop_horizontal()
 
 	# Fire when within attack range and cooldown ready.
 	if distance <= data.attack_range and _ranged_cooldown_remaining <= 0.0:
@@ -86,13 +92,14 @@ func _ranged_movement(to_player: Vector3, distance: float, player: Node3D) -> vo
 
 
 func _fire_at(target: Node3D) -> void:
-	var projectile_node = data.attack_projectile.instantiate()
-	if projectile_node == null:
+	# Fire from roughly chest height so projectiles don't clip the floor.
+	var from: Vector3 = global_position + Vector3(0.0, 0.8, 0.0)
+	var direction: Vector3 = (target.global_position - from).normalized()
+	var projectile: Projectile = Projectile.spawn(
+		data.attack_projectile, from, direction, data.projectile_speed, data.damage
+	)
+	if projectile == null:
 		return
-	get_tree().root.add_child(projectile_node)
-	projectile_node.global_position = global_position + Vector3(0.0, 0.8, 0.0)
-	var direction: Vector3 = (target.global_position - projectile_node.global_position).normalized()
-	projectile_node.launch(direction, data.projectile_speed, data.damage)
 	_ranged_cooldown_remaining = data.attack_cooldown
 	Log.write("[Enemy] %s fired at player" % data.display_name)
 
@@ -104,7 +111,7 @@ func _on_hitbox_body_entered(body: Node3D) -> void:
 		return
 	if data == null or data.attack_projectile != null:
 		return
-	var player_health: Health = body.get_node_or_null("Health") as Health
+	var player_health: Health = Health.of(body)
 	if player_health != null:
 		player_health.take_damage(data.damage)
 		Log.write("[Enemy] %s hit player for %d" % [data.display_name, data.damage])

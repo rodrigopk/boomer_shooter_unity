@@ -1,6 +1,11 @@
 class_name Door
 extends Node3D
 
+## The door's visual/collision mesh (the CSGBox3D built in the editor). Assigned in
+## the editor rather than looked up by name, so renaming the node can't silently
+## break the door — see ADR-0019.
+@export var door_mesh: Node3D
+
 var _open: bool = false
 
 
@@ -12,12 +17,11 @@ func open() -> void:
 	if _open:
 		return
 	_open = true
-	# Hide and disable collision on the child CSGBox3D named "DoorMesh" (created in editor).
-	var mesh := get_node_or_null("DoorMesh")
-	if mesh != null:
-		mesh.visible = false
-		if "use_collision" in mesh:
-			mesh.set("use_collision", false)
+	# Hide and disable collision on the editor-assigned mesh.
+	if door_mesh != null:
+		door_mesh.visible = false
+		if "use_collision" in door_mesh:
+			door_mesh.set("use_collision", false)
 	Log.write("[Door] Opened")
 
 

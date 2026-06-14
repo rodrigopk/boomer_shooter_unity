@@ -33,3 +33,33 @@ func test_before_launch_physics_process_does_not_move() -> void:
 	var start_pos: Vector3 = p.global_position
 	p._physics_process(0.1)  # Not launched yet
 	assert_eq(p.global_position, start_pos, "unlaunched projectile should not move")
+
+
+# ── Projectile.spawn() factory (ADR-0020) ─────────────────────────────────────
+
+# Builds a PackedScene wrapping the projectile script so spawn() can instantiate it.
+func _make_projectile_scene() -> PackedScene:
+	var proj := ProjectileScript.new()
+	var scene := PackedScene.new()
+	scene.pack(proj)
+	proj.free()
+	return scene
+
+
+func test_spawn_returns_positioned_and_launched_projectile() -> void:
+	var scene := _make_projectile_scene()
+	var p = ProjectileScript.spawn(scene, Vector3(0, 1, 0), Vector3(0, 0, -1), 10.0, 7)
+	assert_not_null(p, "spawn should return a projectile instance")
+	assert_eq(p.global_position, Vector3(0, 1, 0), "projectile should spawn at the given position")
+	assert_eq(p._speed, 10.0, "spawn should launch with the given speed")
+	assert_eq(p._damage, 7, "spawn should launch with the given damage")
+	assert_almost_eq(p._direction.length(), 1.0, 0.001, "spawn should launch with a normalized direction")
+	assert_true(p._launched, "spawned projectile should be launched")
+	p.queue_free()
+
+
+func test_spawn_with_null_scene_returns_null() -> void:
+	assert_null(
+		ProjectileScript.spawn(null, Vector3.ZERO, Vector3(0, 0, -1), 10.0, 5),
+		"spawn should return null when given a null scene"
+	)

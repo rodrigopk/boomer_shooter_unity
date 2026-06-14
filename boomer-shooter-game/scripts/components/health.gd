@@ -9,6 +9,13 @@ var current_health: int
 var _is_dead: bool = false
 
 
+## Resolves the Health component on a hit body (or null). Centralizes the
+## "Health" child-name convention so damage systems don't each hardcode it —
+## see ADR-0018. A rename now changes this one line.
+static func of(body: Node) -> Health:
+	return body.get_node_or_null("Health") as Health
+
+
 func _ready() -> void:
 	current_health = max_health
 
@@ -24,12 +31,12 @@ func take_damage(amount: int) -> void:
 
 	# Reduce health, clamped to min 0
 	current_health = max(0, current_health - amount)
-	emit_signal("health_changed", current_health, max_health)
+	health_changed.emit(current_health, max_health)
 
 	# Check for death and emit once
 	if current_health == 0:
 		_is_dead = true
-		emit_signal("died")
+		died.emit()
 		if get_parent() != null:
 			Log.write("[Health] %s died" % get_parent().name)
 
@@ -45,7 +52,7 @@ func heal(amount: int) -> void:
 
 	# Increase health, clamped to max
 	current_health = min(max_health, current_health + amount)
-	emit_signal("health_changed", current_health, max_health)
+	health_changed.emit(current_health, max_health)
 
 
 func is_dead() -> bool:

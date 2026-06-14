@@ -37,6 +37,9 @@ on every ADR create or status change.**
 | [0015](adr/0015-win-lose-presentation-scene-flow-and-restart.md) | Win/lose presentation, scene flow & restart loop | Accepted | 2026-06-12 |
 | [0016](adr/0016-audio-manager-autoload-and-sound-stubs.md) | AudioManager autoload + sound-stub architecture | Accepted | 2026-06-12 |
 | [0017](adr/0017-retro-environment-and-fog-resource.md) | Retro environment & fog via committed `Environment` resource | Accepted | 2026-06-12 |
+| [0018](adr/0018-centralized-health-lookup.md) | Centralized Health lookup for damage resolution | Accepted | 2026-06-14 |
+| [0019](adr/0019-editor-wired-node-references.md) | Prefer editor-assigned `@export` node references over name lookups | Accepted | 2026-06-14 |
+| [0020](adr/0020-projectile-spawn-factory.md) | Shared projectile spawn factory | Accepted | 2026-06-14 |
 
 ## Plans
 
@@ -47,6 +50,7 @@ the work it describes.
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |
+| [Refactor — Decouple Fragile Bindings & Remove Duplication](plans/refactor-decouple-and-dedupe.md) | Accepted |
 | [Week 2 — Combat Core](plans/week-2-combat-core.md) | Implemented |
 | [Week 3 — Level + Systems](plans/week-3-level-and-systems.md) | Implemented |
 | [Week 4 — Close the Loop + Polish](plans/week-4-close-the-loop-and-polish.md) | Implemented |

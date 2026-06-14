@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Assign the Door's Door Mesh export</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Assign the Door's Door Mesh export</h1>
+    <p class="meta">Godot 4.x editor task · est. 2 min · macOS</p>
+  </header>
+
+  <p>
+    The <code>Door</code> script used to find its mesh by the hardcoded name
+    <code>"DoorMesh"</code>, which would silently break if the node were ever renamed.
+    Per <strong>ADR-0019</strong> it now uses an editor-assigned <code>@export var
+    door_mesh</code> instead. This one-time wiring tells the script which node to hide
+    when the door opens.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    Open the level scene <code>res://scenes/levels/level_01.tscn</code> so its node tree
+    shows in the <strong>Scene</strong> panel. You'll see a <code>Door</code> node with a
+    child <code>DoorMesh</code> (a CSGBox3D).
+  </div>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel, click the <code>Door</code> node to select it.</li>
+    <li>In the <strong>Inspector</strong> (right side) find the script section near the top.
+      There is now a property labelled <strong>Door Mesh</strong> with the value
+      <code>&lt;empty&gt;</code> (Godot turns <code>door_mesh</code> into "Door Mesh").</li>
+    <li>From the <strong>Scene</strong> panel, drag the <code>DoorMesh</code> node and drop
+      it onto the <strong>Door Mesh</strong> property's <code>&lt;empty&gt;</code> slot in
+      the Inspector.
+      <br><em>Alternative:</em> click the slot → <kbd>Assign…</kbd> →
+      pick <code>DoorMesh</code> from the list.</li>
+    <li>The slot should now read <code>DoorMesh</code>.</li>
+    <li>Save the scene: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Play the level (<kbd>F6</kbd>), activate the objective switch, and walk to the door —
+    the <code>DoorMesh</code> should disappear and let you pass. If the mesh stays solid,
+    re-check that the <strong>Door Mesh</strong> slot reads <code>DoorMesh</code> and that
+    you saved the scene.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Property</th><th>Value</th></tr>
+    <tr><td>Door</td><td>Door Mesh (<code>door_mesh</code>)</td><td>DoorMesh</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/assign-door-mesh-export.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

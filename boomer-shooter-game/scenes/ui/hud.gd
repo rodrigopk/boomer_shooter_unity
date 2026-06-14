@@ -22,19 +22,21 @@ func _ready() -> void:
 
 
 func _on_health_changed(current: int, max_hp: int) -> void:
-	if max_hp <= 0:
-		return
-	_health_bar.max_value = max_hp
-	_health_bar.value = current
-	_health_label.text = "%d / %d" % [current, max_hp]
+	_update_bar(_health_bar, _health_label, current, max_hp)
 
 
 func _on_mana_changed(current: int, max_mana: int) -> void:
-	if max_mana <= 0:
+	_update_bar(_mana_bar, _mana_label, current, max_mana)
+
+
+## Paints a bar + its "current / max" label. Ignores non-positive maxima
+## (an uninitialized resource) to avoid a divide-by-zero-looking empty bar.
+func _update_bar(bar: ProgressBar, label: Label, current: int, maximum: int) -> void:
+	if maximum <= 0:
 		return
-	_mana_bar.max_value = max_mana
-	_mana_bar.value = current
-	_mana_label.text = "%d / %d" % [current, max_mana]
+	bar.max_value = maximum
+	bar.value = current
+	label.text = "%d / %d" % [current, maximum]
 
 
 func _on_spell_changed(spell: SpellData) -> void:

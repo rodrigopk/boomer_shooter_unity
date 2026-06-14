@@ -49,9 +49,10 @@ surface_material_override/0 = SubResource("StandardMaterial3D_qdh5e")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ObjectiveSwitch" unique_id=1170655051]
 shape = SubResource("BoxShape3D_2djvx")
 
-[node name="Door" type="Node3D" parent="." unique_id=1459854305]
+[node name="Door" type="Node3D" parent="." unique_id=1459854305 node_paths=PackedStringArray("door_mesh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -17)
 script = ExtResource("4_uvc87")
+door_mesh = NodePath("DoorMesh")
 
 [node name="DoorMesh" type="CSGBox3D" parent="Door" unique_id=1267864033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)

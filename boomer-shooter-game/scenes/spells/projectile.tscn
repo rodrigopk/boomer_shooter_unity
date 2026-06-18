@@ -2,20 +2,18 @@
 
 [ext_resource type="Script" uid="uid://b3nsob28e7nuy" path="res://scenes/spells/projectile.gd" id="1_5vba5"]
 
-[sub_resource type="SphereMesh" id="SphereMesh_5vba5"]
-radius = 0.1
-height = 0.2
-
 [sub_resource type="SphereShape3D" id="SphereShape3D_5vba5"]
 radius = 0.1
 
-[node name="Projectile" type="Area3D" unique_id=753974057]
+[node name="Projectile" type="Area3D" unique_id=753974057 node_paths=PackedStringArray("sprite")]
 collision_layer = 8
 collision_mask = 5
 script = ExtResource("1_5vba5")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=546061145]
-mesh = SubResource("SphereMesh_5vba5")
+sprite = NodePath("Sprite")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1536642583]
 shape = SubResource("SphereShape3D_5vba5")
+
+[node name="Sprite" type="Sprite3D" parent="." unique_id=1363733662]
+billboard = 1
+texture_filter = 0

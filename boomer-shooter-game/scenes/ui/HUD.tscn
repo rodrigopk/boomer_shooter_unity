@@ -2,12 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bhy5s510l7ise" path="res://scenes/ui/hud.gd" id="1_kw0id"]
 [ext_resource type="Script" uid="uid://hkeuhv7wy8qi" path="res://scenes/ui/crosshair.gd" id="2_atyv1"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kw0id"]
-bg_color = Color(0.8, 0.13333334, 0.13333334, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_atyv1"]
-bg_color = Color(0.26666668, 0.46666667, 1, 1)
+[ext_resource type="Script" uid="uid://bryug0f5l4ded" path="res://scenes/ui/weapon_view.gd" id="3_6ll6g"]
 
 [node name="Hud" type="CanvasLayer" unique_id=107280949]
 script = ExtResource("1_kw0id")
@@ -21,46 +16,33 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="HealthBar" type="ProgressBar" parent="Control" unique_id=1470285689]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 158.0
-offset_bottom = 35.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
-theme_override_styles/fill = SubResource("StyleBoxFlat_kw0id")
-value = 100.0
-show_percentage = false
-
 [node name="HealthLabel" type="Label" parent="Control" unique_id=762678132]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 37.0
-offset_right = 78.0
-offset_bottom = 60.0
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -56.0
+offset_right = 174.0
+offset_bottom = -12.0
+grow_vertical = 0
 theme_override_colors/font_color = Color(0.8, 0.13333334, 0.13333334, 1)
+theme_override_font_sizes/font_size = 32
 text = "100 / 100"
 
-[node name="ManaBar" type="ProgressBar" parent="Control" unique_id=1287764824]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 70.0
-offset_right = 158.0
-offset_bottom = 97.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
-theme_override_styles/fill = SubResource("StyleBoxFlat_atyv1")
-value = 100.0
-show_percentage = false
-
 [node name="ManaLabel" type="Label" parent="Control" unique_id=264101550]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 100.0
-offset_right = 78.0
-offset_bottom = 123.0
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -128.0
+offset_top = -44.0
+grow_horizontal = 0
+grow_vertical = 0
 theme_override_colors/font_color = Color(0.26666668, 0.46666667, 1, 1)
+theme_override_font_sizes/font_size = 32
 text = "100 / 100"
 
 [node name="SpellIcon" type="TextureRect" parent="Control" unique_id=924227858]
@@ -86,3 +68,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_atyv1")
+
+[node name="WeaponView" type="Control" parent="Control" unique_id=340399396]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_6ll6g")

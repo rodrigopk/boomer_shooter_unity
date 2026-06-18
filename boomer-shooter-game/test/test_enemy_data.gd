@@ -24,6 +24,13 @@ func test_attack_projectile_defaults_null() -> void:
 	assert_null(enemy.attack_projectile, "attack_projectile should default to null")
 
 
+func test_projectile_color_defaults_white() -> void:
+	# Tint for the enemy's billboard projectile (parallels SpellData.color). White
+	# default means an un-tinted projectile shows its glow texture as-is.
+	var enemy := EnemyDataScript.new()
+	assert_eq(enemy.projectile_color, Color.WHITE, "projectile_color default should be white")
+
+
 func test_tactical_ai_fields_have_sane_defaults() -> void:
 	# New tuning for smarter AI (ADR-0021). Defaults of 0 mean an un-tuned enemy
 	# degrades gracefully (no strafing / no fleeing) rather than misbehaving.

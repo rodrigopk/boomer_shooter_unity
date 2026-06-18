@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Wand Viewmodel + Numeric HUD</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Wand Viewmodel + Numeric HUD</h1>
+    <p class="meta">Godot 4.x editor task · est. 12 min · macOS · implements ADR-0022</p>
+  </header>
+
+  <p>
+    The scripts are already in place (the agent owns text). These steps wire them into
+    scenes: convert the health/mana bars into bottom-corner numbers, and add the procedural
+    wand to the HUD. Two scenes are touched — <code>res://scenes/ui/HUD.tscn</code> and
+    <code>res://scenes/main.tscn</code>.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    Open <code>res://scenes/ui/HUD.tscn</code>. Its tree is <code>Hud</code>
+    (CanvasLayer) → <code>Control</code> → <code>HealthBar</code>, <code>HealthLabel</code>,
+    <code>ManaBar</code>, <code>ManaLabel</code>, <code>SpellIcon</code>,
+    <code>Crosshair</code>. All the work hangs off the <code>Control</code> node.
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Where the offset values go</span>
+    The pixel offsets below live in the <strong>Inspector</strong> under
+    <strong>Layout → Anchor Offsets</strong> — four fields named <strong>Offset Left</strong>,
+    <strong>Offset Top</strong>, <strong>Offset Right</strong>, <strong>Offset Bottom</strong>.
+    (The <strong>Transform → Position</strong> you may have spotted only has x/y — that's a
+    different thing; ignore it.) <strong>Sign convention:</strong> offsets are measured from
+    the node's anchor. With a <em>Bottom</em> anchor, Top/Bottom offsets are measured up from
+    the bottom edge, so they're <strong>negative</strong> (e.g. <code>-12</code> sits 12 px
+    above the bottom). With a <em>Right</em> anchor, Left/Right offsets are measured left from
+    the right edge, so they're negative too.
+  </div>
+
+  <h2>Part A — Numeric HUD (HUD.tscn)</h2>
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel, right-click <code>HealthBar</code> →
+      <kbd>Delete Node(s)</kbd>. Do the same for <code>ManaBar</code>. (The old red/blue
+      <em>StyleBoxFlat</em> fills go with them — that's fine.)</li>
+    <li>Select <code>HealthLabel</code>. In the toolbar above the viewport, open the
+      <strong>anchor preset</strong> dropdown and choose <kbd>Bottom Left</kbd>. Then in the
+      <strong>Inspector</strong> under <strong>Layout → Anchor Offsets</strong> set it to sit
+      just inside the bottom-left corner: <strong>Offset Left</strong> <code>14</code>,
+      <strong>Offset Top</strong> <code>-56</code>, <strong>Offset Right</strong>
+      <code>174</code>, <strong>Offset Bottom</strong> <code>-12</code>.</li>
+    <li>Still on <code>HealthLabel</code>, in the Inspector expand <strong>Theme
+      Overrides → Font Sizes</strong>, enable <strong>Font Size</strong> and set it to
+      <code>32</code>. Set its <strong>Text</strong> to <code>100/100</code>. (Its red font
+      color is already set — leave it.)</li>
+    <li>Select <code>ManaLabel</code>. Anchor preset → <kbd>Bottom Right</kbd>. In the
+      Inspector set <strong>Horizontal Alignment</strong> to <kbd>Right</kbd>, then under
+      <strong>Layout → Anchor Offsets</strong> position it inside the bottom-right corner:
+      <strong>Offset Left</strong> <code>-160</code>, <strong>Offset Top</strong>
+      <code>-56</code>, <strong>Offset Right</strong> <code>-32</code>, <strong>Offset
+      Bottom</strong> <code>-12</code>.</li>
+    <li>Set <code>ManaLabel</code>'s <strong>Theme Overrides → Font Sizes → Font Size</strong>
+      to <code>32</code> and <strong>Text</strong> to <code>100/100</code>. (Blue font color
+      is already set.)</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">Optional — mana spell glyph</span>
+    For the small spell-colored square beside the mana number: right-click
+    <code>Control</code> → <kbd>Add Child Node</kbd> → <code>TextureRect</code>, rename it
+    <code>ManaGlyph</code> (exact name — the script looks it up). Anchor it
+    <kbd>Bottom Right</kbd> just left of <code>ManaLabel</code> (e.g. a 14×14 box via
+    <strong>Custom Minimum Size</strong> <code>14, 14</code>), set <strong>Expand Mode</strong>
+    to <kbd>Ignore Size</kbd> and <strong>Stretch Mode</strong> to <kbd>Keep Aspect</kbd>.
+    Leave its <strong>Texture</strong> empty — <code>hud.gd</code> fills it per spell. If you
+    skip this, the HUD still works; the glyph just won't appear.
+  </div>
+
+  <h2>Part B — Add the wand (HUD.tscn)</h2>
+  <ol class="steps">
+    <li>Right-click the <code>Control</code> node → <kbd>Add Child Node</kbd> →
+      <code>Control</code>. Rename it <code>WeaponView</code>.</li>
+    <li>Attach the existing script: with <code>WeaponView</code> selected, in the
+      <strong>Inspector</strong> scroll to the <strong>Script</strong> property at the bottom,
+      click <kbd>[empty]</kbd> → <kbd>Load</kbd>, and choose
+      <code>res://scenes/ui/weapon_view.gd</code>.</li>
+    <li>Set <code>WeaponView</code>'s anchor preset to <kbd>Full Rect</kbd> so its rect spans
+      the whole viewport (the wand draws relative to the bottom-center of this rect).</li>
+    <li>In the Inspector set <strong>Mouse → Filter</strong> to <kbd>Ignore</kbd> (so it never
+      eats clicks).</li>
+    <li>Under the script's exported properties, leave the geometry/bob defaults as-is. Confirm
+      <strong>Reference Speed</strong> is <code>5</code> (it should match the Player's
+      <em>Move Speed</em>). <strong>Player Body</strong> stays empty here — it's wired in
+      <code>main.tscn</code> next.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>Part C — Wire the wand to the player (main.tscn)</h2>
+  <p>
+    The wand reads the player's velocity for its walk-bob, so it needs a reference to the
+    <code>Player</code>. Both live in <code>res://scenes/main.tscn</code> (<code>Main</code> →
+    <code>Player</code> and the <code>Hud</code> instance are siblings).
+  </p>
+  <ol class="steps">
+    <li>Open <code>res://scenes/main.tscn</code>.</li>
+    <li>In the <strong>Scene</strong> panel, right-click the <code>Hud</code> instance →
+      <kbd>Editable Children</kbd>. Its inner nodes (including
+      <code>Control/WeaponView</code>) become selectable.</li>
+    <li>Select <code>Hud → Control → WeaponView</code>. In the <strong>Inspector</strong> find
+      <strong>Player Body</strong>, click <kbd>Assign…</kbd>, and pick the <code>Player</code>
+      node.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Run the game (<kbd>F5</kbd>). You should see: a wand at the bottom-center that
+    <strong>bobs while you move</strong> and <strong>kicks + flashes</strong> when you cast;
+    its tip glow and the crosshair ring <strong>recolor together</strong> when you press
+    <kbd>1</kbd>/<kbd>2</kbd>. The HUD shows <strong>red <code>HP/max</code></strong>
+    bottom-left and <strong>blue <code>MP/max</code></strong> bottom-right, no bars. If the
+    wand sits in the wrong spot, re-check that <code>WeaponView</code> is <em>Full Rect</em>;
+    if it doesn't bob, re-check the <strong>Player Body</strong> assignment in Part C.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Scene</th><th>Node</th><th>Change</th></tr>
+    <tr><td>HUD.tscn</td><td>HealthBar, ManaBar</td><td>Deleted</td></tr>
+    <tr><td>HUD.tscn</td><td>HealthLabel</td><td>Bottom-left, font size 32, red</td></tr>
+    <tr><td>HUD.tscn</td><td>ManaLabel</td><td>Bottom-right, right-aligned, font size 32, blue</td></tr>
+    <tr><td>HUD.tscn</td><td>ManaGlyph (optional)</td><td>New TextureRect beside mana</td></tr>
+    <tr><td>HUD.tscn</td><td>WeaponView</td><td>New Control, Full Rect, weapon_view.gd</td></tr>
+    <tr><td>main.tscn</td><td>Hud/Control/WeaponView</td><td>Player Body → Player (via Editable Children)</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/wand-viewmodel-and-numeric-hud.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

@@ -79,11 +79,13 @@ func _do_cast(spell: SpellData) -> void:
 	var forward: Vector3 = -muzzle.global_basis.z
 	var projectile: Projectile = Projectile.spawn(
 		spell.projectile_scene, muzzle.global_position, forward,
-		spell.projectile_speed, spell.damage
+		spell.projectile_speed, spell.damage, spell.color
 	)
 	if projectile == null:
 		Log.write("[SpellCaster] Could not spawn projectile for %s" % spell.display_name)
 		return
 
 	_cooldown_remaining = spell.cooldown
+	# Announce the cast so viewmodel/feedback listeners can react (ADR-0022).
+	EventBus.spell_cast.emit(spell)
 	Log.write("[SpellCaster] Cast %s" % spell.display_name)

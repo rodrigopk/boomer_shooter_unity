@@ -15,7 +15,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 8)
 
 [node name="Hud" parent="." unique_id=107280949 instance=ExtResource("3_sugp2")]
 
+[node name="WeaponView" parent="Hud/Control" parent_id_path=PackedInt32Array(107280949, 792985403) index="4" unique_id=340399396 node_paths=PackedStringArray("player_body")]
+player_body = NodePath("../../../Player")
+
 [node name="GameOverOverlay" parent="." unique_id=48313561 instance=ExtResource("4_jyhfs")]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=608498103]
 environment = ExtResource("5_tbgi4")
+
+[editable path="Hud"]

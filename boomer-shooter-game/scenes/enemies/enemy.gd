@@ -108,7 +108,8 @@ func fire_at(target: Node3D) -> void:
 	var from: Vector3 = global_position + Vector3(0.0, 0.8, 0.0)
 	var direction: Vector3 = (target.global_position - from).normalized()
 	var projectile: Projectile = Projectile.spawn(
-		data.attack_projectile, from, direction, data.projectile_speed, data.damage
+		data.attack_projectile, from, direction, data.projectile_speed, data.damage,
+		data.projectile_color
 	)
 	if projectile == null:
 		return

@@ -1,10 +1,20 @@
 extends GutTest
 
-## Tests for the HUD's spell-icon resolution. We only test the pure icon_for()
-## helper — layout is volatile and not worth a fragile test (CLAUDE.md → Testing).
+## Tests for the HUD's pure helpers — spell-icon resolution and the numeric
+## readout formatting. Layout is volatile and not worth a fragile test
+## (CLAUDE.md → Testing).
 
 const HudScript = preload("res://scenes/ui/hud.gd")
 const SpellDataScript = preload("res://scripts/data/spell_data.gd")
+
+
+func test_format_readout_shows_current_over_max() -> void:
+	assert_eq(HudScript.format_readout(76, 100), "76/100", "readout should be current/max")
+
+
+func test_format_readout_handles_full_and_empty() -> void:
+	assert_eq(HudScript.format_readout(0, 100), "0/100", "empty stat reads 0/max")
+	assert_eq(HudScript.format_readout(100, 100), "100/100", "full stat reads max/max")
 
 
 func test_icon_for_prefers_assigned_icon() -> void:

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Projectile Billboard Sprite</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Projectile → Billboard Sprite</h1>
+    <p class="meta">Godot 4.x editor task · est. 5 min · macOS · applies ADR-0003</p>
+  </header>
+
+  <p>
+    The script side is done: <code>projectile.gd</code> generates a glow texture, tints it to
+    a color, and pulses it — but only if a <code>Sprite3D</code> is wired into its
+    <strong>Sprite</strong> export. These steps swap the 3D ball for that billboard sprite in
+    <strong>both</strong> projectile scenes: <code>res://scenes/spells/projectile.tscn</code>
+    (player, Part A) and <code>res://scenes/spells/enemy_projectile.tscn</code> (enemy, Part B).
+    The same shared script drives both.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    Open <code>res://scenes/spells/projectile.tscn</code>. Its tree is <code>Projectile</code>
+    (Area3D, has the script) → <code>MeshInstance3D</code> (the white ball) +
+    <code>CollisionShape3D</code>. We replace the mesh, keep the collision.
+  </div>
+
+  <h2>Part A — Player projectile (<code>projectile.tscn</code>)</h2>
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel, right-click <code>MeshInstance3D</code> →
+      <kbd>Delete Node(s)</kbd>. (Its <em>SphereMesh</em> goes with it — fine. Leave
+      <code>CollisionShape3D</code> alone so hits still register.)</li>
+    <li>Right-click the root <code>Projectile</code> node → <kbd>Add Child Node</kbd>, search
+      <code>Sprite3D</code>, <kbd>Create</kbd>. Rename it <code>Sprite</code>.</li>
+    <li>With <code>Sprite</code> selected, in the <strong>Inspector</strong> set:
+      <ul>
+        <li><strong>Billboard</strong> → <kbd>Enabled</kbd> (always faces the camera).</li>
+        <li><strong>Flags → Shaded</strong> → <kbd>off</kbd> (unlit, so it glows flat rather
+          than being lit by the scene).</li>
+        <li><strong>Alpha Cut</strong> → <kbd>Disabled</kbd> (the default — keep it). This
+          alpha-<em>blends</em> the soft edge for a glowy falloff. Avoid <kbd>Discard</kbd>,
+          which hard-cuts the glow into a solid disc.</li>
+        <li><strong>Flags → Texture Filter</strong> → <kbd>Nearest</kbd> (retro crispness,
+          ADR-0003).</li>
+        <li><strong>Pixel Size</strong> → <code>0.01</code> (tune to taste — bigger = larger bolt).</li>
+        <li>Leave <strong>Texture</strong> <em>empty</em> — the script fills it at runtime.</li>
+      </ul>
+    </li>
+    <li>Wire the export: select the root <code>Projectile</code> node. In the
+      <strong>Inspector</strong> find the script property <strong>Sprite</strong>, click
+      <kbd>Assign…</kbd>, and pick the <code>Sprite</code> node you just made.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <h2>Part B — Enemy projectile (<code>enemy_projectile.tscn</code>)</h2>
+  <p>
+    Identical steps on the other scene. Open
+    <code>res://scenes/spells/enemy_projectile.tscn</code> — its root is
+    <code>EnemyProjectile</code> (same <code>projectile.gd</code>) with a
+    <code>MeshInstance3D</code> (orange material) + <code>CollisionShape3D</code>. The bolt's
+    color comes from the firing enemy's <code>EnemyData.projectile_color</code> (orange on the
+    ranged caster), so you don't set a color here — just the sprite.
+  </p>
+  <ol class="steps">
+    <li>Right-click <code>MeshInstance3D</code> → <kbd>Delete Node(s)</kbd> (its
+      <em>SphereMesh</em> and orange <em>StandardMaterial3D</em> go with it). Keep
+      <code>CollisionShape3D</code>.</li>
+    <li>Right-click the root <code>EnemyProjectile</code> → <kbd>Add Child Node</kbd> →
+      <code>Sprite3D</code>, rename it <code>Sprite</code>, and set the same flags as Part A:
+      <strong>Billboard</strong> = <kbd>Enabled</kbd>, <strong>Alpha Cut</strong> =
+      <kbd>Disabled</kbd>, <strong>Texture Filter</strong> = <kbd>Nearest</kbd>,
+      <strong>Pixel Size</strong> = <code>0.01</code>, <strong>Texture</strong> empty.</li>
+    <li>Select the root <code>EnemyProjectile</code>, set its <strong>Sprite</strong> export to
+      the new <code>Sprite</code> node.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Verify</span>
+    Run the game (<kbd>F5</kbd>). Cast Firebolt → an <strong>orange</strong> glowing billboard
+    flies from the wand, gently pulsing and always facing you. Press <kbd>2</kbd> for Lightning
+    → the next bolt is <strong>blue</strong>. Let a ranged enemy shoot → its bolt is now the
+    same glowing billboard (<strong>orange</strong>), not a 3D ball. Bolts still damage on
+    contact (collision unchanged). If a bolt is invisible, re-check that the scene's
+    <strong>Sprite</strong> export points at its <code>Sprite</code> node; if it's a tiny dot or
+    huge, adjust <strong>Pixel Size</strong>.
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Scene</th><th>Node</th><th>Change</th></tr>
+    <tr><td>projectile.tscn</td><td>MeshInstance3D</td><td>Deleted</td></tr>
+    <tr><td>projectile.tscn</td><td>Sprite (Sprite3D)</td><td>New — billboard, unshaded, alpha-blended, nearest, pixel size 0.01</td></tr>
+    <tr><td>projectile.tscn</td><td>Projectile (root)</td><td>Sprite export → the new Sprite node</td></tr>
+    <tr><td>enemy_projectile.tscn</td><td>MeshInstance3D</td><td>Deleted (orange material too)</td></tr>
+    <tr><td>enemy_projectile.tscn</td><td>Sprite (Sprite3D)</td><td>New — same flags as the player sprite</td></tr>
+    <tr><td>enemy_projectile.tscn</td><td>EnemyProjectile (root)</td><td>Sprite export → the new Sprite node</td></tr>
+    <tr><td>both</td><td>CollisionShape3D</td><td>Unchanged</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/projectile-billboard-sprite.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

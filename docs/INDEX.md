@@ -41,6 +41,7 @@ on every ADR create or status change.**
 | [0019](adr/0019-editor-wired-node-references.md) | Prefer editor-assigned `@export` node references over name lookups | Accepted | 2026-06-14 |
 | [0020](adr/0020-projectile-spawn-factory.md) | Shared projectile spawn factory | Accepted | 2026-06-14 |
 | [0021](adr/0021-state-machine-component-for-enemy-ai.md) | Reusable state-machine component for enemy AI | Accepted | 2026-06-14 |
+| [0022](adr/0022-weapon-viewmodel-procedural-2d-overlay.md) | Weapon viewmodel as a procedural 2D screen-space overlay | Accepted | 2026-06-17 |
 
 ## Plans
 
@@ -52,7 +53,9 @@ the work it describes.
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Spell-Indicator Crosshair + Smarter Enemy AI](plans/crosshair-and-smarter-enemy-ai.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |
+| [Projectile Color + Billboard Sprite](plans/projectile-color-and-billboard.md) | Accepted |
 | [Refactor — Decouple Fragile Bindings & Remove Duplication](plans/refactor-decouple-and-dedupe.md) | Accepted |
+| [Wand Viewmodel + Numeric HUD](plans/wand-viewmodel-and-numeric-hud.md) | Accepted |
 | [Week 2 — Combat Core](plans/week-2-combat-core.md) | Implemented |
 | [Week 3 — Level + Systems](plans/week-3-level-and-systems.md) | Implemented |
 | [Week 4 — Close the Loop + Polish](plans/week-4-close-the-loop-and-polish.md) | Implemented |

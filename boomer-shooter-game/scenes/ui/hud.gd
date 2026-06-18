@@ -1,14 +1,15 @@
 extends CanvasLayer
 
-## HUD — shows player health, mana, and active spell icon.
-## Seeds initial values from GameState to avoid init-ordering races,
-## then listens to EventBus signals for live updates.
+## HUD — shows player health and mana as numbers (Hexen-style: red HP bottom-left,
+## blue MP bottom-right) plus the active spell icon. Seeds initial values from
+## GameState to avoid init-ordering races, then listens to EventBus for live updates.
 
-@onready var _health_bar: ProgressBar = $Control/HealthBar
 @onready var _health_label: Label = $Control/HealthLabel
-@onready var _mana_bar: ProgressBar = $Control/ManaBar
 @onready var _mana_label: Label = $Control/ManaLabel
 @onready var _spell_icon: TextureRect = $Control/SpellIcon
+## Optional small swatch beside the mana number, recolored to the active spell for
+## identity. Present only if the scene defines it; missing is fine.
+@onready var _mana_glyph: TextureRect = get_node_or_null("Control/ManaGlyph")
 
 
 func _ready() -> void:
@@ -22,28 +23,36 @@ func _ready() -> void:
 
 
 func _on_health_changed(current: int, max_hp: int) -> void:
-	_update_bar(_health_bar, _health_label, current, max_hp)
+	_update_readout(_health_label, current, max_hp)
 
 
 func _on_mana_changed(current: int, max_mana: int) -> void:
-	_update_bar(_mana_bar, _mana_label, current, max_mana)
+	_update_readout(_mana_label, current, max_mana)
 
 
-## Paints a bar + its "current / max" label. Ignores non-positive maxima
-## (an uninitialized resource) to avoid a divide-by-zero-looking empty bar.
-func _update_bar(bar: ProgressBar, label: Label, current: int, maximum: int) -> void:
+## Paints a "current/max" number on a label. Ignores non-positive maxima
+## (an uninitialized resource) to avoid showing a divide-looking "0/0".
+func _update_readout(label: Label, current: int, maximum: int) -> void:
 	if maximum <= 0:
 		return
-	bar.max_value = maximum
-	bar.value = current
-	label.text = "%d / %d" % [current, maximum]
+	label.text = format_readout(current, maximum)
+
+
+## The string shown for a stat. Pure and unit-testable.
+static func format_readout(current: int, maximum: int) -> String:
+	return "%d/%d" % [current, maximum]
 
 
 func _on_spell_changed(spell: SpellData) -> void:
 	if spell == null:
 		_spell_icon.texture = null
+		if _mana_glyph != null:
+			_mana_glyph.texture = null
 		return
-	_spell_icon.texture = icon_for(spell)
+	var tex: Texture2D = icon_for(spell)
+	_spell_icon.texture = tex
+	if _mana_glyph != null:
+		_mana_glyph.texture = tex
 
 
 ## Resolves the texture to show for a spell: its assigned icon if any, otherwise a

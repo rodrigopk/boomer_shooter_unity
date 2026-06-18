@@ -63,3 +63,42 @@ func test_spawn_with_null_scene_returns_null() -> void:
 		ProjectileScript.spawn(null, Vector3.ZERO, Vector3(0, 0, -1), 10.0, 5),
 		"spawn should return null when given a null scene"
 	)
+
+
+# ── Sprite tint, glow texture & pulse (billboard projectile) ──────────────────
+
+func test_set_tint_colors_the_wired_sprite() -> void:
+	var p := ProjectileScript.new()
+	add_child_autofree(p)
+	var s := Sprite3D.new()
+	p.add_child(s)
+	p.sprite = s
+	p.set_tint(Color.RED)
+	assert_eq(s.modulate, Color.RED, "set_tint should modulate the wired sprite")
+
+
+func test_set_tint_is_safe_noop_without_a_sprite() -> void:
+	# Enemy projectiles wire no sprite; set_tint must not error.
+	var p := ProjectileScript.new()
+	add_child_autofree(p)
+	p.set_tint(Color.RED)
+	assert_null(p.sprite, "no sprite wired => tint is a no-op, nothing to assert beyond no crash")
+
+
+func test_make_glow_texture_returns_sized_texture() -> void:
+	var tex: ImageTexture = ProjectileScript.make_glow_texture(16)
+	assert_not_null(tex, "glow texture should be created")
+	assert_eq(tex.get_width(), 16, "glow texture width should match the requested size")
+	assert_eq(tex.get_height(), 16, "glow texture height should match the requested size")
+
+
+func test_pulse_scale_is_unit_at_time_zero() -> void:
+	assert_almost_eq(ProjectileScript.pulse_scale(0.0, 8.0, 0.12), 1.0, 0.0001, "pulse starts at 1.0")
+
+
+func test_pulse_scale_stays_within_amount_bounds() -> void:
+	# Sample across a full cycle; values must stay in [1-amount, 1+amount].
+	var amount: float = 0.12
+	for i in 20:
+		var v: float = ProjectileScript.pulse_scale(float(i) * 0.1, 8.0, amount)
+		assert_between(v, 1.0 - amount, 1.0 + amount, "pulse scale should stay within ±amount")

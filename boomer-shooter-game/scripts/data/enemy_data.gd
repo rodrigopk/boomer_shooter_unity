@@ -14,6 +14,9 @@ extends Resource
 @export var preferred_distance: float = 0.0
 @export var attack_cooldown: float = 0.0
 @export var projectile_speed: float = 0.0
+## Tint for this enemy's billboard projectile (parallels SpellData.color). Applied
+## via Projectile.set_tint at spawn; ignored by projectiles without a sprite.
+@export var projectile_color: Color = Color.WHITE
 
 # Tactical AI tuning (ADR-0021). All default to 0 so an un-tuned enemy degrades
 # gracefully — no orbiting, no fleeing — rather than misbehaving.

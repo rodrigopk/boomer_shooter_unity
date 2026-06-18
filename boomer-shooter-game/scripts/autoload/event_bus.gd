@@ -7,11 +7,25 @@ extends Node
 signal enemy_died(enemy: Node)
 
 signal player_health_changed(current: int, max_health: int)
-signal player_mana_changed(current: int, max_mana: int)
 signal active_spell_changed(spell: Resource)
-## Emitted once each time a spell is actually cast (projectile spawned). Discrete
-## event for cast feedback (e.g. the wand viewmodel's recoil + flash) — see ADR-0022.
+## Emitted once each time a spell is actually cast (projectile spawned / cone beam
+## started). Discrete event for cast feedback (e.g. the wand viewmodel's recoil +
+## flash) — see ADR-0022.
 signal spell_cast(spell: Resource)
+
+## --- Wand / bag-of-holding (ADR-0023) ---
+## The held wand was swapped (drawn, picked up, or discarded). Carries the new wand,
+## or null when the player is left empty-handed.
+signal held_wand_changed(wand: Wand)
+## The held wand's remaining charge count changed (a cast was fired).
+signal wand_charges_changed(charges: int)
+## Bag draw-cooldown progress, for the HUD progress bar. remaining counts down to 0.
+signal bag_cooldown_changed(remaining: float, total: float)
+## A spent wand's fire was attempted — nothing happens but a viewmodel wiggle + smoke.
+signal spell_fizzled()
+## A dropped wand the player is standing on was picked up (interact). The bag listens
+## and equips it without touching the draw cooldown.
+signal wand_pickup_requested(wand: Wand)
 signal objective_activated()
 signal level_exit_reached()
 signal player_died()

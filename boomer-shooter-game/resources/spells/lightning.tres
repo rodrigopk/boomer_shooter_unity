@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("1_spelldata")
 display_name = "Lightning"
-mana_cost = 40
-damage = 60
-projectile_scene = ExtResource("1_b2j88")
-projectile_speed = 35.0
-cooldown = 1.2
+damage = 10
+cooldown = 0.15
 color = Color(0.3, 0.55, 1, 1)
+cast_type = 0
+projectile_scene = ExtResource("1_b2j88")
+projectile_speed = 40.0

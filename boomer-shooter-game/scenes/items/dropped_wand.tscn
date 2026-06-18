@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bc5uj7abn1b15"]
+
+[ext_resource type="Script" uid="uid://bpc7xw6biblci" path="res://scenes/items/dropped_wand.gd" id="1_goy6x"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_goy6x"]
+radius = 1.0
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_pup4l"]
+size = Vector2(16, 16)
+
+[node name="DroppedWand" type="Area3D" unique_id=627249010 node_paths=PackedStringArray("sprite")]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_goy6x")
+sprite = NodePath("CollisionShape3D/Sprite")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=35129167]
+shape = SubResource("SphereShape3D_goy6x")
+
+[node name="Sprite" type="Sprite3D" parent="CollisionShape3D" unique_id=2134696248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+billboard = 1
+texture_filter = 0
+texture = SubResource("PlaceholderTexture2D_pup4l")

@@ -48,14 +48,20 @@ func test_ranged_enemy_has_attack_cooldown() -> void:
 	assert_gt(_data_ranged.attack_cooldown, 0.0, "ranged data should have a positive attack_cooldown")
 
 
-func test_ranged_branch_distinguishes_from_melee_by_projectile_field() -> void:
-	# The enemy script branches on data.attack_projectile != null.
-	# This test documents that contract at the data level.
-	var is_ranged: bool = _data_ranged.attack_projectile != null
-	var is_melee: bool = _data_melee.attack_projectile == null
-	# ranged data without a scene assigned still reads as melee in branch —
-	# but the fields exist and are tunable, confirming the contract.
-	assert_true(is_melee, "null attack_projectile => melee path")
-	# We can't test actual firing without a real projectile scene here;
-	# the ranged AI branch is integration-tested via manual playtest.
-	assert_false(is_ranged, "ranged data without assigned scene reads as melee — expected in test env")
+func test_is_ranged_contract() -> void:
+	# The enemy script branches on data.is_ranged() (ADR-0023): ranged if it has a
+	# spell OR the legacy attack_projectile. Melee enemies have neither.
+	assert_false(_data_melee.is_ranged(), "no spell and no projectile => melee path")
+
+	# Assigning a spell alone makes an enemy ranged (the new path).
+	var spell := preload("res://scripts/data/spell_data.gd").new()
+	_data_ranged.spell = spell
+	assert_true(_data_ranged.is_ranged(), "a spell makes the enemy a ranged caster")
+
+
+func test_legacy_projectile_still_reads_as_ranged() -> void:
+	# Backwards compatibility: an enemy with only the old attack_projectile field set
+	# is still treated as ranged.
+	var legacy := EnemyDataScript.new()
+	legacy.attack_projectile = preload("res://scenes/spells/projectile.tscn")
+	assert_true(legacy.is_ranged(), "legacy attack_projectile still reads as ranged")

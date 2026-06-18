@@ -1,13 +1,30 @@
 class_name SpellData
 extends Resource
 
+## How a spell delivers its effect. PROJECTILE spawns a travelling bolt; CONE spawns
+## a short-range area beam (see ConeArea). The caster branches on this — see ADR-0023.
+enum CastType { PROJECTILE, CONE }
+
 @export var display_name: String = ""
-@export var mana_cost: int = 0
 @export var damage: int = 0
-@export var projectile_scene: PackedScene
-@export var projectile_speed: float = 0.0
 @export var cooldown: float = 0.0
 @export var icon: Texture2D
 
-## Tint for the HUD crosshair ring when this spell is active. White = neutral.
+## Tint for the HUD crosshair ring, projectile/cone sprite, and HUD swatch when this
+## spell is active. White = neutral.
 @export var color: Color = Color.WHITE
+
+@export var cast_type: CastType = CastType.PROJECTILE
+
+## --- PROJECTILE cast_type ---
+@export var projectile_scene: PackedScene
+@export var projectile_speed: float = 0.0
+
+## --- CONE cast_type ---
+## Forward reach of the cone in metres.
+@export var cone_range: float = 0.0
+## Full opening angle of the cone in degrees.
+@export var cone_angle_deg: float = 0.0
+## Seconds between damage ticks; also the charge-consumption interval while the beam
+## is held by the player (one charge per tick) — see ADR-0023.
+@export var cone_tick_interval: float = 0.5

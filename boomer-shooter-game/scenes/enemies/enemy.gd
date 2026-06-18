@@ -12,6 +12,12 @@ const MELEE_COOLDOWN: float = 1.0
 ## block sight — only walls do.
 const WORLD_LAYER_MASK: int = 1
 
+## Enemy cast layers (ADR-0010): occupy enemy_projectile(5), detect world(1)+player(2).
+const ENEMY_CAST_LAYER: int = 16
+const ENEMY_CAST_MASK: int = 3
+## Enemy cone casts are a brief self-expiring burst (enemies don't hold a beam).
+const ENEMY_CONE_LIFETIME: float = 0.4
+
 @onready var _health: Health = $Health
 @onready var _hitbox: Area3D = $Hitbox
 
@@ -39,7 +45,7 @@ func _build_state_machine() -> void:
 	# Connect before start() so the initial state shows in the log too.
 	_state_machine.state_changed.connect(_on_state_changed)
 
-	if data != null and data.attack_projectile != null:
+	if data != null and data.is_ranged():
 		var reposition := RepositionState.new()
 		reposition.enemy = self
 		_state_machine.add_state("reposition", reposition)
@@ -107,14 +113,30 @@ func fire_at(target: Node3D) -> void:
 	# Fire from roughly chest height so projectiles don't clip the floor.
 	var from: Vector3 = global_position + Vector3(0.0, 0.8, 0.0)
 	var direction: Vector3 = (target.global_position - from).normalized()
-	var projectile: Projectile = Projectile.spawn(
-		data.attack_projectile, from, direction, data.projectile_speed, data.damage,
-		data.projectile_color
-	)
-	if projectile == null:
+	if data.spell != null:
+		# Same spells as the player, at baseline (Regular) damage — no quality, no drift.
+		_cast_spell(data.spell, from, direction)
+	elif data.attack_projectile != null:
+		# Legacy projectile path for enemies defined before the spell field (ADR-0023).
+		if Projectile.spawn(data.attack_projectile, from, direction,
+				data.projectile_speed, data.damage, data.projectile_color) == null:
+			return
+	else:
 		return
 	_ranged_cooldown_remaining = data.attack_cooldown
 	Log.write("[Enemy] %s fired at player" % data.display_name)
+
+
+## Delivers a SpellData via the shared factories, picking projectile vs cone burst by
+## cast_type. Enemy casts use the enemy collision layers (ADR-0010) and baseline damage.
+func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> void:
+	if spell.cast_type == SpellData.CastType.CONE:
+		ConeArea.spawn(from, direction, spell.cone_range, spell.cone_angle_deg,
+			spell.damage, spell.color, ENEMY_CONE_LIFETIME,
+			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.cone_tick_interval)
+	else:
+		Projectile.spawn(spell.projectile_scene, from, direction,
+			spell.projectile_speed, spell.damage, spell.color)
 
 
 # ── Signal handlers ───────────────────────────────────────────────────────────
@@ -134,7 +156,7 @@ func _on_hitbox_body_entered(body: Node3D) -> void:
 		return
 	if _melee_cooldown_remaining > 0.0:
 		return
-	if data == null or data.attack_projectile != null:
+	if data == null or data.is_ranged():
 		return
 	var player_health: Health = Health.of(body)
 	if player_health != null:

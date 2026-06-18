@@ -1,33 +1,53 @@
 extends CanvasLayer
 
-## HUD — shows player health and mana as numbers (Hexen-style: red HP bottom-left,
-## blue MP bottom-right) plus the active spell icon. Seeds initial values from
+## HUD — shows player health (red, bottom-left), the held wand's name + quality and its
+## remaining charges, and a bag draw-cooldown progress bar (ADR-0023). Seeds health from
 ## GameState to avoid init-ordering races, then listens to EventBus for live updates.
+## Mana was removed in ADR-0023; charges on the wand replace it.
 
 @onready var _health_label: Label = $Control/HealthLabel
-@onready var _mana_label: Label = $Control/ManaLabel
 @onready var _spell_icon: TextureRect = $Control/SpellIcon
-## Optional small swatch beside the mana number, recolored to the active spell for
-## identity. Present only if the scene defines it; missing is fine.
-@onready var _mana_glyph: TextureRect = get_node_or_null("Control/ManaGlyph")
+## New wand-model widgets. Resolved leniently so the script is safe before the editor
+## adds them (and so the pure helpers stay unit-testable without the scene).
+@onready var _wand_name_label: Label = get_node_or_null("Control/WandNameLabel")
+@onready var _charges_label: Label = get_node_or_null("Control/ChargesLabel")
+@onready var _bag_cooldown_bar: ProgressBar = get_node_or_null("Control/BagCooldownBar")
 
 
 func _ready() -> void:
 	EventBus.player_health_changed.connect(_on_health_changed)
-	EventBus.player_mana_changed.connect(_on_mana_changed)
 	EventBus.active_spell_changed.connect(_on_spell_changed)
+	EventBus.held_wand_changed.connect(_on_held_wand_changed)
+	EventBus.wand_charges_changed.connect(_on_charges_changed)
+	EventBus.bag_cooldown_changed.connect(_on_bag_cooldown_changed)
 
-	# Seed from GameState so we paint correctly even if signals already fired.
+	# Seed health from GameState so we paint correctly even if its signal already fired.
 	_on_health_changed(GameState.current_health, GameState.max_health)
-	_on_mana_changed(GameState.current_mana, GameState.max_mana)
 
 
 func _on_health_changed(current: int, max_hp: int) -> void:
 	_update_readout(_health_label, current, max_hp)
 
 
-func _on_mana_changed(current: int, max_mana: int) -> void:
-	_update_readout(_mana_label, current, max_mana)
+func _on_held_wand_changed(wand: Wand) -> void:
+	if _wand_name_label != null:
+		_wand_name_label.text = wand.display_name() if wand != null else "—"
+	_set_charges(wand.charges if wand != null else 0)
+
+
+func _on_charges_changed(charges: int) -> void:
+	_set_charges(charges)
+
+
+func _on_bag_cooldown_changed(remaining: float, total: float) -> void:
+	if _bag_cooldown_bar != null:
+		# Bar fills as the cooldown elapses; a full bar means the bag is ready to draw.
+		_bag_cooldown_bar.value = cooldown_fraction(remaining, total) * 100.0
+
+
+func _set_charges(charges: int) -> void:
+	if _charges_label != null:
+		_charges_label.text = format_charges(charges)
 
 
 ## Paints a "current/max" number on a label. Ignores non-positive maxima
@@ -43,16 +63,24 @@ static func format_readout(current: int, maximum: int) -> String:
 	return "%d/%d" % [current, maximum]
 
 
+## The charge count shown beside the wand. Clamped at zero. Pure and unit-testable.
+static func format_charges(charges: int) -> String:
+	return "%d" % maxi(0, charges)
+
+
+## Fraction in [0, 1] of the draw cooldown that has elapsed: 1.0 = ready (full bar),
+## 0.0 = just drew. A non-positive total reads as ready. Pure and unit-testable.
+static func cooldown_fraction(remaining: float, total: float) -> float:
+	if total <= 0.0:
+		return 1.0
+	return clampf((total - remaining) / total, 0.0, 1.0)
+
+
 func _on_spell_changed(spell: SpellData) -> void:
 	if spell == null:
 		_spell_icon.texture = null
-		if _mana_glyph != null:
-			_mana_glyph.texture = null
 		return
-	var tex: Texture2D = icon_for(spell)
-	_spell_icon.texture = tex
-	if _mana_glyph != null:
-		_mana_glyph.texture = tex
+	_spell_icon.texture = icon_for(spell)
 
 
 ## Resolves the texture to show for a spell: its assigned icon if any, otherwise a

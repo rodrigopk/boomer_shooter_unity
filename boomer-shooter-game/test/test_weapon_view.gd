@@ -60,3 +60,21 @@ func test_bob_offset_horizontal_peak() -> void:
 func test_bob_offset_scales_with_speed() -> void:
 	var half: Vector2 = WeaponViewScript.bob_offset(PI / 2.0, 0.5, 5.0)
 	assert_almost_eq(half.x, 2.5, 0.001, "bob amplitude scales linearly with normalized speed")
+
+
+# ── Fizzle & switch feedback (ADR-0023) ───────────────────────────────────────
+
+func test_spell_fizzled_keeps_color() -> void:
+	var view := _make_view()
+	var spell := SpellDataScript.new()
+	spell.color = Color.RED
+	EventBus.active_spell_changed.emit(spell)
+	EventBus.spell_fizzled.emit()
+	assert_eq(view.current_color(), Color.RED, "a fizzle is feedback only — color is unchanged")
+
+
+func test_held_wand_changed_kicks_off_switch_drop() -> void:
+	var view := _make_view()
+	# held_wand_changed should immediately offset the wand downward (it then tweens back).
+	EventBus.held_wand_changed.emit(null)
+	assert_gt(view._switch_offset, 0.0, "drawing/picking a wand drops it before it rises back")

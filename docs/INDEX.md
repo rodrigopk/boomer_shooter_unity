@@ -32,7 +32,7 @@ on every ADR create or status change.**
 | [0010](adr/0010-collision-layers-friendly-fire.md) | Collision layers for friendly-fire prevention | Accepted | 2026-06-06 |
 | [0011](adr/0011-player-hp-authority-game-state-and-health-component.md) | Player HP authority — game_state and health component | Accepted | 2026-06-06 |
 | [0012](adr/0012-spell-caster-component-pattern.md) | Spell-caster component pattern — spell-switching is an independent add-on | Accepted | 2026-06-06 |
-| [0013](adr/0013-player-mana-model-game-state-no-mana-component.md) | Player mana model — game_state fields, no Mana component | Accepted | 2026-06-06 |
+| [0013](adr/0013-player-mana-model-game-state-no-mana-component.md) | Player mana model — game_state fields, no Mana component | Superseded by ADR-0023 | 2026-06-06 |
 | [0014](adr/0014-objective-interaction-and-win-lose-loop.md) | Objective + interaction + win/lose loop | Accepted | 2026-06-06 |
 | [0015](adr/0015-win-lose-presentation-scene-flow-and-restart.md) | Win/lose presentation, scene flow & restart loop | Accepted | 2026-06-12 |
 | [0016](adr/0016-audio-manager-autoload-and-sound-stubs.md) | AudioManager autoload + sound-stub architecture | Accepted | 2026-06-12 |
@@ -42,6 +42,7 @@ on every ADR create or status change.**
 | [0020](adr/0020-projectile-spawn-factory.md) | Shared projectile spawn factory | Accepted | 2026-06-14 |
 | [0021](adr/0021-state-machine-component-for-enemy-ai.md) | Reusable state-machine component for enemy AI | Accepted | 2026-06-14 |
 | [0022](adr/0022-weapon-viewmodel-procedural-2d-overlay.md) | Weapon viewmodel as a procedural 2D screen-space overlay | Accepted | 2026-06-17 |
+| [0023](adr/0023-wand-bag-of-holding-weapon-model.md) | Wand & bag-of-holding weapon model (supersedes ADR-0013) | Accepted | 2026-06-18 |
 
 ## Plans
 

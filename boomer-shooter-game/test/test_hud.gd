@@ -31,3 +31,20 @@ func test_icon_for_falls_back_to_color_swatch() -> void:
 	spell.color = Color.RED
 	var tex: Texture2D = HudScript.icon_for(spell)
 	assert_not_null(tex, "a spell without an icon should still resolve to a visible swatch")
+
+
+func test_format_charges_shows_count() -> void:
+	assert_eq(HudScript.format_charges(32), "32", "charges show as a plain number")
+	assert_eq(HudScript.format_charges(0), "0", "zero charges read as 0")
+	assert_eq(HudScript.format_charges(-3), "0", "negative charges clamp to 0")
+
+
+func test_cooldown_fraction_fills_as_it_elapses() -> void:
+	# remaining == total → just drew (empty bar); remaining == 0 → ready (full bar).
+	assert_almost_eq(HudScript.cooldown_fraction(30.0, 30.0), 0.0, 0.001, "just drew → empty")
+	assert_almost_eq(HudScript.cooldown_fraction(15.0, 30.0), 0.5, 0.001, "halfway → half full")
+	assert_almost_eq(HudScript.cooldown_fraction(0.0, 30.0), 1.0, 0.001, "ready → full")
+
+
+func test_cooldown_fraction_handles_zero_total() -> void:
+	assert_eq(HudScript.cooldown_fraction(0.0, 0.0), 1.0, "a zero-length cooldown reads as ready")

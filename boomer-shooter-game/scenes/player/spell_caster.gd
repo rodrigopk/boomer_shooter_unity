@@ -1,91 +1,193 @@
 class_name SpellCaster
 extends Node3D
 
-## Ordered list of spells the player carries. Assign in the editor.
-@export var spells: Array[SpellData] = []
+## Fires the player's currently held wand (ADR-0023). The wand — a spell + quality +
+## charges — is owned by the BagOfHolding and pushed in via set_wand(). This component
+## knows nothing about drawing, dropping, or cooldowns; it only turns "fire" into a
+## projectile or a cone beam and spends the wand's charges.
+##
+## PROJECTILE spells are discrete, gated by the spell's `cooldown` (rate of fire).
+## CONE spells are a held beam: while fire is held, one charge is consumed every
+## `cone_tick_interval` (0.5s) and the cone damages everything inside (ConeArea).
+## Firing a spent wand does nothing but emit `spell_fizzled` (viewmodel wiggle + smoke).
 
-## The node whose global_position is used as the spawn point and whose
-## -basis.z is the forward direction. Assign the player's Camera3D in the editor.
+## The node whose global_position is the spawn point and whose -basis.z is the forward
+## direction. Assign the player's Camera3D in the editor.
 @export var muzzle: Node3D
 
-var _active_index: int = 0
+## Cone framing for first-person readability (ADR-0023). A cone pointing straight down
+## the view axis is seen end-on and reads as a disc; spraying it from a lowered "wand
+## muzzle" point and tilting it down presents its triangular side to the camera, fanning
+## out across the floor ahead (like the Cone-of-Cold reference).
+const CONE_PITCH_DOWN: float = deg_to_rad(18.0)  # downward tilt of the spray
+const CONE_ORIGIN_DROP: float = 0.45             # spawn this far below the eye
+const CONE_ORIGIN_FORWARD: float = 0.3           # and this far ahead (out of the face)
+
+var _wand: Wand = null
 var _cooldown_remaining: float = 0.0
 
-
-func _ready() -> void:
-	# Announce the starting spell so the HUD spell icon and crosshair ring are
-	# painted correctly. Deferred so it fires after every node has finished
-	# _ready() and connected to EventBus — otherwise a listener that connects
-	# after us (e.g. the HUD crosshair) misses this first emit and stays blank
-	# until the player switches spells.
-	_broadcast_active_spell.call_deferred()
-
-
-## Emits the current spell on EventBus, if one is set. Idempotent and safe to call
-## any time.
-func _broadcast_active_spell() -> void:
-	var spell: SpellData = active_spell()
-	if spell != null:
-		EventBus.active_spell_changed.emit(spell)
+# Active held cone beam (CONE cast_type), or null when not firing a cone.
+var _cone: ConeArea = null
+var _cone_tick_accum: float = 0.0
+# Aim drift (radians) applied for the duration of one cone beam — fixed at beam start
+# so the beam doesn't jitter (Defective wands only; 0 otherwise).
+var _cone_yaw: float = 0.0
+var _cone_pitch: float = 0.0
 
 
 func _process(delta: float) -> void:
 	if _cooldown_remaining > 0.0:
 		_cooldown_remaining -= delta
+	if _is_cone_wand():
+		drive_cone(delta, Input.is_action_pressed("cast_spell"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("select_spell_1"):
-		select_spell(0)
-	elif event.is_action_pressed("select_spell_2"):
-		select_spell(1)
-	elif event.is_action_pressed("cast_spell") and _cooldown_remaining <= 0.0:
-		try_cast()
+	if event.is_action_pressed("cast_spell"):
+		press_fire()
 
 
-func active_spell() -> SpellData:
-	if spells.is_empty():
-		return null
-	return spells[_active_index]
+## Sets the active wand (called by the BagOfHolding). Stops any in-flight cone beam and
+## announces the spell so the crosshair / viewmodel recolor. A null wand leaves the
+## caster idle.
+func set_wand(wand: Wand) -> void:
+	_wand = wand
+	_stop_cone()
+	if _wand != null and _wand.spell != null:
+		EventBus.active_spell_changed.emit(_wand.spell)
 
 
-func select_spell(index: int) -> void:
-	if index < 0 or index >= spells.size():
-		Log.write("[SpellCaster] select_spell(%d) out of range — ignored" % index)
+func active_wand() -> Wand:
+	return _wand
+
+
+## Discrete fire (the moment the button goes down). Projectiles fire here; cone beams
+## are driven by drive_cone() while held. A spent wand fizzles for either type.
+func press_fire() -> void:
+	if _wand == null or _wand.spell == null:
 		return
-	_active_index = index
-	EventBus.active_spell_changed.emit(spells[_active_index])
-	Log.write("[SpellCaster] Active spell: %s" % spells[_active_index].display_name)
+	if _wand.is_spent():
+		EventBus.spell_fizzled.emit()
+		Log.write("[SpellCaster] Spent wand — fizzle")
+		return
+	if _wand.spell.cast_type == SpellData.CastType.CONE:
+		return  # handled by drive_cone() while the button is held
+	if _cooldown_remaining > 0.0:
+		return
+	_fire_projectile()
 
 
-## Attempts to cast the active spell. Returns false if mana insufficient or no spell set.
-func try_cast() -> bool:
-	var spell: SpellData = active_spell()
-	if spell == null:
-		Log.write("[SpellCaster] No spell assigned — cannot cast")
-		return false
-	if not GameState.try_spend_mana(spell.mana_cost):
-		Log.write("[SpellCaster] Not enough mana to cast %s" % spell.display_name)
-		return false
-	_do_cast(spell)
-	return true
+## Maintains the held cone beam. Called every frame for a cone wand with whether the
+## fire button is currently held. Starts the beam on first hold (and ticks once), keeps
+## it aimed at the muzzle, consumes one charge per `cone_tick_interval`, and stops on
+## release or when the wand runs dry. Separated from Input polling so it is testable.
+func drive_cone(delta: float, firing: bool) -> void:
+	if not firing or _wand == null or _wand.is_spent():
+		_stop_cone()
+		return
+	if _cone == null:
+		_start_cone()
+		_cone_tick_accum = 0.0
+		_consume_cone_tick()  # the initial hold spends one charge immediately
+		return
+	_cone.aim(_cone_origin(), _cone_direction())
+	_cone_tick_accum += delta
+	if _cone_tick_accum >= _wand.spell.cone_tick_interval:
+		_cone_tick_accum -= _wand.spell.cone_tick_interval
+		_consume_cone_tick()
 
 
-func _do_cast(spell: SpellData) -> void:
+func _is_cone_wand() -> bool:
+	return _wand != null and _wand.spell != null \
+		and _wand.spell.cast_type == SpellData.CastType.CONE
+
+
+func _fire_projectile() -> void:
 	if muzzle == null:
 		Log.write("[SpellCaster] No muzzle assigned — cannot cast")
 		return
-
-	var forward: Vector3 = -muzzle.global_basis.z
+	var spell: SpellData = _wand.spell
+	var drift: float = _wand.accuracy_drift()
+	var forward: Vector3 = _aimed_forward(
+		randf_range(-drift, drift), randf_range(-drift, drift))
 	var projectile: Projectile = Projectile.spawn(
 		spell.projectile_scene, muzzle.global_position, forward,
-		spell.projectile_speed, spell.damage, spell.color
-	)
+		spell.projectile_speed, _wand.effective_damage(), spell.color)
 	if projectile == null:
 		Log.write("[SpellCaster] Could not spawn projectile for %s" % spell.display_name)
 		return
-
 	_cooldown_remaining = spell.cooldown
-	# Announce the cast so viewmodel/feedback listeners can react (ADR-0022).
+	_wand.charges -= 1
 	EventBus.spell_cast.emit(spell)
-	Log.write("[SpellCaster] Cast %s" % spell.display_name)
+	EventBus.wand_charges_changed.emit(_wand.charges)
+	Log.write("[SpellCaster] Cast %s (%d charges left)" % [spell.display_name, _wand.charges])
+
+
+func _start_cone() -> void:
+	if muzzle == null:
+		return
+	var spell: SpellData = _wand.spell
+	var drift: float = _wand.accuracy_drift()
+	_cone_yaw = randf_range(-drift, drift)
+	_cone_pitch = randf_range(-drift, drift)
+	_cone = ConeArea.spawn(
+		_cone_origin(), _cone_direction(),
+		spell.cone_range, spell.cone_angle_deg, _wand.effective_damage(),
+		spell.color, 0.0, ConeArea.PLAYER_LAYER, ConeArea.PLAYER_MASK,
+		spell.cone_tick_interval)
+	EventBus.spell_cast.emit(spell)
+	Log.write("[SpellCaster] Cone beam started: %s" % spell.display_name)
+
+
+func _consume_cone_tick() -> void:
+	if _wand == null or _wand.is_spent():
+		_stop_cone()
+		return
+	_wand.charges -= 1
+	if _cone != null:
+		_cone.apply_damage_tick()
+	EventBus.wand_charges_changed.emit(_wand.charges)
+	if _wand.is_spent():
+		_stop_cone()
+
+
+func _stop_cone() -> void:
+	if _cone != null and is_instance_valid(_cone):
+		_cone.queue_free()
+	_cone = null
+	_cone_tick_accum = 0.0
+
+
+## Muzzle forward (-basis.z), rotated by yaw (around up) then pitch (around right).
+## When muzzle is null, falls back to the node's own forward so logic tests still run.
+func _aimed_forward(yaw: float, pitch: float) -> Vector3:
+	var base: Vector3 = -muzzle.global_basis.z if muzzle != null else -global_basis.z
+	return drift_direction(base, yaw, pitch)
+
+
+## Spray origin for the cone: below and slightly ahead of the eye, so the player looks
+## down the cone's flank rather than into its mouth.
+func _cone_origin() -> Vector3:
+	var eye: Vector3 = muzzle.global_position if muzzle != null else global_position
+	var forward: Vector3 = -muzzle.global_basis.z if muzzle != null else -global_basis.z
+	return eye + Vector3.DOWN * CONE_ORIGIN_DROP + forward * CONE_ORIGIN_FORWARD
+
+
+## Spray direction: the aim, pitched downward (a negative pitch tilts down) plus the
+## beam's fixed drift, so the cone fans out and toward the floor ahead.
+func _cone_direction() -> Vector3:
+	return _aimed_forward(_cone_yaw, _cone_pitch - CONE_PITCH_DOWN)
+
+
+## Rotates `forward` by `yaw` around world up and `pitch` around its right axis. Pure —
+## unit-testable. Zero yaw/pitch returns the input unchanged (Regular/Superior wands).
+static func drift_direction(forward: Vector3, yaw: float, pitch: float) -> Vector3:
+	var f: Vector3 = forward.normalized()
+	if yaw == 0.0 and pitch == 0.0:
+		return f
+	f = f.rotated(Vector3.UP, yaw)
+	var right: Vector3 = f.cross(Vector3.UP)
+	if right.length() < 0.001:
+		right = Vector3.RIGHT
+	f = f.rotated(right.normalized(), pitch)
+	return f.normalized()

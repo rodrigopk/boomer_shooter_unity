@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dy0evoojybknu" path="res://scripts/data/enemy_data.gd" id="1_enemydata"]
 [ext_resource type="PackedScene" uid="uid://cfbcmnyvfxw6a" path="res://scenes/spells/enemy_projectile.tscn" id="1_yjh0g"]
+[ext_resource type="Resource" uid="uid://lightning001" path="res://resources/spells/lightning.tres" id="2_spell"]
 
 [resource]
 script = ExtResource("1_enemydata")
@@ -11,6 +12,7 @@ move_speed = 2.0
 damage = 15
 detection_range = 20.0
 attack_projectile = ExtResource("1_yjh0g")
+spell = ExtResource("2_spell")
 attack_range = 12.0
 preferred_distance = 8.0
 attack_cooldown = 2.0

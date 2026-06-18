@@ -30,21 +30,6 @@ theme_override_colors/font_color = Color(0.8, 0.13333334, 0.13333334, 1)
 theme_override_font_sizes/font_size = 32
 text = "100 / 100"
 
-[node name="ManaLabel" type="Label" parent="Control" unique_id=264101550]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -128.0
-offset_top = -44.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.26666668, 0.46666667, 1, 1)
-theme_override_font_sizes/font_size = 32
-text = "100 / 100"
-
 [node name="SpellIcon" type="TextureRect" parent="Control" unique_id=924227858]
 layout_mode = 0
 offset_left = 480.0
@@ -78,3 +63,52 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_6ll6g")
+
+[node name="WandNameLabel" type="Label" parent="Control" unique_id=1853267052]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -23.0
+offset_right = -10.0
+offset_bottom = -56.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "wand name"
+horizontal_alignment = 2
+
+[node name="ChargesLabel" type="Label" parent="Control" unique_id=563010603]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -32.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 32
+text = "50"
+horizontal_alignment = 2
+
+[node name="BagCooldownBar" type="ProgressBar" parent="Control" unique_id=654380033]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_top = -27.0
+offset_right = 2.0
+grow_horizontal = 2
+grow_vertical = 0
+step = 1.0
+show_percentage = false

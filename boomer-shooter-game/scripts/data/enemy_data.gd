@@ -9,6 +9,18 @@ extends Resource
 @export var sprite_texture: Texture2D
 @export var attack_projectile: PackedScene
 
+## The single spell this enemy casts (ADR-0023). When set it supersedes the legacy
+## attack_projectile path: fire_at delivers it via the shared Projectile / ConeArea
+## factories at the spell's baseline damage. Enemies never rotate spells.
+@export var spell: SpellData
+
+
+## True when this enemy attacks at range — it has a spell or the legacy projectile.
+## Melee enemies have neither and chase/strafe instead.
+func is_ranged() -> bool:
+	return spell != null or attack_projectile != null
+
+
 # Ranged-only fields (unused when attack_projectile is null).
 @export var attack_range: float = 0.0
 @export var preferred_distance: float = 0.0

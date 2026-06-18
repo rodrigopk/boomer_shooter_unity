@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Wire the Wand &amp; Bag-of-Holding System</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Wire the Wand &amp; Bag-of-Holding System</h1>
+    <p class="meta">Godot 4.x editor task · est. 12 min · macOS · implements ADR-0023</p>
+  </header>
+
+  <p>
+    The agent has written all the scripts and resources for the new weapon model
+    (<a href="../adr/0023-wand-bag-of-holding-weapon-model.md">ADR-0023</a>). What's left is
+    the editor wiring only the human can do: one new scene, a new node on the player, and a
+    few HUD widgets. Do the parts <strong>in order</strong> — Part&nbsp;A builds a scene
+    that Part&nbsp;B needs to reference.
+  </p>
+
+  <div class="callout">
+    <span class="label">Before you start</span>
+    Pull the latest changes and let Godot re-import (it will, on focus). The
+    <code>ConeArea</code> (ice-cone) needs <strong>no scene</strong> — it builds itself in
+    code — so it isn't in this tutorial. All paths below are under the project root
+    <code>res://</code>.
+  </div>
+
+  <!-- ─────────────────────────────── PART A ─────────────────────────────── -->
+  <h2>Part A — Create <code>dropped_wand.tscn</code></h2>
+  <p>
+    A dropped wand is an <code>Area3D</code> the player can walk onto and pick up with
+    <kbd>E</kbd>. The bag instances this scene when you switch away from a wand that still
+    has charges.
+  </p>
+  <ol class="steps">
+    <li>In the <strong>FileSystem</strong> dock, confirm a <code>res://scenes/items/</code>
+      folder exists. If not, right-click <code>res://scenes</code> →
+      <kbd>Create Folder…</kbd> → name it <code>items</code>.</li>
+    <li>Top menu: <strong>Scene</strong> → <kbd>New Scene</kbd>. In the <strong>Scene</strong>
+      panel click <kbd>Other Node</kbd>, search <code>Area3D</code>, select it →
+      <kbd>Create</kbd>.</li>
+    <li>Rename the root node to <code>DroppedWand</code> (double-click it).</li>
+    <li>Attach the script: with <code>DroppedWand</code> selected, click the
+      <strong>Attach Script</strong> icon (scroll with a <code>+</code>) in the Scene panel.
+      In the dialog set <strong>Path</strong> to
+      <code>res://scenes/items/dropped_wand.gd</code> and choose <kbd>Load</kbd> (the file
+      already exists — do <em>not</em> create a new one). The node icon should change to the
+      <code>DroppedWand</code> custom type.</li>
+    <li>Set the pickup trigger's physics. With <code>DroppedWand</code> selected, in the
+      <strong>Inspector</strong> expand <strong>Collision</strong>:
+      <ul>
+        <li><strong>Layer</strong>: turn <em>all</em> boxes OFF (the pickup occupies no
+          layer).</li>
+        <li><strong>Mask</strong>: turn ON only layer <strong>2</strong> ("player"), all
+          others OFF — so it only senses the player (ADR-0010).</li>
+      </ul>
+    </li>
+    <li>Add the trigger shape: right-click <code>DroppedWand</code> →
+      <kbd>Add Child Node</kbd> → <code>CollisionShape3D</code> → <kbd>Create</kbd>. With it
+      selected, in the Inspector set <strong>Shape</strong> → <kbd>New SphereShape3D</kbd>,
+      then click the shape and set <strong>Radius</strong> to <code>1.0</code> (pickup
+      reach).</li>
+    <li>Add the visual: right-click <code>DroppedWand</code> → <kbd>Add Child Node</kbd> →
+      <code>Sprite3D</code> → <kbd>Create</kbd>. Rename it exactly <code>Sprite</code>.
+      Select it and set:
+      <ul>
+        <li><strong>Billboard</strong> → <code>Enabled</code> (always faces the camera).</li>
+        <li><strong>Texture Filter</strong> → <code>Nearest</code> (retro look, ADR-0003).</li>
+        <li><strong>Texture</strong> → <kbd>New PlaceholderTexture2D</kbd> (programmer-art
+          stand-in; the script tints it to the wand's spell color at runtime). Set its
+          <strong>Size</strong> to about <code>16 × 16</code>.</li>
+        <li><strong>Transform → Position → Y</strong> → <code>0.5</code> so it floats above
+          the floor.</li>
+      </ul>
+    </li>
+    <li>Re-select the <code>DroppedWand</code> root. In the Inspector find the script
+      property <strong>Sprite</strong> (under the script section) and assign it the
+      <code>Sprite</code> child node (drag the node onto the field, or click → pick it).</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd> → <code>res://scenes/items/dropped_wand.tscn</code>.</li>
+  </ol>
+
+  <!-- ─────────────────────────────── PART B ─────────────────────────────── -->
+  <h2>Part B — Add the bag to <code>player.tscn</code></h2>
+  <p>
+    Open <code>res://scenes/player/player.tscn</code>. Godot may warn that
+    <code>SpellCaster</code> has an unknown property <code>spells</code> — that's expected
+    (the field was removed in ADR-0023). It is dropped automatically when you save in this
+    part; no manual action needed.
+  </p>
+  <ol class="steps">
+    <li>In the <strong>Scene</strong> panel, right-click the <code>Player</code> root →
+      <kbd>Add Child Node</kbd>. Search <code>BagOfHolding</code> (it appears as a custom
+      type because the script declares <code>class_name</code>), select it → <kbd>Create</kbd>.
+      It will be named <code>BagOfHolding</code>.</li>
+    <li>With <code>BagOfHolding</code> selected, fill in the Inspector:
+      <ul>
+        <li><strong>Spell Pool</strong>: set <strong>Array size</strong> to <code>3</code>,
+          then assign the three resources by dragging them from the FileSystem dock:
+          <code>res://resources/spells/firebolt.tres</code>,
+          <code>lightning.tres</code>, and <code>ice_cone.tres</code>.</li>
+        <li><strong>Draw Cooldown</strong>: leave at <code>30</code>.</li>
+        <li><strong>Dropped Wand Scene</strong>: assign
+          <code>res://scenes/items/dropped_wand.tscn</code> (from Part A).</li>
+        <li><strong>Max Dropped</strong>: leave at <code>20</code>.</li>
+        <li><strong>Caster</strong>: click the field → <kbd>Assign…</kbd> and pick the
+          <code>SpellCaster</code> node under <code>Player</code> (or drag it from the Scene
+          panel).</li>
+      </ul>
+    </li>
+    <li>(Optional cleanup) Select the <code>SpellCaster</code> node. Its old
+      <strong>Spells</strong> array no longer exists on the script and won't be shown;
+      saving the scene removes the stale data. The <strong>Muzzle</strong> →
+      <code>../Camera3D</code> wiring stays as-is.</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <!-- ─────────────────────────────── PART C ─────────────────────────────── -->
+  <h2>Part C — Update the HUD (<code>HUD.tscn</code>)</h2>
+  <p>
+    Open <code>res://scenes/ui/HUD.tscn</code>. We drop the mana readout and add three
+    wand widgets. <strong>Node names must match exactly</strong> — the script looks them up
+    by the paths shown.
+  </p>
+  <ol class="steps">
+    <li>Delete the old mana widgets: in the Scene panel select
+      <code>Control/ManaLabel</code> → <kbd>Delete</kbd>. If a
+      <code>Control/ManaGlyph</code> node exists, delete it too.</li>
+    <li>Add the wand name label: right-click <code>Control</code> → <kbd>Add Child Node</kbd>
+      → <code>Label</code> → <kbd>Create</kbd>. Rename it exactly <code>WandNameLabel</code>.
+      Position it bottom-right (e.g. <strong>Anchors Preset</strong> →
+      <em>Bottom Right</em>, then nudge with offsets so it's readable). Optionally set
+      <strong>Theme Overrides → Font Sizes → Font Size</strong> to <code>24</code>.</li>
+    <li>Add the charges label: right-click <code>Control</code> → <kbd>Add Child Node</kbd> →
+      <code>Label</code> → rename exactly <code>ChargesLabel</code>. Place it just above or
+      beside <code>WandNameLabel</code>. A larger font (e.g. <code>32</code>) reads well as
+      the primary "ammo" number.</li>
+    <li>Add the bag cooldown bar: right-click <code>Control</code> → <kbd>Add Child Node</kbd>
+      → <code>ProgressBar</code> → rename exactly <code>BagCooldownBar</code>. In the
+      Inspector:
+      <ul>
+        <li><strong>Min Value</strong> = <code>0</code>, <strong>Max Value</strong> =
+          <code>100</code> (the defaults — the script feeds a 0–100 percentage).</li>
+        <li>Turn <strong>Show Percentage</strong> OFF (it's a cooldown gauge, not a number).</li>
+        <li>Size/position it near the wand labels (e.g. a thin bar above
+          <code>ChargesLabel</code>). A full bar means "bag ready to draw".</li>
+      </ul>
+    </li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">Why exact names</span>
+    <code>hud.gd</code> resolves these with
+    <code>get_node_or_null("Control/WandNameLabel")</code> (and <code>ChargesLabel</code>,
+    <code>BagCooldownBar</code>). A typo means that widget silently stays blank — the rest
+    of the HUD still works.
+  </div>
+
+  <!-- ─────────────────────────────── VERIFY ─────────────────────────────── -->
+  <h2>Run &amp; verify (end-to-end)</h2>
+  <div class="callout warn">
+    <span class="label">Playtest checklist</span>
+    <ol class="steps">
+      <li>Run the main level (<kbd>F5</kbd>). You start holding a named wand — the HUD shows
+        its name (with <em>Superior</em>/<em>Defective</em> if rolled) and a charge count;
+        no mana anywhere. The crosshair ring and wand glow match the spell color.</li>
+      <li>Fire (left mouse): <strong>Firebolt</strong> is a slow bolt, <strong>Lightning</strong>
+        is fast and rapid. Charges tick down each shot.</li>
+      <li>If you drew an <strong>Ice Cone</strong>, <em>hold</em> fire — a short cone beam
+        drains one charge every 0.5&nbsp;s and damages everything inside; release to stop.</li>
+      <li>Press <kbd>R</kbd> with a charged wand → the old wand drops on the floor, a new
+        one is equipped, and the bag bar empties then refills over 30&nbsp;s. <kbd>R</kbd>
+        does nothing until the bar is full again.</li>
+      <li>Drain a wand to 0 and fire → the wand wiggles and puffs smoke; nothing is cast.
+        Pressing <kbd>R</kbd> discards the spent wand (it does <em>not</em> drop).</li>
+      <li>Walk onto a dropped wand and press <kbd>E</kbd> → it's equipped and the bag
+        cooldown is unaffected.</li>
+      <li>A Ranged Caster enemy fires its assigned spell (Lightning) at you on its own
+        recharge.</li>
+    </ol>
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Scene</th><th>Change</th></tr>
+    <tr><td>scenes/items/dropped_wand.tscn</td><td>New Area3D pickup: mask=player, SphereShape3D r=1.0, billboard Sprite (wired to the script's <code>sprite</code>).</td></tr>
+    <tr><td>scenes/player/player.tscn</td><td>New <code>BagOfHolding</code> child: spell_pool = [firebolt, lightning, ice_cone], dropped_wand_scene, caster = SpellCaster. Stale <code>SpellCaster.spells</code> dropped on save.</td></tr>
+    <tr><td>scenes/ui/HUD.tscn</td><td>Removed ManaLabel/ManaGlyph; added <code>WandNameLabel</code>, <code>ChargesLabel</code>, <code>BagCooldownBar</code> under <code>Control</code>.</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/wand-bag-editor-wiring.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

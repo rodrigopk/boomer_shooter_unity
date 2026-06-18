@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("1_spelldata")
 display_name = "Firebolt"
-mana_cost = 10
-damage = 25
-projectile_scene = ExtResource("1_b2j88")
-projectile_speed = 20.0
-cooldown = 0.4
+damage = 22
+cooldown = 0.45
 color = Color(1, 0.5, 0.1, 1)
+cast_type = 0
+projectile_scene = ExtResource("1_b2j88")
+projectile_speed = 14.0

@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3]
+
+; F6 runner for the platforming sandbox. Mirrors main.tscn (Player + HUD +
+; GameOver + WorldEnvironment) but instances debug_platforming instead of
+; level_01. Press F6 (Run Current Scene) in the editor to test.
+
+[ext_resource type="PackedScene" path="res://scenes/levels/debug/debug_platforming.tscn" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://cugo03kdsgnkj" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://bn3pshri6g4g7" path="res://scenes/ui/HUD.tscn" id="3_hud"]
+[ext_resource type="PackedScene" uid="uid://cnve6h0fngvpq" path="res://scenes/ui/game_over_overlay.tscn" id="4_gameover"]
+[ext_resource type="Environment" uid="uid://bqr8tnvfg7x2a" path="res://resources/environment/retro_environment.tres" id="5_env"]
+
+[node name="DebugPlatformingRun" type="Node3D"]
+
+[node name="DebugPlatforming" parent="." instance=ExtResource("1_level")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 15)
+
+[node name="Hud" parent="." instance=ExtResource("3_hud")]
+
+[node name="WeaponView" parent="Hud/Control" index="4" node_paths=PackedStringArray("player_body")]
+player_body = NodePath("../../../Player")
+
+[node name="GameOverOverlay" parent="." instance=ExtResource("4_gameover")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("5_env")
+
+[editable path="Hud"]

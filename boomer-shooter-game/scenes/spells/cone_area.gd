@@ -25,6 +25,9 @@ var _range: float = 0.0
 var _half_angle: float = 0.0
 var _forward: Vector3 = Vector3.FORWARD
 var _color: Color = Color.WHITE
+## The actor casting this cone, carried through to take_damage so victims can
+## aggro their attacker (ADR-0024). Null when unknown.
+var _source: Node = null
 
 ## Seconds between self-driven damage ticks (burst mode only).
 var tick_interval: float = 0.5
@@ -38,12 +41,13 @@ var _tick_accum: float = 0.0
 static func spawn(from: Vector3, dir: Vector3, range_m: float, angle_deg: float,
 		damage: int, color: Color = Color.WHITE, lifetime: float = 0.0,
 		layer: int = PLAYER_LAYER, mask: int = PLAYER_MASK,
-		tick: float = 0.5) -> ConeArea:
+		tick: float = 0.5, source: Node = null) -> ConeArea:
 	var cone := ConeArea.new()
 	cone._range = range_m
 	cone._half_angle = deg_to_rad(angle_deg) * 0.5
 	cone._damage = damage
 	cone._color = color
+	cone._source = source
 	cone.tick_interval = tick
 	cone._self_tick = lifetime > 0.0
 	cone.collision_layer = layer
@@ -104,7 +108,7 @@ func apply_damage_tick() -> void:
 			continue
 		var health: Health = Health.of(body)
 		if health != null:
-			health.take_damage(_damage)
+			health.take_damage(_damage, _source)
 			Log.write("[ConeArea] Tick %s for %d damage" % [body.name, _damage])
 
 

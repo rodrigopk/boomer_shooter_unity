@@ -6,6 +6,10 @@ extends Node
 ## Emitted when an enemy's health reaches zero and it is about to free itself.
 signal enemy_died(enemy: Node)
 
+## Emitted when an actor acquires a combat target (ADR-0024). Friendly-faction
+## members nearby and at peace listen and rush to assist against the same target.
+signal faction_engaged(actor: Node, target: Node)
+
 signal player_health_changed(current: int, max_health: int)
 signal active_spell_changed(spell: Resource)
 ## Emitted once each time a spell is actually cast (projectile spawned / cone beam

@@ -2,6 +2,12 @@ class_name EnemyData
 extends Resource
 
 @export var display_name: String = ""
+
+## Faction allegiance (ADR-0024). Drives who this enemy fights, assists, ignores,
+## or socializes with. Defaults to GOBLINOID so an un-tagged enemy is at least
+## hostile to the player rather than allied with it.
+@export var faction: Factions.Faction = Factions.Faction.GOBLINOID
+
 @export var max_health: int = 0
 @export var move_speed: float = 0.0
 @export var damage: int = 0
@@ -45,3 +51,18 @@ func is_ranged() -> bool:
 # flee_speed falls back to move_speed when left at 0.
 @export var flee_speed: float = 0.0
 @export var flee_dwell_time: float = 0.0
+
+# Non-combat life (ADR-0024). All default to 0 so an un-tuned enemy simply idles
+# and keeps watch — no patrolling — rather than misbehaving.
+#
+# patrol_axis_max_length doubles as the probe distance: at spawn the enemy casts
+# rays this far to find the longest clear axis through its spawn point, then paces
+# between those extremities. 0 disables patrolling entirely.
+@export var patrol_axis_max_length: float = 0.0
+# Seconds to pause at each extremity before pacing back.
+@export var patrol_pause_time: float = 0.0
+# Seconds to stand idle before setting out to patrol (when a route exists).
+@export var idle_time: float = 0.0
+# Seconds two friendly-faction members linger together when socializing. 0
+# disables socializing for this enemy.
+@export var socialize_time: float = 0.0

@@ -3,8 +3,10 @@ extends Node
 
 signal health_changed(current: int, max_health: int)
 ## Emitted whenever a positive amount of damage lands (before any death). Lets
-## actors react to being hit — e.g. an enemy fleeing to cover (ADR-0021).
-signal damaged(amount: int)
+## actors react to being hit — e.g. an enemy fleeing to cover (ADR-0021) or
+## aggroing whoever shot it (ADR-0024). `source` is the actor that dealt the
+## damage, or null when unknown.
+signal damaged(amount: int, source: Node)
 signal died
 
 @export var max_health: int = 100
@@ -23,7 +25,10 @@ func _ready() -> void:
 	current_health = max_health
 
 
-func take_damage(amount: int) -> void:
+## Applies damage. `source` is the actor that dealt it (passed by projectiles,
+## cones, and melee per ADR-0024) so the victim can react to who hit it; it
+## defaults to null, keeping every existing caller valid.
+func take_damage(amount: int, source: Node = null) -> void:
 	# Guard: ignore non-positive damage
 	if amount <= 0:
 		return
@@ -35,7 +40,7 @@ func take_damage(amount: int) -> void:
 	# Reduce health, clamped to min 0
 	current_health = max(0, current_health - amount)
 	health_changed.emit(current_health, max_health)
-	damaged.emit(amount)
+	damaged.emit(amount, source)
 
 	# Check for death and emit once
 	if current_health == 0:

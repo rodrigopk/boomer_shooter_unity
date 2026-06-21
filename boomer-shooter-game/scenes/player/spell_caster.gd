@@ -112,7 +112,7 @@ func _fire_projectile() -> void:
 		randf_range(-drift, drift), randf_range(-drift, drift))
 	var projectile: Projectile = Projectile.spawn(
 		spell.projectile_scene, muzzle.global_position, forward,
-		spell.projectile_speed, _wand.effective_damage(), spell.color)
+		spell.projectile_speed, _wand.effective_damage(), spell.color, _source_actor())
 	if projectile == null:
 		Log.write("[SpellCaster] Could not spawn projectile for %s" % spell.display_name)
 		return
@@ -134,7 +134,7 @@ func _start_cone() -> void:
 		_cone_origin(), _cone_direction(),
 		spell.cone_range, spell.cone_angle_deg, _wand.effective_damage(),
 		spell.color, 0.0, ConeArea.PLAYER_LAYER, ConeArea.PLAYER_MASK,
-		spell.cone_tick_interval)
+		spell.cone_tick_interval, _source_actor())
 	EventBus.spell_cast.emit(spell)
 	Log.write("[SpellCaster] Cone beam started: %s" % spell.display_name)
 
@@ -156,6 +156,13 @@ func _stop_cone() -> void:
 		_cone.queue_free()
 	_cone = null
 	_cone_tick_accum = 0.0
+
+
+## The actor that owns this caster — the Player — used as the damage source so
+## enemies aggro the player who shot them (ADR-0024). The caster lives under the
+## Player, which is the sole member of the "player" group.
+func _source_actor() -> Node:
+	return get_tree().get_first_node_in_group("player")
 
 
 ## Muzzle forward (-basis.z), rotated by yaw (around up) then pitch (around right).

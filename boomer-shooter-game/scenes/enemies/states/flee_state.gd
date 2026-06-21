@@ -35,18 +35,19 @@ func enter() -> void:
 
 
 func physics_update(delta: float) -> void:
-	var player: Node3D = enemy.get_player()
-	if player == null or enemy.data == null:
-		machine.transition_to("reposition")
+	var target: Node3D = enemy.get_target()
+	if target == null or enemy.data == null:
+		# No one left to flee from — return to non-combat life.
+		machine.transition_to("idle")
 		return
 
 	var speed: float = enemy.data.flee_speed if enemy.data.flee_speed > 0.0 else enemy.data.move_speed
-	var dir: Vector3 = _pick_direction(player.global_position)
+	var dir: Vector3 = _pick_direction(target.global_position)
 	enemy.velocity.x = dir.x * speed
 	enemy.velocity.z = dir.z * speed
 
 	# Resume attacking only after we've been safely out of sight for a beat.
-	if not enemy.has_line_of_sight_to(player.global_position):
+	if not enemy.has_line_of_sight_to(target.global_position):
 		_cover_accum += delta
 		if _cover_accum >= enemy.data.flee_dwell_time:
 			machine.transition_to("reposition")

@@ -8,6 +8,11 @@ extends CharacterBody3D
 # Degrees of rotation applied per pixel of mouse movement.
 @export var mouse_sensitivity: float = 0.1
 
+# Faction allegiance (ADR-0024). The player is the sole member of the PLAYER
+# faction — hostile to both enemy factions. Read by Factions.of() when the player
+# deals damage, so enemies aggro whoever shot them.
+var faction: int = Factions.Faction.PLAYER
+
 # Pull the project-wide gravity value so jump/fall feel consistent with other physics.
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -19,6 +24,10 @@ func _ready() -> void:
 	# Capture the cursor so mouse movement drives the camera instead of the OS pointer.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	
+	# Join the faction group so enemy perception can enumerate the player as a
+	# candidate target (ADR-0024). The legacy "player" group is kept elsewhere.
+	add_to_group(Factions.group_name(faction))
+
 	# Wire player health to GameState
 	GameState.connect_to_player_health($Health)
 

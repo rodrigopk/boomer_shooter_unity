@@ -31,12 +31,12 @@ func enter() -> void:
 
 
 func physics_update(delta: float) -> void:
-	var player: Node3D = enemy.get_player()
-	if player == null or enemy.data == null:
-		machine.transition_to("chase")
+	var target: Node3D = enemy.get_target()
+	if target == null or enemy.data == null:
+		machine.transition_to("idle")
 		return
 
-	var to_player: Vector3 = player.global_position - enemy.global_position
+	var to_player: Vector3 = target.global_position - enemy.global_position
 	var distance: float = to_player.length()
 
 	# Player escaped the orbit band (or detection) — resume chasing.
@@ -52,7 +52,7 @@ func physics_update(delta: float) -> void:
 			_flip_accum = 0.0
 
 	var speed: float = enemy.data.strafe_speed if enemy.data.strafe_speed > 0.0 else enemy.data.move_speed
-	var v: Vector3 = tangential_velocity(enemy.global_position, player.global_position, _orbit_sign, speed)
+	var v: Vector3 = tangential_velocity(enemy.global_position, target.global_position, _orbit_sign, speed)
 
 	# Gentle radial correction so the enemy holds its orbit radius rather than
 	# spiralling in or drifting out.

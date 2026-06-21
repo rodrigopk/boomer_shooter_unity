@@ -1,26 +1,28 @@
 class_name RepositionState
 extends State
 
-## Ranged behaviour: hold the preferred distance band and fire when the player is
-## in range, the cooldown is ready, AND there is a clear line of sight. This is the
-## ranged caster's default state; it flees to FleeState when shot.
+## Ranged behaviour: hold the preferred distance band from the acquired target and
+## fire when it is in range, the cooldown is ready, AND there is a clear line of
+## sight. The ranged caster's combat default; it flees to FleeState when shot and
+## de-aggros to IdleState when the target is lost past the grace period (ADR-0024).
 
 # Untyped on purpose: typing this as Enemy would create a class_name cycle
 # (Enemy references the state classes and vice-versa). Duck-typed at runtime.
 var enemy
 
 
-func physics_update(_delta: float) -> void:
-	var player: Node3D = enemy.get_player()
-	if player == null or enemy.data == null:
-		enemy.stop_horizontal()
+func physics_update(delta: float) -> void:
+	var target: Node3D = enemy.get_target()
+	if target == null or enemy.data == null:
+		machine.transition_to("idle")
 		return
 
-	var to_player: Vector3 = player.global_position - enemy.global_position
+	var to_player: Vector3 = target.global_position - enemy.global_position
 	var distance: float = to_player.length()
 
-	if distance > enemy.data.detection_range:
-		enemy.stop_horizontal()
+	# Give up only after the target has been out of range for the grace period.
+	if not enemy.track_target(delta, distance <= enemy.data.detection_range):
+		machine.transition_to("idle")
 		return
 
 	var dir: Vector3 = to_player.normalized()
@@ -37,5 +39,5 @@ func physics_update(_delta: float) -> void:
 	# Only fire with a clear shot — no wasting projectiles into walls.
 	if distance <= enemy.data.attack_range \
 			and enemy.ranged_cooldown_ready() \
-			and enemy.has_line_of_sight_to(player.global_position):
-		enemy.fire_at(player)
+			and enemy.has_line_of_sight_to(target.global_position):
+		enemy.fire_at(target)

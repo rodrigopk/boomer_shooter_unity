@@ -17,6 +17,9 @@ var _speed: float = 0.0
 var _damage: int = 0
 var _launched: bool = false
 var _pulse_time: float = 0.0
+## The actor that fired this projectile, carried through to take_damage so the
+## victim can aggro its attacker (ADR-0024). Null when unknown.
+var _source: Node = null
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -30,8 +33,9 @@ func _ready() -> void:
 ## SpellCaster and by ranged enemies (ADR-0020). Returns the Projectile, or null
 ## if the scene is missing or does not instantiate as a Projectile. The optional
 ## color tints the billboard sprite; it defaults to white so existing callers and
-## non-sprite projectiles are unaffected.
-static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float, damage: int, color: Color = Color.WHITE) -> Projectile:
+## non-sprite projectiles are unaffected. `source` is the firing actor (ADR-0024),
+## defaulting to null so older callers are unaffected.
+static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float, damage: int, color: Color = Color.WHITE, source: Node = null) -> Projectile:
 	if scene == null:
 		return null
 	var projectile: Projectile = scene.instantiate() as Projectile
@@ -43,6 +47,7 @@ static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float,
 		return null
 	tree.root.add_child(projectile)
 	projectile.global_position = from
+	projectile._source = source
 	projectile.launch(dir, speed, damage)
 	projectile.set_tint(color)
 	return projectile
@@ -81,7 +86,7 @@ func _on_body_entered(body: Node3D) -> void:
 	# Find a Health component on the hit body via the centralized resolver (ADR-0018).
 	var health: Health = Health.of(body)
 	if health != null:
-		health.take_damage(_damage)
+		health.take_damage(_damage, _source)
 		Log.write("[Projectile] Hit %s for %d damage" % [body.name, _damage])
 	queue_free()
 

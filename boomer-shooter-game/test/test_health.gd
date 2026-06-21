@@ -37,15 +37,28 @@ func test_take_damage_emits_health_changed() -> void:
 	assert_signal_emitted(health, "health_changed", "health_changed should emit when taking damage")
 
 
-func test_take_damage_emits_damaged_with_amount() -> void:
+func test_take_damage_emits_damaged_with_amount_and_null_source() -> void:
 	# Enemies react to being shot (e.g. flee to cover) by listening to `damaged`.
+	# With no source passed, the second param is null (ADR-0024 keeps it optional).
 	var health := HealthScript.new()
 	health.max_health = 100
 	add_child_autofree(health)
 	watch_signals(health)
 	health.take_damage(30)
 	# 4th arg is the emission index (default -1 = most recent), not a message.
-	assert_signal_emitted_with_parameters(health, "damaged", [30])
+	assert_signal_emitted_with_parameters(health, "damaged", [30, null])
+
+
+func test_take_damage_emits_damaged_with_source() -> void:
+	# The attacker is carried through so the victim can aggro it (ADR-0024).
+	var health := HealthScript.new()
+	health.max_health = 100
+	add_child_autofree(health)
+	var attacker := Node.new()
+	add_child_autofree(attacker)
+	watch_signals(health)
+	health.take_damage(30, attacker)
+	assert_signal_emitted_with_parameters(health, "damaged", [30, attacker])
 
 
 func test_non_positive_damage_does_not_emit_damaged() -> void:

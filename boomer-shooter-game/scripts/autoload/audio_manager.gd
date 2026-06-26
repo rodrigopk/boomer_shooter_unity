@@ -23,7 +23,7 @@ func _ready() -> void:
 	EventBus.level_exit_reached.connect(_on_level_exit_reached)
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 
-	Log.write("[AudioManager] Initialised")
+	Log.info("AudioManager", "Initialised")
 
 
 func _on_enemy_died(_enemy: Node) -> void:
@@ -57,4 +57,4 @@ func _on_player_health_changed(current: int, max_health: int) -> void:
 ## assigned (ADR-0016), so this logs the cue and is otherwise a silent no-op.
 ## To add real audio later, map `cue` → an AudioStream and play it on `_player`.
 func _play(cue: String) -> void:
-	Log.write("[AudioManager] cue: %s" % cue)
+	Log.info("AudioManager", "cue: %s" % cue)

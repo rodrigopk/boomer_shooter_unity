@@ -19,7 +19,7 @@ func activate() -> void:
 	if _activated:
 		return
 	_activated = true
-	Log.write("[ObjectiveSwitch] Activated")
+	Log.info("ObjectiveSwitch", "Activated")
 	EventBus.objective_activated.emit()
 
 

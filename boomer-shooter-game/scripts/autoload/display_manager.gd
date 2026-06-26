@@ -18,10 +18,10 @@ func _ready() -> void:
 		# appear at half the expected logical size. Maximized lets the OS fill the
 		# available screen space correctly regardless of display scale.
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
-		Log.write("DisplayManager: debug build — window maximized")
+		Log.info("DisplayManager", "debug build — window maximized")
 	else:
 		set_fullscreen(true)
-		Log.write("DisplayManager: release build — fullscreen")
+		Log.info("DisplayManager", "release build — fullscreen")
 
 
 ## Switch the game window between fullscreen and windowed mode.

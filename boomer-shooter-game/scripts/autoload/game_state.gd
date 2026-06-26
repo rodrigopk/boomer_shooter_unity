@@ -21,7 +21,7 @@ func connect_to_player_health(health: Health) -> void:
 	current_health = health.current_health
 	health.health_changed.connect(_on_player_health_changed)
 	health.died.connect(_on_player_died)
-	Log.write("[GameState] Connected to player Health")
+	Log.info("GameState", "Connected to player Health")
 
 
 ## Resets run state for a fresh playthrough. Called by the game-over overlay
@@ -34,7 +34,7 @@ func connect_to_player_health(health: Health) -> void:
 ## be redundant and could race with HUD subscription order.
 func reset() -> void:
 	run_state = RunState.PLAYING
-	Log.write("[GameState] Reset for a new playthrough")
+	Log.info("GameState", "Reset for a new playthrough")
 
 
 func _on_player_health_changed(current: int, max_hp: int) -> void:
@@ -46,11 +46,11 @@ func _on_player_health_changed(current: int, max_hp: int) -> void:
 func _on_player_died() -> void:
 	if run_state == RunState.PLAYING:
 		run_state = RunState.LOST
-		Log.write("[GameState] Player died — run state: LOST")
+		Log.info("GameState", "Player died — run state: LOST")
 		EventBus.player_died.emit()
 
 
 func _on_level_exit_reached() -> void:
 	if run_state == RunState.PLAYING:
 		run_state = RunState.WON
-		Log.write("[GameState] Level exit reached — run state: WON")
+		Log.info("GameState", "Level exit reached — run state: WON")

@@ -68,7 +68,7 @@ func press_fire() -> void:
 		return
 	if _wand.is_spent():
 		EventBus.spell_fizzled.emit()
-		Log.write("[SpellCaster] Spent wand — fizzle")
+		Log.info("SpellCaster", "Spent wand — fizzle")
 		return
 	if _wand.spell.cast_type == SpellData.CastType.CONE:
 		return  # handled by drive_cone() while the button is held
@@ -104,7 +104,7 @@ func _is_cone_wand() -> bool:
 
 func _fire_projectile() -> void:
 	if muzzle == null:
-		Log.write("[SpellCaster] No muzzle assigned — cannot cast")
+		Log.warn("SpellCaster", "No muzzle assigned — cannot cast")
 		return
 	var spell: SpellData = _wand.spell
 	var drift: float = _wand.accuracy_drift()
@@ -114,13 +114,13 @@ func _fire_projectile() -> void:
 		spell.projectile_scene, muzzle.global_position, forward,
 		spell.projectile_speed, _wand.effective_damage(), spell.color, _source_actor())
 	if projectile == null:
-		Log.write("[SpellCaster] Could not spawn projectile for %s" % spell.display_name)
+		Log.warn("SpellCaster", "Could not spawn projectile for %s" % spell.display_name)
 		return
 	_cooldown_remaining = spell.cooldown
 	_wand.charges -= 1
 	EventBus.spell_cast.emit(spell)
 	EventBus.wand_charges_changed.emit(_wand.charges)
-	Log.write("[SpellCaster] Cast %s (%d charges left)" % [spell.display_name, _wand.charges])
+	Log.info("SpellCaster", "Cast %s (%d charges left)" % [spell.display_name, _wand.charges])
 
 
 func _start_cone() -> void:
@@ -136,7 +136,7 @@ func _start_cone() -> void:
 		spell.color, 0.0, ConeArea.PLAYER_LAYER, ConeArea.PLAYER_MASK,
 		spell.cone_tick_interval, _source_actor())
 	EventBus.spell_cast.emit(spell)
-	Log.write("[SpellCaster] Cone beam started: %s" % spell.display_name)
+	Log.info("SpellCaster", "Cone beam started: %s" % spell.display_name)
 
 
 func _consume_cone_tick() -> void:

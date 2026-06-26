@@ -22,7 +22,7 @@ func open() -> void:
 		door_mesh.visible = false
 		if "use_collision" in door_mesh:
 			door_mesh.set("use_collision", false)
-	Log.write("[Door] Opened")
+	Log.info("Door", "Opened")
 
 
 func is_open() -> bool:

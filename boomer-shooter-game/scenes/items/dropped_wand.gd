@@ -33,7 +33,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## directly in tests without synthesising an input event.
 func pick_up() -> void:
 	EventBus.wand_pickup_requested.emit(wand)
-	Log.write("[DroppedWand] Picked up %s" % (wand.display_name() if wand != null else "?"))
+	Log.info("DroppedWand", "Picked up %s" % (wand.display_name() if wand != null else "?"))
 	queue_free()
 
 

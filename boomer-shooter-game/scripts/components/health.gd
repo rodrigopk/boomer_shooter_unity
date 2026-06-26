@@ -47,7 +47,7 @@ func take_damage(amount: int, source: Node = null) -> void:
 		_is_dead = true
 		died.emit()
 		if get_parent() != null:
-			Log.write("[Health] %s died" % get_parent().name)
+			Log.info("Health", "%s died" % get_parent().name)
 
 
 func heal(amount: int) -> void:

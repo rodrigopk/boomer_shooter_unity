@@ -70,7 +70,7 @@ static func spawn(from: Vector3, dir: Vector3, range_m: float, angle_deg: float,
 	cone.aim(from, dir)
 	if lifetime > 0.0:
 		cone.get_tree().create_timer(lifetime).timeout.connect(cone.queue_free)
-	Log.write("[ConeArea] Spawned: range=%.1f angle=%.0f damage=%d lifetime=%.2f"
+	Log.info("ConeArea", "Spawned: range=%.1f angle=%.0f damage=%d lifetime=%.2f"
 		% [range_m, angle_deg, damage, lifetime])
 	return cone
 
@@ -109,7 +109,7 @@ func apply_damage_tick() -> void:
 		var health: Health = Health.of(body)
 		if health != null:
 			health.take_damage(_damage, _source)
-			Log.write("[ConeArea] Tick %s for %d damage" % [body.name, _damage])
+			Log.debug("ConeArea", "Tick %s for %d damage" % [body.name, _damage])
 
 
 ## True when `point` is inside the cone: within `range_m` of `origin` and within

@@ -31,7 +31,7 @@ static func flee_velocity(from: Vector3, player_pos: Vector3, speed: float) -> V
 
 func enter() -> void:
 	_cover_accum = 0.0
-	Log.write("[Enemy] %s fleeing for cover" % _enemy_name())
+	Log.info("Enemy", "%s fleeing for cover" % _enemy_name())
 
 
 func physics_update(delta: float) -> void:

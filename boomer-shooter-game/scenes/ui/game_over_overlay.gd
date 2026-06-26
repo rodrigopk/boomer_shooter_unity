@@ -42,7 +42,7 @@ func _show(outcome: String) -> void:
 	is_showing = true
 	outcome_text = outcome
 	_apply_presentation()
-	Log.write("[GameOverOverlay] %s" % outcome)
+	Log.info("GameOverOverlay", "%s" % outcome)
 
 
 ## Applies the visible state to the scene: shows the layer, sets the label,
@@ -77,5 +77,5 @@ func _return_to_title() -> void:
 	var tree := get_tree()
 	tree.paused = false
 	GameState.reset()
-	Log.write("[GameOverOverlay] Returning to title")
+	Log.info("GameOverOverlay", "Returning to title")
 	tree.change_scene_to_file(TITLE_SCENE)

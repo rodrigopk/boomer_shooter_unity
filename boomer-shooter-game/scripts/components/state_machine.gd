@@ -26,7 +26,7 @@ func add_state(state_name: String, state: State) -> void:
 ## Enters the initial state. Unlike transition_to, there is no prior state to exit.
 func start(state_name: String) -> void:
 	if not _states.has(state_name):
-		Log.write("[StateMachine] start(%s): unknown state — ignored" % state_name)
+		Log.warn("StateMachine", "start(%s): unknown state — ignored" % state_name)
 		return
 	current = _states[state_name]
 	current_name = state_name
@@ -37,7 +37,7 @@ func start(state_name: String) -> void:
 ## Exits the current state and enters the named one. Unknown targets are ignored.
 func transition_to(state_name: String) -> void:
 	if not _states.has(state_name):
-		Log.write("[StateMachine] transition_to(%s): unknown state — ignored" % state_name)
+		Log.warn("StateMachine", "transition_to(%s): unknown state — ignored" % state_name)
 		return
 	var from_name: String = current_name
 	if current != null:

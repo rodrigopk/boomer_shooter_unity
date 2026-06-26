@@ -13,7 +13,7 @@ func _ready() -> void:
 
 func arm() -> void:
 	_armed = true
-	Log.write("[LevelExit] Armed — exit is now open")
+	Log.info("LevelExit", "Armed — exit is now open")
 
 
 func is_armed() -> bool:
@@ -28,5 +28,5 @@ func _on_body_entered(body: Node3D) -> void:
 	if not _armed:
 		return
 	if body.is_in_group("player"):
-		Log.write("[LevelExit] Player reached exit")
+		Log.info("LevelExit", "Player reached exit")
 		EventBus.level_exit_reached.emit()

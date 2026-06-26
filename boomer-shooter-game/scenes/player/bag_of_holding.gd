@@ -69,15 +69,15 @@ func is_ready() -> bool:
 ## does nothing) when the bag is still on cooldown or has no spell pool.
 func draw_from_bag() -> bool:
 	if not is_ready():
-		Log.write("[BagOfHolding] Bag on cooldown (%.1fs) — cannot draw" % _cooldown_remaining)
+		Log.debug("BagOfHolding", "Bag on cooldown (%.1fs) — cannot draw" % _cooldown_remaining)
 		return false
 	if spell_pool.is_empty():
-		Log.write("[BagOfHolding] Empty spell pool — cannot draw")
+		Log.info("BagOfHolding", "Empty spell pool — cannot draw")
 		return false
 	_replace_current(Wand.random(spell_pool))
 	_cooldown_remaining = draw_cooldown
 	EventBus.bag_cooldown_changed.emit(_cooldown_remaining, draw_cooldown)
-	Log.write("[BagOfHolding] Drew %s — cooldown %.0fs" % [_wand.display_name(), draw_cooldown])
+	Log.info("BagOfHolding", "Drew %s — cooldown %.0fs" % [_wand.display_name(), draw_cooldown])
 	return true
 
 
@@ -85,7 +85,7 @@ func draw_from_bag() -> bool:
 ## extend the draw cooldown (ADR-0023).
 func pick_up(wand: Wand) -> void:
 	_replace_current(wand)
-	Log.write("[BagOfHolding] Picked up %s" % (_wand.display_name() if _wand != null else "nothing"))
+	Log.info("BagOfHolding", "Picked up %s" % (_wand.display_name() if _wand != null else "nothing"))
 
 
 ## True when an outgoing wand should be dropped on the map rather than destroyed: it
@@ -111,11 +111,11 @@ func _broadcast_wand() -> void:
 
 func _drop_wand(wand: Wand) -> void:
 	if dropped_wand_scene == null:
-		Log.write("[BagOfHolding] No dropped_wand_scene — wand discarded instead of dropped")
+		Log.warn("BagOfHolding", "No dropped_wand_scene — wand discarded instead of dropped")
 		return
 	var dropped: DroppedWand = dropped_wand_scene.instantiate() as DroppedWand
 	if dropped == null:
-		Log.write("[BagOfHolding] dropped_wand_scene is not a DroppedWand — discarded")
+		Log.warn("BagOfHolding", "dropped_wand_scene is not a DroppedWand — discarded")
 		return
 	dropped.wand = wand
 	_drop_seq += 1
@@ -144,7 +144,7 @@ func _enforce_drop_cap() -> void:
 			break
 		drops.erase(oldest)
 		oldest.free()  # immediate so the count is correct if we loop again
-		Log.write("[BagOfHolding] Dropped-wand cap reached — evicted oldest")
+		Log.info("BagOfHolding", "Dropped-wand cap reached — evicted oldest")
 
 
 func _on_pickup_requested(wand: Wand) -> void:

@@ -23,7 +23,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _start_game() -> void:
 	if not is_inside_tree():
 		return
-	Log.write("[TitleScreen] Starting game")
+	Log.info("TitleScreen", "Starting game")
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

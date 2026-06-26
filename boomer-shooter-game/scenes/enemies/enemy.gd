@@ -205,7 +205,7 @@ func acquire_target(node: Node3D) -> void:
 		return
 	_target = node
 	_lose_accum = 0.0
-	Log.write("[Enemy] %s acquired target %s" % [_display_name(), node.name])
+	Log.info("Enemy", "%s acquired target %s" % [_display_name(), node.name])
 	# Rally friendly allies onto the same target. Re-acquiring the same target is
 	# guarded above, so this fires once per engagement, not every frame.
 	EventBus.faction_engaged.emit(self, node)
@@ -328,7 +328,7 @@ func _probe_patrol_axis() -> void:
 	_patrol_b = route["b"]
 	_has_patrol = route["valid"]
 	if _has_patrol:
-		Log.write("[Enemy] %s patrol axis %.1fm" % [_display_name(), _patrol_a.distance_to(_patrol_b)])
+		Log.info("Enemy", "%s patrol axis %.1fm" % [_display_name(), _patrol_a.distance_to(_patrol_b)])
 
 
 ## Clear distance from this enemy's eye along `dir` up to `max_dist`, stopping at
@@ -483,7 +483,7 @@ func fire_at(target: Node3D) -> void:
 	else:
 		return
 	_ranged_cooldown_remaining = data.attack_cooldown
-	Log.write("[Enemy] %s fired at player" % data.display_name)
+	Log.info("Enemy", "%s fired at player" % data.display_name)
 
 
 ## Delivers a SpellData via the shared factories, picking projectile vs cone burst by
@@ -538,7 +538,7 @@ func _on_faction_engaged(actor: Node, target: Node) -> void:
 func _on_state_changed(from_name: String, to_name: String) -> void:
 	_current_state_name = to_name
 	var name_str: String = data.display_name if data != null else "Enemy"
-	Log.write("[Enemy] %s state: %s -> %s" % [name_str, from_name, to_name])
+	Log.info("Enemy", "%s state: %s -> %s" % [name_str, from_name, to_name])
 
 
 func _display_name() -> String:
@@ -555,12 +555,12 @@ func _on_hitbox_body_entered(body: Node3D) -> void:
 	var player_health: Health = Health.of(body)
 	if player_health != null:
 		player_health.take_damage(data.damage, self)
-		Log.write("[Enemy] %s hit player for %d" % [data.display_name, data.damage])
+		Log.info("Enemy", "%s hit player for %d" % [data.display_name, data.damage])
 	_melee_cooldown_remaining = MELEE_COOLDOWN
 
 
 func _on_died() -> void:
 	var name_str: String = data.display_name if data != null else "Unknown"
-	Log.write("[Enemy] %s died" % name_str)
+	Log.info("Enemy", "%s died" % name_str)
 	EventBus.enemy_died.emit(self)
 	queue_free()

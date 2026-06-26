@@ -59,7 +59,7 @@ func launch(direction: Vector3, speed: float, damage: int) -> void:
 	_speed = speed
 	_damage = damage
 	_launched = true
-	Log.write("[Projectile] Launched: speed=%.1f damage=%d" % [speed, damage])
+	Log.info("Projectile", "Launched: speed=%.1f damage=%d" % [speed, damage])
 
 
 ## Tints the billboard sprite to the firing spell's color. Set once at spawn so the
@@ -87,7 +87,7 @@ func _on_body_entered(body: Node3D) -> void:
 	var health: Health = Health.of(body)
 	if health != null:
 		health.take_damage(_damage, _source)
-		Log.write("[Projectile] Hit %s for %d damage" % [body.name, _damage])
+		Log.info("Projectile", "Hit %s for %d damage" % [body.name, _damage])
 	queue_free()
 
 

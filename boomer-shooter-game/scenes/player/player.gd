@@ -16,6 +16,11 @@ var faction: int = Factions.Faction.PLAYER
 # Pull the project-wide gravity value so jump/fall feel consistent with other physics.
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+# Fall-damage landing detection (ADR-0025). _fall_speed is the downward speed sampled
+# the frame before landing; _was_on_floor lets us catch the airborne → grounded edge.
+var _was_on_floor: bool = true
+var _fall_speed: float = 0.0
+
 # @onready means this is populated when the node enters the scene tree (_ready runs).
 @onready var _camera: Camera3D = $Camera3D
 
@@ -53,6 +58,9 @@ func _physics_process(delta: float) -> void:
 	# Apply gravity when airborne; is_on_floor() uses the CharacterBody3D floor detection.
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
+		# Remember how fast we're falling; the last airborne frame ≈ the impact speed
+		# (move_and_slide() will zero velocity.y on the landing collision, so sample now).
+		_fall_speed = -velocity.y
 
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
@@ -76,3 +84,13 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, move_speed)
 
 	move_and_slide()
+
+	# Fall damage on the airborne → grounded transition (ADR-0025). We pass our live
+	# jump_velocity so a future jump-height powerup raises the safe threshold in step
+	# with the higher landing speed it produces, keeping boosted jumps harmless.
+	if not _was_on_floor and is_on_floor():
+		var dmg: int = FallDamage.damage_for_speed(_fall_speed, $Health.max_health, jump_velocity)
+		if dmg > 0:
+			$Health.take_damage(dmg)  # source = null: environmental, not an attack
+		_fall_speed = 0.0
+	_was_on_floor = is_on_floor()

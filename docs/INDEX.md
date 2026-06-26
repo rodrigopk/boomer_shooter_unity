@@ -44,6 +44,7 @@ on every ADR create or status change.**
 | [0022](adr/0022-weapon-viewmodel-procedural-2d-overlay.md) | Weapon viewmodel as a procedural 2D screen-space overlay | Accepted | 2026-06-17 |
 | [0023](adr/0023-wand-bag-of-holding-weapon-model.md) | Wand & bag-of-holding weapon model (supersedes ADR-0013) | Accepted | 2026-06-18 |
 | [0024](adr/0024-faction-based-enemy-behaviour.md) | Faction-based enemy behaviour | Accepted | 2026-06-21 |
+| [0025](adr/0025-fall-damage-model.md) | Fall damage model | Accepted | 2026-06-26 |
 
 ## Plans
 
@@ -53,6 +54,7 @@ the work it describes.
 | Plan | Status |
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
+| [Fall Damage — Player & Enemies](plans/fall-damage.md) | Implemented |
 | [Faction-Based Enemy Behaviour](plans/faction-based-enemy-behaviour.md) | Implemented |
 | [Spell-Indicator Crosshair + Smarter Enemy AI](plans/crosshair-and-smarter-enemy-ai.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |

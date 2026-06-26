@@ -59,6 +59,12 @@ const NON_COMBAT_STATES: Array[String] = ["idle", "patrol", "socialize"]
 var faction: int = -1
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+# Fall-damage landing detection (ADR-0025), mirroring the player. Enemies don't jump,
+# so they pass jump_velocity 0.0 and fall back to FallDamage.BASE_SAFE_SPEED.
+var _was_on_floor: bool = true
+var _fall_speed: float = 0.0
+
 var _melee_cooldown_remaining: float = 0.0
 var _ranged_cooldown_remaining: float = 0.0
 var _state_machine: StateMachine
@@ -155,10 +161,21 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
+		# Sample fall speed now; move_and_slide() zeroes velocity.y on the landing hit.
+		_fall_speed = -velocity.y
 
 	if _state_machine != null:
 		_state_machine.physics_update(delta)
 	move_and_slide()
+
+	# Fall damage on the airborne → grounded transition (ADR-0025). source = null so a
+	# fall never reads as an attack (no false aggro); damage scales to this enemy's HP.
+	if not _was_on_floor and is_on_floor():
+		var dmg: int = FallDamage.damage_for_speed(_fall_speed, _health.max_health, 0.0)
+		if dmg > 0:
+			_health.take_damage(dmg)
+		_fall_speed = 0.0
+	_was_on_floor = is_on_floor()
 
 
 # ── Helpers used by the AI states ─────────────────────────────────────────────

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Draw the First Spell Icons in Aseprite</title>
+  <link rel="stylesheet" href="_theme.css">
+  <style>
+    /* Local additions: palette swatch chips and the pixel-grid reference art. */
+    .ramp { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+    .chip {
+      display: flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 4px;
+      padding: .2rem .5rem; background: var(--panel); font-size: .8rem;
+    }
+    .sw { width: 1.1rem; height: 1.1rem; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; }
+    pre.grid {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .8rem 1rem; overflow-x: auto; line-height: 1.05;
+      font-size: .78rem; letter-spacing: .18em;
+    }
+    pre.cmd {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .7rem .9rem; overflow-x: auto; font-size: .8rem; margin: .6rem 0;
+    }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Draw the First Spell Icons in Aseprite</h1>
+    <p class="meta">Aseprite 1.3 authoring + Godot 4.6 editor task · est. 45 min · macOS · implements ADR-0028</p>
+  </header>
+
+  <p>
+    This is the project's <strong>first authored art asset</strong>, and the first tutorial
+    that leaves the Godot editor. You'll stand up the art pipeline (palette + folders), draw
+    three 24×24 spell icons by hand, and wire them into the HUD.
+  </p>
+
+  <div class="callout">
+    <span class="label">Why this asset first</span>
+    It needs <strong>zero code changes.</strong> <code>SpellData.icon</code> already exists
+    (<code>scripts/data/spell_data.gd:11</code>) and <code>hud.gd</code>'s
+    <code>icon_for()</code> already uses it — falling back to a flat colour square when it's
+    empty. That flat square in the top-right of your HUD is the thing you're about to replace.
+    You draw, you export, you assign in the Inspector. Nothing else.
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Why 24×24 and not 32×32</span>
+    The <code>SpellIcon</code> slot in <code>HUD.tscn</code> is <strong>48×48</strong>, and
+    <code>TextureRect</code> scales your texture to fill it. Only sizes that divide 48 evenly
+    stay pixel-perfect: 48 (1×), <strong>24 (2×)</strong>, 16 (3×). A 32×32 icon would scale by
+    <strong>1.5×</strong> — some source pixels become 2 screen pixels and others become 1, so
+    the image visibly wobbles. That uneven-pixel artifact is exactly what the retro look
+    (ADR-0003) depends on avoiding. <strong>24×24 is the size. Don't round it up.</strong>
+  </div>
+
+  <h2>Part 0 — Stand up the art pipeline</h2>
+
+  <p>
+    Two things the project has never had: a committed palette, and somewhere to put art.
+    ADR-0028 requires every asset to be force-quantized to one shared palette, so that
+    hand-drawn and AI-generated art read as the same game. We start that here.
+  </p>
+
+  <ol class="steps">
+    <li>In Finder or your terminal, create two folders inside the Godot project:
+      <ul>
+        <li><code>boomer-shooter-game/assets/palettes/</code></li>
+        <li><code>boomer-shooter-game/assets/ui/spell_icons/</code></li>
+      </ul>
+    </li>
+
+    <li>Open Aseprite. In the <strong>palette</strong> strip on the left, click the
+      <strong>Presets</strong> button (the small folder icon above the colour swatches) to open
+      the presets popup. Find <strong>DB32</strong>, select it, and click <kbd>Load</kbd>.
+      <div class="callout">
+        <span class="label">If you can't find the presets button</span>
+        Use the fallback: click the palette's <strong>hamburger menu</strong> (☰, top-left of
+        the palette) → <kbd>Load Palette</kbd>, then navigate to
+        <code>/Applications/Aseprite.app/Contents/Resources/data/extensions/dawnbringer-palettes/db32.gpl</code>.
+        DawnBringer 32 ships bundled with Aseprite — there is nothing to download.
+      </div>
+    </li>
+
+    <li>Save a copy into the repo so the project owns it, rather than depending on Aseprite's
+      install: palette <strong>hamburger menu</strong> (☰) → <kbd>Save Palette</kbd> → navigate
+      to <code>boomer-shooter-game/assets/palettes/</code> → filename
+      <code>dawnbringer_32.gpl</code> → <kbd>Save</kbd>.
+      <p class="meta">Note: <em>Save Palette as Preset</em> is a different command — it saves
+      into Aseprite's own preset library, not into the repo. You want <em>Save Palette</em>.</p>
+    </li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">Why bother with a palette at all</span>
+    You're about to draw three icons that must look like siblings of art that doesn't exist
+    yet — enemies, walls, a wand. The palette is the only thing that will make them match.
+    Pick colours by <strong>clicking swatches in the palette strip</strong>, never from the
+    colour wheel, and this happens automatically.
+  </div>
+
+  <h2>Part 1 — Draw the Firebolt icon</h2>
+
+  <p>
+    Firebolt's existing identity is <code>Color(1, 0.5, 0.1)</code> — orange. We'll build a
+    flame out of a five-step value ramp rather than flat-filling one orange, because in a 3D
+    game with lighting and fog, flat colour dies in shadow (ADR-0028).
+  </p>
+
+  <p><strong>The ramp — these are DB32 entries, click them in the palette:</strong></p>
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#222034"></span> #222034 outline</span>
+    <span class="chip"><span class="sw" style="background:#ac3232"></span> #ac3232 dark red</span>
+    <span class="chip"><span class="sw" style="background:#df7126"></span> #df7126 orange</span>
+    <span class="chip"><span class="sw" style="background:#fbf236"></span> #fbf236 yellow</span>
+    <span class="chip"><span class="sw" style="background:#ffffff"></span> #ffffff core</span>
+  </div>
+
+  <ol class="steps">
+    <li><kbd>File</kbd> → <kbd>New…</kbd> (<kbd>Cmd</kbd>+<kbd>N</kbd>). In the
+      <strong>New Sprite</strong> dialog set:
+      <ul>
+        <li><strong>Width</strong> <code>24</code>, <strong>Height</strong> <code>24</code></li>
+        <li><strong>Color Mode</strong> → <kbd>RGBA</kbd></li>
+        <li><strong>Background</strong> → <kbd>Transparent</kbd> (the HUD shows the game behind it)</li>
+        <li><strong>Pixel Aspect Ratio</strong> → <kbd>Square Pixels (1:1)</kbd></li>
+      </ul>
+      Click <kbd>OK</kbd>.
+    </li>
+
+    <li>Set up the workspace so you can see what you're doing:
+      <ul>
+        <li><kbd>View</kbd> → <kbd>Show</kbd> → <kbd>Pixel Grid</kbd> — turn it on.</li>
+        <li>Zoom in hard with <kbd>+</kbd> until the 24×24 canvas fills the window. At this
+          size you are placing individual pixels, not painting.</li>
+        <li>Select the <strong>Pencil</strong> tool (<kbd>B</kbd>) and make sure its brush size
+          is <strong>1</strong>. Anything larger, or any anti-aliased tool, defeats the point.</li>
+      </ul>
+    </li>
+
+    <li><strong>Silhouette first.</strong> Pick <code>#ac3232</code> (dark red) and draw the
+      outline of a flame — pointed at the top, widest about two-thirds down, rounded at the
+      bottom. Use this as a reference, but <em>eyeball it</em>; the exact pixels don't matter
+      and counting them is a waste of your evening.
+      <pre class="grid">. . . . . . . . . . . # . . . . . . . . . . . .
+. . . . . . . . . . # # . . . . . . . . . . . .
+. . . . . . . . . . # # # . . . . . . . . . . .
+. . . . . . . . . # # # # . . . . . . . . . . .
+. . . . . . . . . # # # # # . . . . . . . . . .
+. . . . . . . . # # # # # # . . . . . . . . . .
+. . . . . . . . # # # # # # . . . . . . . . . .
+. . . . . . . # # # # # # # # . . . . . . . . .
+. . . . . . . # # # # # # # # . . . . . . . . .
+. . . . . . # # # # # # # # # # . . . . . . . .
+. . . . . . # # # # # # # # # # . . . . . . . .
+. . . . . # # # # # # # # # # # # . . . . . . .
+. . . . . # # # # # # # # # # # # . . . . . . .
+. . . . # # # # # # # # # # # # # # . . . . . .
+. . . . # # # # # # # # # # # # # # . . . . . .
+. . . . # # # # # # # # # # # # # # . . . . . .
+. . . . # # # # # # # # # # # # # # . . . . . .
+. . . . . # # # # # # # # # # # # . . . . . . .
+. . . . . # # # # # # # # # # # # . . . . . . .
+. . . . . . # # # # # # # # # # . . . . . . . .
+. . . . . . . # # # # # # # # . . . . . . . . .
+. . . . . . . . # # # # # # . . . . . . . . . .
+. . . . . . . . . . # # . . . . . . . . . . . .
+. . . . . . . . . . . . . . . . . . . . . . . .</pre>
+    </li>
+
+    <li><strong>Fill the body.</strong> Pick <code>#df7126</code> (orange) and fill everything
+      inside the shape, leaving the dark red as a 1px rim around the edge. The Paint Bucket
+      (<kbd>G</kbd>) works, but check it hasn't left stray red pixels inside.</li>
+
+    <li><strong>Add the hot core.</strong> Pick <code>#fbf236</code> (yellow) and fill an
+      inner flame shape — same silhouette, inset about 3px, and sitting <em>low</em> in the
+      icon. Fire is hottest at its base, so the yellow should not reach the pointed tip.</li>
+
+    <li><strong>Add the white core.</strong> Pick <code>#ffffff</code> and place a small blob
+      — 3–4 pixels across — in the lower-middle of the yellow. This is what makes it read as
+      "glowing" rather than "orange shape".</li>
+
+    <li><strong>Outline it.</strong> Pick <code>#222034</code> (near-black) and trace a 1px
+      border around the <em>outside</em> of the whole flame.
+      <div class="callout">
+        <span class="label">Why the dark outline matters</span>
+        This icon sits over live gameplay — sometimes a bright wall, sometimes a dark corridor.
+        Without a dark outline it will vanish against light backgrounds. Nearly every readable
+        game icon has one.
+      </div>
+    </li>
+
+    <li><strong>Sanity-check it small.</strong> Zoom back out to 100% (<kbd>1</kbd>). At 24px
+      it should still read as "flame" at a glance. If it doesn't, the shape is too detailed —
+      simplify, don't add.</li>
+
+    <li><strong>Save the source.</strong> <kbd>Cmd</kbd>+<kbd>S</kbd> →
+      <code>boomer-shooter-game/assets/ui/spell_icons/firebolt.aseprite</code>. This is the
+      committed source of truth (ADR-0027); the PNG is a derived artifact.</li>
+
+    <li><strong>Export the PNG.</strong> <kbd>File</kbd> → <kbd>Export As…</kbd>. In the
+      <strong>Export File</strong> dialog:
+      <ul>
+        <li><strong>Output File</strong> →
+          <code>boomer-shooter-game/assets/ui/spell_icons/firebolt.png</code></li>
+        <li><strong>Resize</strong> → leave at <code>100%</code></li>
+      </ul>
+      Click <kbd>Export</kbd>.
+      <div class="callout warn">
+        <span class="label">Leave Resize at 100%</span>
+        Exporting at 200% would <em>look</em> the same in-game, but it bakes the scale into the
+        file — you'd lose the ability to change the HUD slot size later without resampling, and
+        the 24×24 source stops being the single source of truth. Godot does the 2× upscale.
+      </div>
+    </li>
+  </ol>
+
+  <h2>Part 2 — Ice Cone and Lightning</h2>
+
+  <p>
+    Same workflow, less hand-holding — the repetition is the point. Two things to get right:
+  </p>
+
+  <div class="callout warn">
+    <span class="label">These two are both blue — separate them by SHAPE</span>
+    Ice Cone is <code>Color(0.6, 0.85, 1)</code> and Lightning is <code>Color(0.3, 0.55, 1)</code>.
+    At 24px, over a moving 3D scene, nobody will tell those two blues apart. The
+    <strong>silhouette</strong> has to do the work: a wide triangular fan for the cone, a thin
+    jagged zigzag for the bolt. Lightning also gets a <em>yellow</em> core, which is the single
+    fastest way to tell them apart mid-fight.
+  </div>
+
+  <div class="two">
+    <div>
+      <h3>Ice Cone — a downward-fanning triangle</h3>
+      <p class="meta">It's a <code>CONE</code> cast type, so a fan shape also tells the player
+      how it behaves.</p>
+      <div class="ramp">
+        <span class="chip"><span class="sw" style="background:#222034"></span> #222034 outline</span>
+        <span class="chip"><span class="sw" style="background:#306082"></span> #306082 deep</span>
+        <span class="chip"><span class="sw" style="background:#639bff"></span> #639bff mid</span>
+        <span class="chip"><span class="sw" style="background:#5fcde4"></span> #5fcde4 cyan</span>
+        <span class="chip"><span class="sw" style="background:#cbdbfc"></span> #cbdbfc pale</span>
+      </div>
+      <p>Narrow at the top, flaring to nearly full width at the bottom. Keep the palest colour
+      at the wide end, as though the cold is spraying outward. A couple of detached shard
+      pixels below the fan sell the motion.</p>
+    </div>
+    <div>
+      <h3>Lightning — a thin jagged bolt</h3>
+      <p class="meta">Corner-to-corner reads better than vertical; it uses more of the canvas.</p>
+      <div class="ramp">
+        <span class="chip"><span class="sw" style="background:#222034"></span> #222034 outline</span>
+        <span class="chip"><span class="sw" style="background:#3f3f74"></span> #3f3f74 deep</span>
+        <span class="chip"><span class="sw" style="background:#639bff"></span> #639bff mid</span>
+        <span class="chip"><span class="sw" style="background:#fbf236"></span> #fbf236 core</span>
+        <span class="chip"><span class="sw" style="background:#ffffff"></span> #ffffff hot</span>
+      </div>
+      <p>Draw the classic two-kink zigzag from top-right to bottom-left, about 5–7px thick.
+      Blue on the outside, a 1–2px yellow line running down the middle, white only at the
+      sharpest kink.</p>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li>Repeat Part 1's steps 1–10 for <code>ice_cone</code>, then again for
+      <code>lightning</code>. Same 24×24 / RGBA / Transparent canvas, same dark outline, same
+      100% export.</li>
+    <li>You should end up with six files in
+      <code>assets/ui/spell_icons/</code>: three <code>.aseprite</code> sources and three
+      <code>.png</code> exports.</li>
+    <li><strong>Compare all three side by side</strong> at 100% zoom. Do they look like they
+      belong to the same game? If one feels off, it's almost always because it used a colour
+      from outside the ramp, or has more detail than the other two.</li>
+  </ol>
+
+  <h2>Part 3 — Import into Godot</h2>
+
+  <ol class="steps">
+    <li>Open the project in Godot. The three PNGs should already appear in the
+      <strong>FileSystem</strong> dock under <code>res://assets/ui/spell_icons/</code> — Godot
+      imports them on focus. If not, <kbd>Project</kbd> → <kbd>Reload Current Project</kbd>.</li>
+
+    <li><strong>Check the compression on each PNG.</strong> Select
+      <code>firebolt.png</code> in FileSystem, switch to the <strong>Import</strong> dock
+      (tab next to Scene, top-left), and confirm:
+      <ul>
+        <li><strong>Compress → Mode</strong> = <kbd>Lossless</kbd></li>
+      </ul>
+      If it says <em>VRAM Compressed</em>, change it and click <kbd>Reimport</kbd>. Repeat for
+      the other two.
+      <div class="callout warn">
+        <span class="label">Don't skip this — there's already a victim in this repo</span>
+        Look at <code>icon.svg.import</code>: it has <code>compress/mode=2</code> and
+        <code>"vram_texture": true</code>. Nobody chose that. Godot's <strong>Detect 3D</strong>
+        silently switched it to lossy VRAM compression the moment <code>enemy.tscn</code> used
+        it on a <code>Sprite3D</code>. Lossy block compression smears hard pixel edges into
+        mush. These icons are 2D-only so they won't trip it, but this is the concrete reason
+        ADR-0028 makes Lossless a rule rather than a suggestion — and it <em>will</em> bite on
+        the enemy sprites later.
+      </div>
+    </li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">You do NOT need the Aseprite Wizard addon</span>
+    ADR-0027 adopts it, but it exists to turn <em>animation tags</em> into
+    <code>SpriteFrames</code>. These are single static frames, which Godot imports natively.
+    Leave the addon uninstalled until the first animated asset (the enemy billboard).
+  </div>
+
+  <h2>Part 4 — Assign and verify</h2>
+
+  <ol class="steps">
+    <li>In <strong>FileSystem</strong>, select
+      <code>res://resources/spells/firebolt.tres</code>. In the <strong>Inspector</strong> find
+      the <strong>Icon</strong> property (currently <code>&lt;empty&gt;</code>). Click it →
+      <kbd>Quick Load</kbd> → pick <code>firebolt.png</code>.</li>
+
+    <li>Repeat for <code>ice_cone.tres</code> → <code>ice_cone.png</code> and
+      <code>lightning.tres</code> → <code>lightning.png</code>.</li>
+
+    <li>Save everything: <kbd>Cmd</kbd>+<kbd>S</kbd>. No script was edited — the wiring already
+      existed.</li>
+
+    <li><strong>Run the game</strong> (<kbd>F5</kbd>). Look at the top-right of the HUD. It
+      should show one of your drawn icons instead of a flat colour square.</li>
+
+    <li><strong>See all three.</strong> The bag rolls a <em>random</em> wand
+      (<code>Wand.random(spell_pool)</code>) and the draw key <kbd>R</kbd> is behind a
+      <strong>30-second cooldown</strong>. Two options:
+      <ul>
+        <li><em>Fast:</em> select the <code>BagOfHolding</code> node in the player scene, set
+          <strong>Draw Cooldown</strong> to <code>0</code>, run, and spam <kbd>R</kbd> until you
+          have seen all three. <strong>Set it back to 30 afterwards.</strong></li>
+        <li><em>Lazy:</em> quit and relaunch a few times to reroll the starting wand.</li>
+      </ul>
+    </li>
+
+    <li><strong>Cross-check against the log.</strong> Open
+      <code>boomer-shooter-game/logs/game.log</code> and look for
+      <code>active_spell_changed</code> lines — the logger names the live spell, so you can
+      confirm the icon on screen matches the spell that's actually equipped.</li>
+
+    <li><strong>Confirm the 2× scaling held.</strong> Take a screenshot and zoom in on the
+      icon. Every pixel you drew should be exactly a <strong>2×2 block</strong> of screen
+      pixels — perfectly square, all the same size. If some blocks are 2×2 and others are
+      1×2 or 2×1, the source isn't 24×24 and you've hit the 1.5× trap from the top of this
+      page.</li>
+
+    <li><strong>Run the tests</strong> — they should be untouched and green. From the
+      <strong>repo root</strong> (the folder containing <code>docs/</code> and
+      <code>boomer-shooter-game/</code>):
+      <pre class="cmd">godot --headless --path boomer-shooter-game -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit</pre>
+      Expected tail: <code>228 Passing Tests</code> / <code>---- All tests passed! ----</code>
+      (count grows as the suite does).
+      <code>test_hud.gd</code> already covers both branches of <code>icon_for()</code>: the
+      assigned-icon path you just activated, and the colour-swatch fallback.
+      <div class="callout warn">
+        <span class="label">Watch the working directory</span>
+        Every path in this tutorial is relative to the <strong>repo root</strong>, but the
+        <strong>Godot project root is <code>boomer-shooter-game/</code></strong> — that's where
+        <code>addons/</code> and <code>res://</code> live. Dropping the <code>--path</code> flag
+        while sitting in the repo root gives you:
+        <pre class="cmd">ERROR: Can't load script: addons/gut/gut_cmdln.gd</pre>
+        The <code>--path</code> flag above makes the command work from anywhere. If you'd
+        rather use the bare form from <code>docs/DEV_SETUP.md</code>,
+        <code>cd boomer-shooter-game</code> first.
+      </div></li>
+  </ol>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>assets/palettes/dawnbringer_32.gpl</code></td><td>New — the project's committed palette (ADR-0028)</td></tr>
+    <tr><td><code>assets/ui/spell_icons/*.aseprite</code></td><td>New — 3 source files, the art source of truth (ADR-0027)</td></tr>
+    <tr><td><code>assets/ui/spell_icons/*.png</code></td><td>New — 3 exports at 24×24, Lossless compression</td></tr>
+    <tr><td><code>resources/spells/firebolt.tres</code></td><td><code>icon</code> → <code>firebolt.png</code></td></tr>
+    <tr><td><code>resources/spells/ice_cone.tres</code></td><td><code>icon</code> → <code>ice_cone.png</code></td></tr>
+    <tr><td><code>resources/spells/lightning.tres</code></td><td><code>icon</code> → <code>lightning.png</code></td></tr>
+    <tr><td>Any <code>.gd</code> script</td><td><strong>None.</strong> The wiring already existed.</td></tr>
+  </table>
+
+  <h2>What's next</h2>
+  <p>
+    The natural follow-up is the <strong>wand viewmodel</strong> — it's on screen every frame,
+    so it's the biggest visual upgrade available. Unlike these icons it needs a code change:
+    <code>weapon_view.gd</code>'s <code>_draw()</code> would swap the procedural shaft for your
+    texture while keeping the tip glow, muzzle flash and fizzle smoke procedural. ADR-0022
+    anticipated exactly that swap.
+  </p>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/draw-spell-icons-in-aseprite.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

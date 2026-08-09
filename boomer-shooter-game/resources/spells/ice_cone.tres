@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://icecone0001"]
 
+[ext_resource type="Texture2D" uid="uid://b7igce0prspdt" path="res://assets/ui/spell_icons/ice_cone.png" id="1_qsrvx"]
 [ext_resource type="Script" uid="uid://c4rfh4p7imqg4" path="res://scripts/data/spell_data.gd" id="1_spelldata"]
 
 [resource]
 script = ExtResource("1_spelldata")
 display_name = "Ice Cone"
 damage = 18
-cooldown = 0.0
+icon = ExtResource("1_qsrvx")
 color = Color(0.6, 0.85, 1, 1)
 cast_type = 1
 cone_range = 6.0
 cone_angle_deg = 40.0
-cone_tick_interval = 0.5

@@ -46,6 +46,8 @@ on every ADR create or status change.**
 | [0024](adr/0024-faction-based-enemy-behaviour.md) | Faction-based enemy behaviour | Accepted | 2026-06-21 |
 | [0025](adr/0025-fall-damage-model.md) | Fall damage model | Accepted | 2026-06-26 |
 | [0026](adr/0026-leveled-tagged-logging-and-event-bus-tracing.md) | Leveled & tagged logging with EventBus tracing | Accepted | 2026-06-26 |
+| [0027](adr/0027-aseprite-as-art-source-and-importer.md) | Aseprite as the art source format, imported via Aseprite Wizard | Accepted | 2026-08-07 |
+| [0028](adr/0028-pixel-art-content-standards.md) | Pixel-art content standards — palette, resolution budget, import settings | Accepted | 2026-08-07 |
 
 ## Plans
 
@@ -56,6 +58,7 @@ the work it describes.
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Fall Damage — Player & Enemies](plans/fall-damage.md) | Implemented |
+| [First Pixel Art Asset — Spell Icons Tutorial](plans/first-spell-icons-tutorial.md) | Implemented |
 | [Leveled Logging + EventBus Tracing](plans/leveled-logging-and-event-tracing.md) | Implemented |
 | [Faction-Based Enemy Behaviour](plans/faction-based-enemy-behaviour.md) | Implemented |
 | [Spell-Indicator Crosshair + Smarter Enemy AI](plans/crosshair-and-smarter-enemy-ai.md) | Implemented |
@@ -73,6 +76,7 @@ the work it describes.
 | Doc | What it covers |
 |-----|----------------|
 | [tooling/lavish-axi.md](tooling/lavish-axi.md) | Presenting docs for review and authoring editor tutorials with `lavish-axi`. |
+| [tooling/pixel-art-tooling.md](tooling/pixel-art-tooling.md) | Pixel-art & texture tools compared, palette guidance, Godot import gotchas, glossary. |
 
 ## Tutorials
 

@@ -1,11 +1,11 @@
 extends Control
 
-## First-person wand viewmodel — a procedural 2D weapon pinned to the bottom-center
-## of the HUD CanvasLayer (see ADR-0022). Mirrors the crosshair's approach: drawn with
-## _draw() and recolored to the active spell, so it inherits the retro look (ADR-0003)
-## and stays a drop-in for a future PNG sprite. On top of that it adds motion — a
-## gentle walk-bob driven by the player's speed, and a recoil + muzzle-flash kick on
-## each cast.
+## First-person wand viewmodel — a 2D weapon pinned to the bottom-center of the HUD
+## CanvasLayer (see ADR-0022). The wand itself is drawn art: `wand_body` carries the
+## wooden stick and its burnt tip, while `wand_ember` is a greyscale glow modulated to
+## the active spell's color. The muzzle flash and fizzle smoke stay procedural because
+## they are animated per-frame. On top of that it adds motion — a gentle walk-bob driven
+## by the player's speed, and a recoil kick on each cast.
 ##
 ## Motion is transform-only: walk-bob and recoil move `position`, which the renderer
 ## applies for free. _draw() re-runs only when the drawn pixels actually change — on a
@@ -16,9 +16,20 @@ extends Control
 ## per-frame state doesn't belong on the discrete-event bus (ADR-0002).
 @export var player_body: CharacterBody3D
 
-## Wand geometry, in pixels (pre-upscale), tuned against the 640×360 viewport.
-@export var shaft_length: float = 64.0
-@export var shaft_width: float = 8.0
+## The drawn wand, authored at 1:1 with the 640×360 viewport (ADR-0028). `wand_ember` is
+## greyscale so modulating it by the spell color yields a glow that keeps its drawn
+## shading; `wand_body` is never tinted. Editor-wired (ADR-0019).
+@export var wand_body: Texture2D
+@export var wand_ember: Texture2D
+
+## Where the 96×96 canvas sits, relative to this Control's bottom-center, and where the
+## ember sits within that canvas. Both are whole pixels so `tip_position()` is integral —
+## a fractional tip would make the flash bloom's edge shimmer against the pixel-snapped
+## sprite.
+@export var sprite_offset: Vector2 = Vector2(4.0, -96.0)
+@export var tip_offset: Vector2 = Vector2(28.0, 10.0)
+
+## Sizes the procedural muzzle flash and fizzle smoke drawn over the ember, in pixels.
 @export var tip_radius: float = 9.0
 
 ## Walk-bob: peak sway in pixels and cycles/second at full speed. Amplitude scales
@@ -132,7 +143,7 @@ func _process(delta: float) -> void:
 	var offset: Vector2 = bob_offset(_bob_time, _planar_speed(), bob_amplitude)
 	offset.x += _wiggle
 	offset.y += _recoil + _switch_offset
-	position = _rest_position + offset
+	position = snapped_position(_rest_position, offset)
 
 
 ## Player's horizontal speed normalized to [0, 1] of reference_speed, so bob amplitude
@@ -156,19 +167,38 @@ static func bob_offset(time: float, speed: float, amplitude: float) -> Vector2:
 	return Vector2(x, y)
 
 
+## Snap to whole pixels. A sprite drawn at fractional coordinates resamples — rows of
+## pixels duplicate and drop as it bobs, so the wand appears to warp. Static so it can be
+## unit-tested without a node.
+static func snapped_position(rest: Vector2, offset: Vector2) -> Vector2:
+	return (rest + offset).round()
+
+
+## Top-left of the wand canvas, anchored to the bottom-center of this Control's rect.
+func _canvas_origin() -> Vector2:
+	return Vector2(size.x * 0.5, size.y) + sprite_offset
+
+
+## The burnt tip, where the procedural flash and smoke are anchored.
+func tip_position() -> Vector2:
+	return _canvas_origin() + tip_offset
+
+
 func _draw() -> void:
-	# Anchor the wand to the bottom-center of this Control's rect.
-	var base: Vector2 = Vector2(size.x * 0.5, size.y)
-	var tip: Vector2 = base - Vector2(0.0, shaft_length)
+	# The null guards are load-bearing despite the textures always being wired in HUD.tscn:
+	# draw_texture() errors on a null texture, and unit tests build this node bare. Removing
+	# them keeps the suite green and only fails at runtime.
+	var origin: Vector2 = _canvas_origin()
+	if wand_body != null:
+		draw_texture(wand_body, origin)
+	# Modulate multiplies, so a near-white greyscale ember comes out as the spell's color
+	# with its drawn shading intact.
+	if wand_ember != null:
+		draw_texture(wand_ember, origin, _color)
 
-	# Shaft (handle): a dark bar from the bottom up to the tip.
-	var half_w: float = shaft_width * 0.5
-	draw_rect(Rect2(base.x - half_w, tip.y, shaft_width, shaft_length), Color(0.18, 0.14, 0.10))
+	var tip: Vector2 = tip_position()
 
-	# Glowing tip in the active spell's color.
-	draw_circle(tip, tip_radius, _color)
-
-	# Muzzle flash: a bloom over the tip while flashing, fading with _flash.
+	# Muzzle flash: a bloom over the burnt tip while flashing, fading with _flash.
 	if _flash > 0.0:
 		var flash_color := Color(_color.r, _color.g, _color.b, _flash)
 		draw_circle(tip, tip_radius + tip_radius * 2.0 * _flash, flash_color)

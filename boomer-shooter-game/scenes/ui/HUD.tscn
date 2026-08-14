@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://bhy5s510l7ise" path="res://scenes/ui/hud.gd" id="1_kw0id"]
 [ext_resource type="Script" uid="uid://hkeuhv7wy8qi" path="res://scenes/ui/crosshair.gd" id="2_atyv1"]
 [ext_resource type="Script" uid="uid://bryug0f5l4ded" path="res://scenes/ui/weapon_view.gd" id="3_6ll6g"]
+[ext_resource type="Texture2D" uid="uid://ddspotnn0unia" path="res://assets/ui/viewmodel/wand_body.png" id="4_4ed8p"]
+[ext_resource type="Texture2D" uid="uid://8xfxjipi3b3j" path="res://assets/ui/viewmodel/wand_ember.png" id="5_rnyu1"]
 
 [node name="Hud" type="CanvasLayer" unique_id=107280949]
 script = ExtResource("1_kw0id")
@@ -63,6 +65,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_6ll6g")
+wand_body = ExtResource("4_4ed8p")
+wand_ember = ExtResource("5_rnyu1")
 
 [node name="WandNameLabel" type="Label" parent="Control" unique_id=1853267052]
 layout_mode = 1

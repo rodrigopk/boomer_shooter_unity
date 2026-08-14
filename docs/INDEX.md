@@ -66,6 +66,7 @@ the work it describes.
 | [Projectile Color + Billboard Sprite](plans/projectile-color-and-billboard.md) | Accepted |
 | [Refactor — Decouple Fragile Bindings & Remove Duplication](plans/refactor-decouple-and-dedupe.md) | Accepted |
 | [Wand Viewmodel + Numeric HUD](plans/wand-viewmodel-and-numeric-hud.md) | Accepted |
+| [Wand Viewmodel — Procedural Shaft → Drawn Sprite](plans/wand-viewmodel-sprite.md) | Implemented |
 | [Week 2 — Combat Core](plans/week-2-combat-core.md) | Implemented |
 | [Week 3 — Level + Systems](plans/week-3-level-and-systems.md) | Implemented |
 | [Week 4 — Close the Loop + Polish](plans/week-4-close-the-loop-and-polish.md) | Implemented |

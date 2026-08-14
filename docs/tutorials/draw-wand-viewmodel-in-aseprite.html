@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Draw the Wand Viewmodel in Aseprite</title>
+  <link rel="stylesheet" href="_theme.css">
+  <style>
+    /* Local additions: palette swatch chips and the pixel-placement grids. */
+    .ramp { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+    .chip {
+      display: flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 4px;
+      padding: .2rem .5rem; background: var(--panel); font-size: .8rem;
+    }
+    .sw { width: 1.1rem; height: 1.1rem; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; }
+    pre.grid {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .8rem 1rem; overflow-x: auto; line-height: 1.05;
+      font-size: .78rem; letter-spacing: .18em;
+    }
+    pre.cmd {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .7rem .9rem; overflow-x: auto; font-size: .8rem; margin: .6rem 0;
+    }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+    .legend { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+    .legend code { color: var(--ink); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Draw the Wand Viewmodel in Aseprite</h1>
+    <p class="meta">Aseprite 1.3 authoring + Godot 4.6 editor task · est. 55 min · macOS · implements <a href="../plans/wand-viewmodel-sprite.md">the wand viewmodel plan</a></p>
+  </header>
+
+  <p>
+    The wand is on screen every frame, so this is the biggest visual upgrade available. It
+    is also the first asset that needs a <strong>code change</strong> to land — the spell
+    icons dropped into wiring that already existed, this one does not.
+  </p>
+  <p>
+    You'll draw a <strong>96×96</strong> wand on two layers, export it as two PNGs, and wire
+    it into <code>WeaponView</code>. The wand is deliberately plain — <strong>a wooden stick
+    with a charred tip</strong>, no crystal and no drawn hand. The stick and its char become
+    drawn art; the <strong>muzzle flash and fizzle smoke stay procedural</strong>, because
+    they're animated and tinted per spell at runtime.
+  </p>
+
+  <div class="callout">
+    <span class="label">What ships with this</span>
+    I'm changing <code>scenes/ui/weapon_view.gd</code> in parallel while you draw. Until both
+    land, the wand will be <strong>missing from the screen</strong> — that's expected, not a
+    bug. The procedural shaft is deleted rather than kept as a fallback.
+  </div>
+
+  <h2>Why 96×96</h2>
+
+  <p>
+    <a href="../adr/0028-pixel-art-content-standards.md">ADR-0028</a>'s resolution budget puts
+    the weapon viewmodel at "native 640×360 scale, never upscaled from smaller" — i.e.
+    <strong>1×</strong>. The canvas size <em>is</em> the on-screen size.
+  </p>
+
+  <div class="callout">
+    <span class="label">Note</span>
+    This means the 1.5×-scaling trap from the spell icons <strong>cannot bite here</strong>.
+    With the icons, a 32×32 source scaled into a 48×48 rect gave uneven pixel sizes. At 1×
+    there is no scaling at all, so any canvas size is pixel-perfect. 96×96 is chosen for
+    <em>composition</em> — 15% of viewport width, 27% of its height — not for divisibility.
+  </div>
+
+  <h2>Part 0 — Set up the file</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Create the folder:</p>
+      <pre class="cmd">mkdir -p boomer-shooter-game/assets/ui/viewmodel</pre>
+    </li>
+    <li>
+      <p>
+        In Aseprite: <strong>File → New…</strong> (<kbd>Cmd</kbd>+<kbd>N</kbd>). In the
+        <em>New Sprite</em> dialog set <em>Width</em> = <code>96</code>,
+        <em>Height</em> = <code>96</code>, <em>Color Mode</em> = <code>RGB</code>,
+        <em>Background</em> = <code>Transparent</code>. Click <em>OK</em>.
+      </p>
+    </li>
+    <li>
+      <p>
+        Load the project palette so you stay inside DB32: in the <em>Palette</em> panel,
+        click the folder icon → <em>Load Palette</em>, and pick the committed file:
+      </p>
+      <pre class="cmd">boomer-shooter-game/assets/palettes/dawnbringer_32.gpl</pre>
+      <p>
+        This is the same palette the spell icons use. Staying inside it is what makes
+        mixed-origin art read as one game (ADR-0028).
+      </p>
+    </li>
+    <li>
+      <p>
+        Turn on the pixel grid so you can count: <strong>View → Show → Pixel Grid</strong>.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>Create the two layers.</strong> The default sprite has one layer. In the
+        <em>Layers</em> panel, double-click it and rename it to <code>body</code>. Then
+        <strong>Layer → New → New Layer</strong> and rename that one <code>ember</code>.
+      </p>
+      <p>
+        Make sure <code>ember</code> sits <strong>above</strong> <code>body</code> in the
+        list. Layer names matter — you'll export each one by name in Part 5.
+      </p>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Why layers, not two files</span>
+    Two separate 96×96 files would drift: nudge the ember in one and it no longer lines up
+    with the stick in the other. Layers share one canvas, so registration is free and the
+    two exports are guaranteed to align.
+  </div>
+
+  <h2>Part 1 — Block in the silhouette</h2>
+
+  <p>
+    Work coarse first. In the grid below <strong>each character is a 4×4 pixel block</strong>
+    of the 96×96 canvas, so the grid is 24×24 blocks. Don't draw pixel-by-pixel from this —
+    it's the shape to rough in, then refine.
+  </p>
+
+<pre class="grid">       0    5   10   15   20
+       v    v    v    v    v
+  00 | ........................
+  01 | .....bb.................
+  02 | .....be.................
+  03 | ......bb................
+  04 | ......bb................
+  05 | .......=#...............
+  06 | .......=#...............
+  07 | ........=#..............
+  08 | ........=#..............
+  09 | .........=#.............
+  10 | .........=#.............
+  11 | ..........=#............
+  12 | ..........=#............
+  13 | ...........=#...........
+  14 | ...........=#...........
+  15 | ............=#..........
+  16 | ............=#..........
+  17 | .............=#.........
+  18 | .............=#.........
+  19 | ..............=#........
+  20 | ..............=#........
+  21 | ...............=#.......
+  22 | ...............=#.......
+  23 | ................=#......</pre>
+
+  <p class="legend">
+    <code>b</code> charred wood ·
+    <code>=</code> wood lit edge ·
+    <code>#</code> wood shadow — <strong>body layer</strong> ·
+    <code>e</code> ember — <strong>ember layer</strong>
+  </p>
+
+  <p>
+    That's the whole wand. No crystal, no collar, no fist, no sleeve — it's a stick. It
+    <strong>runs off the bottom edge</strong> of the canvas, so it needs no bottom cap and
+    the hand holding it is implied off-screen. Heretic's staff and Doom's chainsaw crop the
+    same way.
+  </p>
+
+  <div class="callout">
+    <span class="label">Handedness</span>
+    The caster is <strong>right-handed</strong>: the stick enters at the bottom-right and
+    angles up and to the <strong>left</strong>, so the burnt tip ends up near the screen
+    centre below the crosshair. Drawing it the other way reads as a left-handed caster and
+    throws the glow out toward the screen edge, away from where the player is aiming.
+  </div>
+
+  <h2>Part 2 — The diagonal stick</h2>
+
+  <p>
+    This is the one genuinely new pixel-art skill in this tutorial. A diagonal drawn
+    freehand comes out as a <em>jagged staircase</em>; a diagonal drawn with
+    <strong>consistent runs</strong> reads as a clean straight line.
+  </p>
+
+  <p>
+    The rule for this wand: <strong>move 1 pixel right for every 2 pixels down</strong>. Every
+    vertical run is exactly 2 pixels — never 1, never 3. Full resolution, 1 character = 1
+    pixel:
+  </p>
+
+<pre class="grid">#==++--#............
+#==++--#............
+.#==++--#...........
+.#==++--#...........
+..#==++--#..........
+..#==++--#..........
+...#==++--#.........
+...#==++--#.........
+....#==++--#........
+....#==++--#........
+.....#==++--#.......
+.....#==++--#.......</pre>
+
+  <p class="legend">
+    The stick is <strong>8 px wide</strong>. Across its width:
+    <code>#</code> outline · <code>=</code> lit edge (light comes from upper-left) ·
+    <code>+</code> mid · <code>-</code> shadow · <code>#</code> outline.
+  </p>
+
+  <div class="callout">
+    <span class="label">Optional, and worth it</span>
+    Taper the stick — about 6 px wide at the burnt tip, widening to 8–9 px where it leaves
+    the bottom of the canvas. A perfectly uniform width reads as a dowel; a taper reads as a
+    branch. Keep the run pattern regular while you do it.
+  </div>
+
+  <div class="callout warn">
+    <span class="label">The mistake to avoid</span>
+    Runs of <code>2,2,1,2,3,2</code> look "close enough" while you're zoomed in at 800%, and
+    look visibly wrong at 1× in game. If you find yourself with an odd run, fix the run — do
+    not add more pixels to hide it.
+  </div>
+
+  <p>
+    Practical way to draw it: use the <strong>Line tool</strong> (<kbd>L</kbd>) with a 1px
+    pencil to lay each outline in one stroke — Aseprite's line algorithm produces even runs
+    for a 1:2 slope. Then fill between the outlines with the bucket, and add the
+    <code>=</code> lit column and <code>-</code> shadow column by hand.
+  </p>
+
+  <h3>Wood colours (DB32)</h3>
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#222034"></span><code>#222034</code> outline</span>
+    <span class="chip"><span class="sw" style="background:#45283c"></span><code>#45283c</code> shadow</span>
+    <span class="chip"><span class="sw" style="background:#663931"></span><code>#663931</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#8f563b"></span><code>#8f563b</code> lit</span>
+    <span class="chip"><span class="sw" style="background:#d9a066"></span><code>#d9a066</code> highlight</span>
+  </div>
+
+  <p>
+    Once the stick reads cleanly, scatter two or three single pixels of
+    <code>#45283c</code> along its length as grain. Resist doing more — at 8 px wide,
+    detail turns to noise fast.
+  </p>
+
+  <h2>Part 3 — The burnt tip</h2>
+
+  <p>
+    The top of the stick is <strong>charred</strong>, and that char is where spells come
+    from. It should fade into clean wood as it runs down the stick — a hard line between
+    black and brown reads as a mistake rather than a burn.
+  </p>
+
+  <p>
+    Full resolution, 1 character = 1 pixel, still on the <code>body</code> layer. This
+    window covers canvas <code>x 18–37, y 4–23</code>:
+  </p>
+
+<pre class="grid">....................
+.....KKKKKK.........
+....#KKKKKK#........
+....#KKKKKK#........
+.....#KKKKKK#.......
+.....#KKKKKK#.......
+......#ssKKss#......
+......#ssKKss#......
+.......#ssKKss#.....
+.......#ssKKss#.....
+........#=s++-s#....
+........#=s++-s#....
+.........#=s++-s#...
+.........#=s++-s#...
+..........#==++--#..
+..........#==++--#..
+...........#==++--#.
+...........#==++--#.
+............#==++--#
+............#==++--#</pre>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#222034"></span><code>K</code> <code>#222034</code> char</span>
+    <span class="chip"><span class="sw" style="background:#45283c"></span><code>s</code> <code>#45283c</code> scorch</span>
+    <span class="chip"><span class="sw" style="background:#8f563b"></span><code>=</code> <code>#8f563b</code> wood lit</span>
+    <span class="chip"><span class="sw" style="background:#663931"></span><code>+</code> <code>#663931</code> wood mid</span>
+    <span class="chip"><span class="sw" style="background:#45283c"></span><code>-</code> <code>#45283c</code> wood shadow</span>
+  </div>
+
+  <p>
+    Four bands, top to bottom: solid char → char with scorch edges → scorch streaked over
+    wood → clean wood. Note the very end (top row) has <strong>no outline</strong> and is
+    slightly narrower — a burnt end is eaten away, not cleanly cut. Making it a little
+    ragged sells it.
+  </p>
+
+  <h2>Part 4 — The ember</h2>
+
+  <div class="callout warn">
+    <span class="label">Switch layers first</span>
+    Select the <code>ember</code> layer in the <em>Layers</em> panel before drawing this.
+    Anything you draw on <code>body</code> will never be tinted, and anything on
+    <code>ember</code> will always be tinted. Getting this wrong is the single easiest
+    mistake to make here.
+  </div>
+
+  <p>
+    <strong>Draw the ember in greyscale, biased near-white.</strong> At runtime the code does
+    <code>draw_texture(wand_ember, origin, _color)</code>, which
+    <strong>multiplies</strong> each pixel by the active spell's colour. Multiplying a
+    mid-grey by a dark spell colour gives mud; multiplying near-white gives the spell colour
+    at full strength, with your shading intact.
+  </p>
+
+  <p>
+    Same 20×20 window as Part 3, so you can line it up against the char you just drew:
+  </p>
+
+<pre class="grid">....................
+....................
+....................
+....................
+.........++.........
+.........-=-........
+.........=@=........
+.........=@=........
+.........-=-........
+..........++........
+....................
+....................
+....................
+....................
+....................
+....................
+....................
+....................
+....................
+....................</pre>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#ffffff"></span><code>@</code> <code>#ffffff</code> core</span>
+    <span class="chip"><span class="sw" style="background:#cbdbfc"></span><code>=</code> <code>#cbdbfc</code> light</span>
+    <span class="chip"><span class="sw" style="background:#9badb7"></span><code>-</code> <code>#9badb7</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#696a6a"></span><code>+</code> <code>#696a6a</code> faint edge</span>
+  </div>
+
+  <p>
+    That's it — seventeen pixels. It sits <em>inside</em> the charred zone, so at rest the
+    wand reads as a burnt stick with something still glowing in the end. These DB32 "greys"
+    carry a slight cool cast, which tints fine. The important part is the <em>value
+    range</em>: keep the core white so the spell colour comes through at full strength.
+  </p>
+
+  <div class="callout warn">
+    <span class="label">Keep every ember pixel bright, and inside the stick</span>
+    <p style="margin-top:.4rem">Two failure modes that don't announce themselves:</p>
+    <ul>
+      <li>
+        A <strong>dark</strong> pixel on this layer can never glow — tinting multiplies, so
+        <code>#222034</code> × any spell colour stays near-black. Outline pixels belong on
+        the <code>body</code> layer.
+      </li>
+      <li>
+        A pixel <strong>outside</strong> the stick's silhouette reads as a speck floating in
+        mid-air, because there's no body pixel behind it to sit on.
+      </li>
+    </ul>
+    <p>
+      Both are easy to check after exporting — hide the <code>body</code> layer and look at
+      the ember alone.
+    </p>
+  </div>
+
+  <div class="callout">
+    <span class="label">Where tip_offset comes from</span>
+    The ember's core sits at pixel <strong>(28, 10)</strong> — on the stick's centreline, just
+    inside the burnt end — which is the <code>tip_offset</code> default you'll see in the
+    Inspector in Part 7. The muzzle flash and fizzle smoke are drawn from that point, so the
+    bloom spills past the end of the stick when you cast. If you move the ember, hover its
+    centre in Aseprite and read the coordinates off the <strong>status bar at the
+    bottom-left</strong>, then update the export to match.
+  </div>
+
+  <h2>Part 5 — Export two PNGs</h2>
+
+  <p>
+    Save the source first: <strong>File → Save As…</strong> →
+    <code>boomer-shooter-game/assets/ui/viewmodel/wand.aseprite</code>. The
+    <code>.aseprite</code> file is the art source of truth
+    (<a href="../adr/0027-aseprite-as-art-source-and-importer.md">ADR-0027</a>) and gets
+    committed alongside the PNGs.
+  </p>
+
+  <ol class="steps">
+    <li>
+      <p>
+        <strong>File → Export → Export As…</strong>. In the <em>Export File</em> dialog:
+      </p>
+      <ul>
+        <li><em>Output File</em>: <code>assets/ui/viewmodel/wand_body.png</code></li>
+        <li><em>Resize</em>: <code>100%</code> — <strong>never</strong> anything else</li>
+        <li><em>Layers</em>: <code>body</code> (pick the layer by name, not "Visible layers")</li>
+        <li><em>Frames</em>: <code>All frames</code> (there is only one)</li>
+      </ul>
+      <p>Click <em>Export</em>.</p>
+      <p>
+        Aseprite will then show a <strong>Warning</strong> dialog. <strong>Click
+        <em>Yes</em></strong> — see the callout below.
+      </p>
+    </li>
+    <li>
+      <p>
+        Repeat: <strong>File → Export → Export As…</strong>, output
+        <code>wand_ember.png</code>, <em>Layers</em> = <code>ember</code>.
+      </p>
+    </li>
+    <li>
+      <p>
+        Sanity-check both files are <strong>96×96</strong> and that
+        <code>wand_ember.png</code> is transparent everywhere except the ember:
+      </p>
+      <pre class="cmd">sips -g pixelWidth -g pixelHeight \
+  boomer-shooter-game/assets/ui/viewmodel/wand_body.png \
+  boomer-shooter-game/assets/ui/viewmodel/wand_ember.png</pre>
+    </li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">The "png doesn't support Layers" warning — click Yes</span>
+    <p style="margin-top:.4rem">Every export here pops this:</p>
+    <pre class="cmd">Warning
+File format "png" (.png) doesn't support:
+
+- Layers
+
+You can use ".aseprite" format to keep all this information.
+Do you want continue with "png" anyway?          [Yes]  [No]</pre>
+    <p>
+      <strong>Yes is correct and nothing is lost.</strong> PNG is a flat image format, so it
+      cannot carry layers — and it doesn't need to. Flattening is exactly what we're asking
+      for: each PNG is one layer rendered to a flat image, and the layered original lives on
+      in <code>wand.aseprite</code>, which is the committed source of truth (ADR-0027).
+    </p>
+    <p>
+      Aseprite raises it because the <em>sprite</em> has two layers, regardless of the single
+      layer you picked in the dropdown. Note it's a <strong>Warning</strong> with Yes/No —
+      Aseprite has a separate <em>Error</em> dialog with only an OK button for formats that
+      genuinely can't hold your image. If you ever see that one instead, you've picked a
+      wrong format.
+    </p>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Do use the warning as a checkpoint</span>
+    It's a good moment to glance back at the <em>Layers</em> dropdown before confirming. If it
+    says "Visible layers" rather than a layer name, both layers get flattened into each PNG —
+    the ember gets baked into <code>wand_body.png</code> and can never be tinted. Select the
+    layer <strong>by name</strong>.
+  </div>
+
+  <h2>Part 6 — Import and verify settings</h2>
+
+  <ol class="steps">
+    <li>
+      <p>
+        Switch to Godot. It re-scans on focus; both PNGs appear under
+        <code>assets/ui/viewmodel/</code> in the FileSystem dock.
+      </p>
+    </li>
+    <li>
+      <p>
+        Select <code>wand_body.png</code>, open the <strong>Import</strong> dock (tab next to
+        <em>Scene</em>, top-left), and set:
+      </p>
+      <table>
+        <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+        <tr><td>Compress → Mode</td><td><code>Lossless</code></td><td>ADR-0028 — VRAM compression blurs hard pixel edges</td></tr>
+        <tr><td>Mipmaps → Generate</td><td><code>off</code></td><td>ADR-0028 — mipmaps are for 3D; this is 2D HUD</td></tr>
+        <tr><td>Detect 3D → Compress To</td><td><code>Disabled</code></td><td>see below</td></tr>
+      </table>
+      <p>Click <strong>Reimport</strong>. Repeat for <code>wand_ember.png</code>.</p>
+    </li>
+    <li>
+      <p>Verify it stuck, from the repo root:</p>
+      <pre class="cmd">grep -E "compress/mode|mipmaps/generate|detect_3d" \
+  boomer-shooter-game/assets/ui/viewmodel/*.png.import</pre>
+      <p>
+        You want <code>compress/mode=0</code>, <code>mipmaps/generate=false</code> and
+        <code>detect_3d/compress_to=0</code> in both files.
+      </p>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">The Detect 3D trap</span>
+    Godot ships <code>detect_3d/compress_to=1</code> by default, which silently re-imports a
+    texture to <em>lossy VRAM compression</em> the moment it's first used on a 3D node. That's
+    exactly what happened to <code>icon.svg</code> in this project — check its
+    <code>.import</code> and you'll find <code>compress/mode=2</code>. These two textures are
+    HUD-only so it would never fire, but disarming it costs nothing and removes a landmine.
+  </div>
+
+  <h2>Part 7 — Wire it up</h2>
+
+  <p>
+    The code side (<code>weapon_view.gd</code>) lands separately. Once it's in, the
+    <code>WeaponView</code> node exposes four new properties.
+  </p>
+
+  <ol class="steps">
+    <li>Open <code>scenes/ui/HUD.tscn</code>.</li>
+    <li>In the <em>Scene</em> panel, select <code>Control/WeaponView</code>.</li>
+    <li>
+      In the <em>Inspector</em>, drag <code>assets/ui/viewmodel/wand_body.png</code> from the
+      FileSystem dock onto the <strong>Wand Body</strong> property.
+    </li>
+    <li>
+      Drag <code>wand_ember.png</code> onto the <strong>Wand Ember</strong> property.
+    </li>
+    <li>
+      <p>Confirm the two offsets (these are the defaults; they should already be set):</p>
+      <table>
+        <tr><th>Property</th><th>Value</th><th>Means</th></tr>
+        <tr><td><em>Sprite Offset</em></td><td><code>(4, -96)</code></td><td>canvas top-left, relative to the HUD's bottom-centre</td></tr>
+        <tr><td><em>Tip Offset</em></td><td><code>(28, 10)</code></td><td>ember core inside the 96×96 canvas</td></tr>
+      </table>
+    </li>
+    <li>Save the scene (<kbd>Cmd</kbd>+<kbd>S</kbd>).</li>
+  </ol>
+
+  <h2>Part 8 — Verify in game</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Run the project (<kbd>F5</kbd>). Check, in order:</p>
+      <table>
+        <tr><th>Check</th><th>What you should see</th></tr>
+        <tr><td>Placement</td><td>Stick entering from the bottom-right, running off the screen bottom, burnt tip below and slightly right of the crosshair</td></tr>
+        <tr><td>Crispness</td><td>Hard pixel edges. Blurry means the import settings didn't take — go back to Part 6</td></tr>
+        <tr><td>Walk-bob</td><td>Walking makes the wand sway in visible 1-pixel steps. Steppy is correct; smooth gliding would mean the pixel snap is off</td></tr>
+        <tr><td>Spell tint</td><td>Switch spells — the <strong>ember changes colour</strong> inside the char. The wood and char stay brown/black</td></tr>
+        <tr><td>Cast</td><td>Wand kicks down, a bloom flares off the burnt tip in the spell colour</td></tr>
+        <tr><td>Fizzle</td><td>On a spent wand: sideways wiggle + grey smoke puffs rising off the burnt tip</td></tr>
+      </table>
+    </li>
+    <li>
+      <p>Run the tests:</p>
+      <pre class="cmd">godot --headless --path boomer-shooter-game \
+  -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit</pre>
+      <p>
+        The <code>--path</code> is required — running it without one from the repo root fails.
+      </p>
+    </li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">If the ember colour looks washed out or muddy</span>
+    The ember was drawn too dark. Tinting multiplies, so a mid-grey ember can only ever
+    produce a dark, desaturated spell colour. Re-open the <code>ember</code> layer and push
+    it up the value ramp toward <code>#ffffff</code>.
+  </div>
+
+  <h2>What changed when you're done</h2>
+
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>assets/ui/viewmodel/wand.aseprite</code></td><td>New — 96×96, layers <code>body</code> + <code>ember</code></td></tr>
+    <tr><td><code>assets/ui/viewmodel/wand_body.png</code></td><td>New — wooden stick with a charred tip</td></tr>
+    <tr><td><code>assets/ui/viewmodel/wand_ember.png</code></td><td>New — greyscale ember, transparent elsewhere</td></tr>
+    <tr><td><code>assets/ui/viewmodel/*.png.import</code></td><td>New — Lossless, no mipmaps, Detect 3D disabled</td></tr>
+    <tr><td><code>scenes/ui/HUD.tscn</code></td><td><code>WeaponView</code> gains both texture references</td></tr>
+    <tr><td><code>scenes/ui/weapon_view.gd</code></td><td>Landed separately — procedural shaft deleted, textures drawn, position pixel-snapped</td></tr>
+  </table>
+
+  <h2>What's next</h2>
+  <p>
+    The <strong>enemy billboard</strong> is the natural follow-up, and it's the asset that
+    finally forces the <a href="../adr/0027-aseprite-as-art-source-and-importer.md">ADR-0027</a>
+    Aseprite Wizard addon to be installed — enemies want animation tags converted to a
+    <code>SpriteFrames</code> resource, which native PNG import can't do. It's also the first
+    art to hit a <strong>3D</strong> node, where the Detect 3D trap above stops being
+    hypothetical.
+  </p>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/draw-wand-viewmodel-in-aseprite.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

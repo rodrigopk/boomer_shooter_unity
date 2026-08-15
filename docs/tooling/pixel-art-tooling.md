@@ -223,7 +223,7 @@ development-only — remove it later and imported animations keep working.
 It shells out to the **Aseprite CLI binary**, so it hard-requires an Aseprite install.
 That is the practical lock-in behind the recommendation above.
 
-Four things that will look broken if you skip them:
+Five things that will look broken if you skip them:
 
 1. **VRAM compression.** `import_etc2_astc=true` is set project-wide. ETC2/ASTC blur hard
    pixel edges into mush. Set every pixel-art texture's import **Compress → Mode =
@@ -238,6 +238,16 @@ Four things that will look broken if you skip them:
 4. **One shared palette, forced.** Use Aseprite's palette-forcing on *every* asset,
    AI-generated or hand-drawn. This is the single highest-leverage trick for making
    mixed-origin art read as one game.
+5. **`CSGBox3D` UVs are per-face `(0,0)`–`(1,1)`, never world-unit.** Measured empirically
+   (headless script reading `surface_get_arrays()` on a `(2,3,0.3)` box): every face —
+   regardless of its physical size — normalizes to a flat 0–1 UV range. Two consequences:
+   a texture **never tiles on its own**, so a tileable wall/floor surface needs
+   `uv1_scale` set explicitly (`face_size_in_metres / texture_size_in_metres`) to repeat a
+   tile across it; and a texture **always stretches to fill whatever aspect ratio the face
+   has**, so a non-square prop (like a door) must be authored at the face's own aspect
+   ratio or it distorts. `CSGBox3D.material` is also a single material for all six faces —
+   a texture sized for the main face will stretch at the wrong aspect onto thin edge faces
+   too, which is usually fine since those are rarely seen edge-on.
 
 ## Suggested order
 

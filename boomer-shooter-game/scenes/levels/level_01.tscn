@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://b5mpvj32tnd5j" path="res://resources/enemies/ranged_caster.tres" id="2_i2aat"]
 [ext_resource type="Script" uid="uid://dnwyccd1rga80" path="res://scripts/objective_switch.gd" id="3_2djvx"]
 [ext_resource type="Script" uid="uid://ny5y3mrjyvph" path="res://scripts/door.gd" id="4_uvc87"]
+[ext_resource type="Texture2D" uid="uid://8cd463wjk7tj" path="res://assets/textures/props/door.png" id="5_50wog"]
 [ext_resource type="Script" uid="uid://ch2xwh6v0ubn" path="res://scripts/level_exit.gd" id="5_qdh5e"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_uvc87"]
@@ -16,7 +17,8 @@ albedo_color = Color(1, 0.8, 0, 1)
 size = Vector3(0.8, 0.8, 0.8)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_50wog"]
-albedo_color = Color(0.4, 0.26666668, 0.13333334, 1)
+albedo_texture = ExtResource("5_50wog")
+texture_filter = 2
 
 [sub_resource type="BoxMesh" id="BoxMesh_qdh5e"]
 size = Vector3(2, 3, 0.3)

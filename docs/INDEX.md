@@ -58,6 +58,7 @@ the work it describes.
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Door Texture — First Authored 3D-Surface Art](plans/door-texture.md) | Implemented |
+| [Wall Texture — First Tileable 3D-Surface Art](plans/wall-texture.md) | Implemented |
 | [Fall Damage — Player & Enemies](plans/fall-damage.md) | Implemented |
 | [First Pixel Art Asset — Spell Icons Tutorial](plans/first-spell-icons-tutorial.md) | Implemented |
 | [Leveled Logging + EventBus Tracing](plans/leveled-logging-and-event-tracing.md) | Implemented |

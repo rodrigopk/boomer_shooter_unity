@@ -248,6 +248,17 @@ Five things that will look broken if you skip them:
    ratio or it distorts. `CSGBox3D.material` is also a single material for all six faces —
    a texture sized for the main face will stretch at the wrong aspect onto thin edge faces
    too, which is usually fine since those are rarely seen edge-on.
+6. **`uv1_scale`'s X/Y axes don't consistently mean "width"/"height" across
+   differently-oriented `CSGBox3D` walls.** Measured on a scaled `(20, 5, 0.5)` box (world
+   size driven by transform *scale*, not `size` — doesn't change the UV mechanism above):
+   on a **Z-normal face** (thin along Z, wide along X — e.g. a wall running east–west)
+   `UV.x` follows local X (width) and `UV.y` follows local Y (height); on an **X-normal
+   face** (thin along X, wide along Z — e.g. a wall running north–south) `UV.x` follows
+   local Y (height!) and `UV.y` follows local Z (width). U and V are **swapped** between
+   the two orientations. Compute each wall's `uv1_scale` from its own local-axis mapping,
+   not a single `(width/2, height/2, 1)` formula applied uniformly, or half the walls end
+   up at double the intended texel density and half at half — a subtle inconsistency, not
+   an obvious break, which is exactly what makes it worth checking rather than assuming.
 
 ## Suggested order
 

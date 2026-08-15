@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Draw the Wall Texture in Aseprite</title>
+  <link rel="stylesheet" href="_theme.css">
+  <style>
+    /* Local additions: palette swatch chips and the pixel-placement grids. */
+    .ramp { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+    .chip {
+      display: flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 4px;
+      padding: .2rem .5rem; background: var(--panel); font-size: .8rem;
+    }
+    .sw { width: 1.1rem; height: 1.1rem; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; }
+    pre.grid {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .8rem 1rem; overflow-x: auto; line-height: 1.05;
+      font-size: .78rem; letter-spacing: .18em;
+    }
+    pre.cmd {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .7rem .9rem; overflow-x: auto; font-size: .8rem; margin: .6rem 0;
+    }
+    .legend { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+    .legend code { color: var(--ink); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Draw the Wall Texture in Aseprite</h1>
+    <p class="meta">Aseprite 1.3 authoring + Godot 4.6 editor task · est. 60 min · macOS · implements <a href="../plans/wall-texture.md">the wall texture plan</a></p>
+  </header>
+
+  <p>
+    The door was the first texture drawn straight onto a 3D surface, but it's a single
+    non-repeating face. This is the first texture that has to <strong>tile</strong>: one
+    <strong>64×64</strong> stone block, repeated across all 12 wall
+    <code>CSGBox3D</code> nodes in <code>scenes/levels/level_01.tscn</code> — none of
+    which have any material at all right now, not even a flat color.
+  </p>
+  <p>
+    You'll draw the tile on a single layer using Aseprite's <strong>Tiled Mode</strong>,
+    then wire it onto 12 wall nodes via 4 shared materials (grouped by wall width — see
+    <a href="../plans/wall-texture.md">the plan</a> for why only 4, not 12). No code
+    change: nothing currently touches these walls' materials.
+  </p>
+
+  <div class="callout">
+    <span class="label">What ships with this</span>
+    Floor and ceiling stay untouched — a follow-up task, already decided to share one
+    texture between them. This pass is walls only, one tile, applied everywhere.
+  </div>
+
+  <h2>Why 64×64, and why it's square this time</h2>
+
+  <p>
+    <a href="../adr/0028-pixel-art-content-standards.md">ADR-0028</a> fixes <strong>32
+    texels/metre</strong> for world surfaces: 32 × 2m = <strong>64px</strong>. Unlike the
+    door, there's no aspect-ratio derivation to do — wall/floor/ceiling tiles are always
+    square, and how many times the tile repeats across a given wall is controlled entirely
+    by that wall's material <code>uv1_scale</code> (Part 7), not by the canvas size.
+  </p>
+
+  <h2>Part 0 — Set up the file</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Create the folder:</p>
+      <pre class="cmd">mkdir -p boomer-shooter-game/assets/textures/walls</pre>
+    </li>
+    <li>
+      <p>
+        In Aseprite: <strong>File → New…</strong> (<kbd>Cmd</kbd>+<kbd>N</kbd>). Set
+        <em>Width</em> = <code>64</code>, <em>Height</em> = <code>64</code>,
+        <em>Color Mode</em> = <code>RGBA</code>, <em>Background</em> = <code>Transparent</code>.
+        Click <em>OK</em>.
+      </p>
+    </li>
+    <li>
+      <p>
+        Save it immediately, before drawing anything: <strong>File → Save As…</strong> →
+        <code>boomer-shooter-game/assets/textures/walls/wall_stone.aseprite</code>
+        (<a href="../adr/0027-aseprite-as-art-source-and-importer.md">ADR-0027</a>).
+      </p>
+    </li>
+    <li>
+      <p>
+        Load the project palette: <em>Palette</em> panel → folder icon → <em>Load
+        Palette</em> →
+      </p>
+      <pre class="cmd">boomer-shooter-game/assets/palettes/dawnbringer_32.gpl</pre>
+    </li>
+    <li>
+      <p>Turn on the pixel grid: <strong>View → Show → Pixel Grid</strong>.</p>
+    </li>
+    <li>
+      <p>Leave the sprite on its single default layer — rename it <code>wall_stone</code> if you like.</p>
+    </li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">Tiled Mode comes later, not now</span>
+    Leave <strong>Tiled Mode off</strong> while you draw — with a transparent background it
+    makes the actual canvas edges hard to see, since the repeated copies blend right into
+    them. The coarse grid below is designed to tile without needing a live preview: every
+    measurement divides the 64×64 canvas evenly (see the callout in Part 1). You'll switch
+    Tiled Mode on in Part 4, once there's a finished pattern to actually check.
+  </div>
+
+  <h2>Part 1 — Block in the masonry coursing</h2>
+
+  <p>
+    Each character below is a <strong>4×4 pixel block</strong> of the 64×64 canvas, so the
+    grid is 16×16 characters. The tile is 4 courses of stone blocks, 16px square each, 4
+    blocks wide. Every other course is shifted half a block (8px) sideways — a running
+    bond, the standard offset masonry pattern — which is what keeps a tiled wall from
+    reading as an obvious repeating grid at a glance.
+  </p>
+
+  <p>Draw courses 1–2 below, then repeat the same 8 rows once more for courses 3–4:</p>
+
+<pre class="grid">################
+#^^^#^^^#^^^#^^^
+#...#...#...#...
+#vvv#vvv#vvv#vvv
+################
+^^#^^^#^^^#^^^#^
+..#...#...#...#.
+vv#vvv#vvv#vvv#v</pre>
+
+  <p class="legend">
+    <code>#</code> mortar joint · <code>^</code> lit stone (top of block) ·
+    <code>.</code> mid stone (bulk of block) · <code>v</code> shadow stone (bottom of block)
+  </p>
+
+  <div class="callout">
+    <span class="label">Why this is guaranteed to tile, not just eyeballed</span>
+    Every block is 16px square, and 64 ÷ 16 = 4 — an exact number of courses both ways.
+    The running-bond offset is 8px, exactly half a block, so it still lines up evenly at
+    the wrap. Because the whole pattern repeats on a grid that divides the canvas exactly,
+    the tile is seamless <em>by construction</em> — Tiled Mode is there to catch mistakes,
+    not to make this work.
+  </div>
+
+  <p>
+    Each block reserves a 4px mortar strip along its own <strong>top and left</strong>
+    edge only — the same shared-seam trick the door used for its plank outlines. That
+    strip doubles as the neighboring block's bottom/right edge, so there's never a
+    double-thick joint anywhere in the tile.
+  </p>
+
+  <h2>Part 2 — Color the blocks</h2>
+
+  <p>
+    A stone-specific grey ramp, distinct from the door's iron-band ramp so walls and metal
+    fittings read as different materials even though both are grey:
+  </p>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#222034"></span><code>#222034</code> mortar (shared with every asset's outline)</span>
+    <span class="chip"><span class="sw" style="background:#323c39"></span><code>#323c39</code> shadow</span>
+    <span class="chip"><span class="sw" style="background:#595652"></span><code>#595652</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#847e87"></span><code>#847e87</code> lit</span>
+    <span class="chip"><span class="sw" style="background:#696a6a"></span><code>#696a6a</code> fleck (grain variation only)</span>
+  </div>
+
+  <p>Within each 16×16 block, top-left origin, in pixels:</p>
+
+  <table>
+    <tr><th>Region</th><th>Colour</th><th>Role</th></tr>
+    <tr><td>Rows 0–3 (full 16px width)</td><td><code>#222034</code></td><td>top mortar joint</td></tr>
+    <tr><td>Cols 0–3 (rows 4–15)</td><td><code>#222034</code></td><td>left mortar joint</td></tr>
+    <tr><td>Rows 4–7, cols 4–15</td><td><code>#847e87</code></td><td>lit band (light from upper-left, same convention as every asset)</td></tr>
+    <tr><td>Rows 8–11, cols 4–15</td><td><code>#595652</code></td><td>mid band — bulk of the block</td></tr>
+    <tr><td>Rows 12–15, cols 4–15</td><td><code>#323c39</code></td><td>shadow band, toward the next course's mortar</td></tr>
+  </table>
+
+  <h2>Part 3 — Vary the grain and the blocks</h2>
+
+  <div class="callout">
+    <span class="label">Vary the grain, not the pattern</span>
+    In the mid band of each block, nudge 2–3 scattered single pixels to <code>#696a6a</code>
+    — same idea as the door planks' wood-grain flecks, at different spots per block so
+    they don't all look identical.
+  </div>
+
+  <div class="callout">
+    <span class="label">Also vary the blocks, not just the grain</span>
+    This is new — the door had no repeating unit to worry about. Pick 3–4 blocks scattered
+    across the whole tile (not adjacent to each other) and swap their <em>entire</em> mid
+    band from <code>#595652</code> to <code>#696a6a</code>. Once this tile repeats across
+    a 20m wall, a perfectly uniform block would read as an obvious grid; a few
+    darker/lighter blocks break that up.
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Resist adding more than this</span>
+    At 64px covering 2m of wall (32 texels/m per ADR-0028), extra detail — cracks, extra
+    color bands, texture within a texture — turns to noise once it's tiled and viewed from
+    a few metres away. Keep the shading exactly this simple; the running-bond shape and
+    the block-to-block grain variation are what read from a distance, not fine detail.
+  </div>
+
+  <h2>Part 4 — Export as a single PNG</h2>
+
+  <p>
+    Now's the point to actually use Tiled Mode: <strong>View → Tiled Mode → Both Axes</strong>,
+    then zoom out. Look for any visible break in the mortar coursing or block shading where
+    the canvas repeats — that's a seam. If you find one, fix it and check again before
+    moving on. Turn Tiled Mode back off afterward if you like; it doesn't affect the export
+    either way.
+  </p>
+
+  <p>Save your work (<kbd>Cmd</kbd>+<kbd>S</kbd>) — you're overwriting the file from Part 0.</p>
+
+  <ol class="steps">
+    <li>
+      <p><strong>File → Export → Export As…</strong>:</p>
+      <ul>
+        <li><em>Output File</em>: <code>assets/textures/walls/wall_stone.png</code></li>
+        <li><em>Resize</em>: <code>100%</code> — never anything else</li>
+        <li><em>Frames</em>: <code>All frames</code> (there is only one)</li>
+      </ul>
+      <p>Click <em>Export</em>.</p>
+    </li>
+    <li>
+      <p>Sanity-check the file is <strong>64×64</strong>:</p>
+      <pre class="cmd">sips -g pixelWidth -g pixelHeight \
+  boomer-shooter-game/assets/textures/walls/wall_stone.png</pre>
+    </li>
+  </ol>
+
+  <h2>Part 5 — Import and verify settings</h2>
+
+  <ol class="steps">
+    <li>
+      <p>
+        Switch to Godot. <code>wall_stone.png</code> appears under
+        <code>assets/textures/walls/</code> in the FileSystem dock.
+      </p>
+    </li>
+    <li>
+      <p>Select it, open the <strong>Import</strong> dock, and set:</p>
+      <table>
+        <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+        <tr><td>Compress → Mode</td><td><code>Lossless</code></td><td>ADR-0028 — VRAM compression blurs hard pixel edges</td></tr>
+        <tr><td>Mipmaps → Generate</td><td><code>on</code></td><td>3D surface — stops it shimmering at distance</td></tr>
+        <tr><td>Detect 3D → Compress To</td><td><code>Disabled</code></td><td>see below</td></tr>
+      </table>
+      <p>Click <strong>Reimport</strong>.</p>
+    </li>
+    <li>
+      <p>Verify it stuck, from the repo root:</p>
+      <pre class="cmd">grep -E "compress/mode|mipmaps/generate|detect_3d" \
+  boomer-shooter-game/assets/textures/walls/wall_stone.png.import</pre>
+      <p>
+        You want <code>compress/mode=0</code>, <code>mipmaps/generate=true</code> and
+        <code>detect_3d/compress_to=0</code>.
+      </p>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">The Detect 3D trap, again</span>
+    Same trap as the door: Godot ships <code>detect_3d/compress_to=1</code> by default,
+    which silently re-imports to lossy VRAM compression the moment a texture first touches
+    a 3D node. This texture is going onto 12 of them, so it's worth double-checking the
+    grep above rather than trusting the Import dock's checkbox state.
+  </div>
+
+  <h2>Part 6 — Wire the materials (Godot 3D editor)</h2>
+
+  <p>
+    Open <code>scenes/levels/level_01.tscn</code>. You'll create <strong>4 materials</strong>
+    — one per row below — and reuse each across its sibling nodes, rather than
+    re-authoring all 12 from scratch:
+  </p>
+
+  <table>
+    <tr><th>Group</th><th><code>uv1_scale</code></th><th>Nodes</th></tr>
+    <tr><td>A</td><td><code>(10, 2.5, 1)</code></td><td><code>StartWallSouth</code>, <code>SwitchWallNorth</code></td></tr>
+    <tr><td>B</td><td><code>(3.5, 2.5, 1)</code></td><td><code>StartWallNorthEast</code>, <code>StartWallNorthWest</code>, <code>SwitchWallSouthEast</code>, <code>SwitchWallSouthWest</code></td></tr>
+    <tr><td>C</td><td><code>(2.5, 6, 1)</code></td><td><code>StartWallEast</code>, <code>StartWallWest</code>, <code>SwitchWallEast</code>, <code>SwitchWallWest</code></td></tr>
+    <tr><td>D</td><td><code>(2.5, 4, 1)</code></td><td><code>CorridorWallEast</code>, <code>CorridorWallWest</code></td></tr>
+  </table>
+
+  <div class="callout warn">
+    <span class="label">Read this before starting — the U/V swap</span>
+    Groups A/B and groups C/D are different wall orientations, and per
+    <a href="../tooling/pixel-art-tooling.md">gotcha 6</a> the meaning of
+    <code>uv1_scale.x</code> and <code>.y</code> swaps between them. Just type the numbers
+    from the table above exactly as given per group — don't derive your own
+    <code>(width/2, height/2, 1)</code> formula, and don't "fix" groups C/D to look like
+    A/B, or you'll double the texel density on one set of walls and halve it on the other.
+  </div>
+
+  <p><strong>For the first node in each group</strong> (e.g. <code>StartWallSouth</code> for group A):</p>
+
+  <ol class="steps">
+    <li>Select it in the <em>Scene</em> panel.</li>
+    <li>
+      In the <em>Inspector</em>, find <strong>Material</strong> (under <em>CSGPrimitive3D</em>)
+      → click the empty field → <em>New StandardMaterial3D</em>.
+    </li>
+    <li>
+      Click into the new material to expand it. Under <em>Albedo</em>, drag
+      <code>assets/textures/walls/wall_stone.png</code> from the FileSystem dock onto the
+      <strong>Texture</strong> property, and reset <strong>Color</strong> to white
+      (<code>Color(1, 1, 1, 1)</code>).
+    </li>
+    <li>
+      Scroll to <strong>UV1</strong> → <strong>Scale</strong>. Set it to this group's
+      <code>uv1_scale</code> from the table (x, y, z in that order).
+    </li>
+    <li>
+      Scroll to <strong>Sampling</strong> and set <strong>Texture Filter</strong> to
+      <code>Nearest Mipmap</code>.
+    </li>
+  </ol>
+
+  <p><strong>For every other node in that same group</strong> (e.g. <code>SwitchWallNorth</code>):</p>
+
+  <ol class="steps">
+    <li>Select the node, find its (empty) <strong>Material</strong> property.</li>
+    <li>
+      Go back to the first node, click the small resource dropdown arrow next to its
+      Material (top of the expanded material panel) → <strong>Copy</strong>.
+    </li>
+    <li>
+      Select the sibling node, click its Material property's dropdown arrow →
+      <strong>Paste</strong>.
+    </li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">Paste shares the resource — that's the point</span>
+    Pasting assigns the <em>same</em> material resource to both nodes, not a copy of it.
+    That means editing the material later (say, swapping the texture for a variant) updates
+    every wall in that group from one place — which is exactly why only 4 materials are
+    needed for 12 nodes. If a specific wall ever needs to diverge, use <strong>Make
+    Unique</strong> on its Material first to detach it into an independent copy; not
+    needed for this pass.
+  </div>
+
+  <p>Repeat for all 4 groups, then save the scene (<kbd>Cmd</kbd>+<kbd>S</kbd>).</p>
+
+  <h2>Part 7 — Verify in game</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Run the project (<kbd>F5</kbd>). Walk the whole level and check, in order:</p>
+      <table>
+        <tr><th>Check</th><th>What you should see</th></tr>
+        <tr><td>Crispness</td><td>Hard pixel edges on every wall. Blurry means the import settings didn't take — back to Part 5</td></tr>
+        <tr><td>Consistent density</td><td>All 12 walls read the same "chunkiness" of stone block — no wall looks noticeably crisper or mushier than its neighbors. That's the U/V-swap mistake if it shows up</td></tr>
+        <tr><td>No visible seams</td><td>Walking along a long wall (e.g. <code>StartWallSouth</code>, 20m), the tile repeats with no visible break at the repeat boundary</td></tr>
+      </table>
+    </li>
+    <li>
+      <p>Run the tests:</p>
+      <pre class="cmd">godot --headless --path boomer-shooter-game \
+  -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit</pre>
+      <p>
+        The <code>--path</code> is required. No new tests are expected — art + material
+        only — this is a regression check against the 232/232 baseline.
+      </p>
+    </li>
+  </ol>
+
+  <h2>What changed when you're done</h2>
+
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>assets/textures/walls/wall_stone.aseprite</code></td><td>New — 64×64, single layer, seamless running-bond stone</td></tr>
+    <tr><td><code>assets/textures/walls/wall_stone.png</code></td><td>New — exported tile</td></tr>
+    <tr><td><code>assets/textures/walls/wall_stone.png.import</code></td><td>New — Lossless, mipmaps on, Detect 3D disabled</td></tr>
+    <tr><td><code>scenes/levels/level_01.tscn</code></td><td>All 12 wall nodes gain a material: 4 shared <code>StandardMaterial3D</code>s (one per <code>uv1_scale</code> group), Nearest Mipmap filtering</td></tr>
+    <tr><td><code>docs/tooling/pixel-art-tooling.md</code></td><td>Already landed with the plan — gotcha 6, the <code>uv1_scale</code> axis-swap finding</td></tr>
+  </table>
+
+  <h2>What's next</h2>
+  <p>
+    <strong>Floor and ceiling tiles</strong> are the natural follow-up, sharing one texture
+    between them (already decided). They're flat, horizontal <code>CSGBox3D</code> faces —
+    the same tiling mechanics apply, but check whether the U/V mapping on a Y-normal face
+    (top/bottom) follows yet another axis convention before assuming groups A–D's formulas
+    carry over unchanged.
+  </p>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/draw-wall-texture-in-aseprite.html</code>, annotate, then
+    the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

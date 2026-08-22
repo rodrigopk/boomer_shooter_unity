@@ -223,7 +223,7 @@ development-only — remove it later and imported animations keep working.
 It shells out to the **Aseprite CLI binary**, so it hard-requires an Aseprite install.
 That is the practical lock-in behind the recommendation above.
 
-Five things that will look broken if you skip them:
+Seven things that will look broken if you skip them:
 
 1. **VRAM compression.** `import_etc2_astc=true` is set project-wide. ETC2/ASTC blur hard
    pixel edges into mush. Set every pixel-art texture's import **Compress → Mode =
@@ -259,6 +259,16 @@ Five things that will look broken if you skip them:
    not a single `(width/2, height/2, 1)` formula applied uniformly, or half the walls end
    up at double the intended texel density and half at half — a subtle inconsistency, not
    an obvious break, which is exactly what makes it worth checking rather than assuming.
+7. **A Y-normal face (a floor's top, or a ceiling's underside) maps `uv1_scale` to yet a
+   third combination — neither wall convention above.** Measured on a scaled
+   `(20, 0.5, 12)` box (the real `StartFloor` footprint): on the **top face** (normal
+   `+Y`), `UV.x` follows local **Z** and `UV.y` follows local **X** — i.e. `uv1_scale.x`
+   should be derived from the room's Z-depth and `uv1_scale.y` from its X-width, the
+   opposite pairing from a Z-normal wall. The **bottom face** (normal `-Y`, what a ceiling
+   shows) follows the same X/Z axis pairing, just V-mirrored — the physical tiling density
+   is unaffected, so a floor and its matching ceiling can share one `uv1_scale` and one
+   material. Don't carry over a wall's `(width/2, height/2, 1)` formula for a floor/ceiling
+   without re-deriving which physical dimension maps to which slot.
 
 ## Suggested order
 

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Draw the Floor &amp; Ceiling Texture in Aseprite</title>
+  <link rel="stylesheet" href="_theme.css">
+  <style>
+    .ramp { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+    .chip {
+      display: flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 4px;
+      padding: .2rem .5rem; background: var(--panel); font-size: .8rem;
+    }
+    .sw { width: 1.1rem; height: 1.1rem; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; }
+    pre.cmd {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .7rem .9rem; overflow-x: auto; font-size: .8rem; margin: .6rem 0;
+    }
+    .legend { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+    .legend code { color: var(--ink); }
+    .preview-row { display:flex; gap:1.5rem; align-items:flex-start; flex-wrap:wrap; margin:1rem 0; }
+    .preview-row canvas { image-rendering: pixelated; border: 1px solid var(--line); display: block; }
+  </style>
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Draw the Floor &amp; Ceiling Texture in Aseprite</h1>
+    <p class="meta">Aseprite 1.3 authoring + Godot 4.6 editor task · est. 60 min · macOS · implements <a href="../plans/floor-ceiling-texture.md">the floor/ceiling plan</a></p>
+  </header>
+
+  <p>
+    Floor and ceiling are the last two untextured surfaces — all 6 nodes
+    (<code>StartFloor</code>, <code>StartCeiling</code>, <code>CorridorFloor</code>,
+    <code>CorridorCeiling</code>, <code>SwitchFloor</code>, <code>SwitchCeiling</code>)
+    currently have no material at all. This pass draws <strong>worn stone flagstone
+    slabs</strong> — bigger, more rectangular than the wall's small cobblestone pebbles —
+    with a couple of explicit crack lines, in the walls' exact grey palette, no moss.
+  </p>
+
+  <div class="callout">
+    <span class="label">Why floor and ceiling share one tile</span>
+    A Y-normal face maps <code>uv1_scale</code> to a third axis pairing (gotcha 7 in
+    <code>pixel-art-tooling.md</code>) — but a floor's top face and its ceiling's
+    underside share the same physical tiling density, just V-mirrored. So one texture,
+    wired onto <strong>2 shared materials</strong> (grouped by room footprint), covers all
+    6 nodes.
+  </div>
+
+  <h2>Part 0 — Set up the file</h2>
+  <ol class="steps">
+    <li>
+      <p>Create the folder:</p>
+      <pre class="cmd">mkdir -p boomer-shooter-game/assets/textures/floors</pre>
+    </li>
+    <li>
+      <p>
+        In Aseprite: <strong>File → New…</strong> (<kbd>Cmd</kbd>+<kbd>N</kbd>). Set
+        <em>Width</em> = <code>64</code>, <em>Height</em> = <code>64</code>,
+        <em>Color Mode</em> = <code>RGBA</code>, <em>Background</em> =
+        <code>Transparent</code>. Click <em>OK</em>.
+      </p>
+    </li>
+    <li>
+      <p>
+        Save it immediately: <strong>File → Save As…</strong> →
+        <code>boomer-shooter-game/assets/textures/floors/floor_stone.aseprite</code>.
+      </p>
+    </li>
+    <li>
+      <p>Load the project palette: <em>Palette</em> panel → folder icon → <em>Load
+        Palette</em> → <code>boomer-shooter-game/assets/palettes/dawnbringer_32.gpl</code>.</p>
+    </li>
+    <li>
+      <p>Turn on <strong>View → Tiled Mode → Both Axes</strong> now, and leave it on for
+        the whole drawing session — this canvas will be opaque stone color from the first
+        stroke, so (per the wall v2 precedent) a live tiled preview is more useful than
+        harmful here.</p>
+    </li>
+    <li>
+      <p>Leave the sprite on its single default layer — rename it <code>floor_stone</code>
+        if you like.</p>
+    </li>
+  </ol>
+
+  <h2>Part 1 — The technique: flagstone slabs, not cobblestone pebbles</h2>
+  <p>
+    Scatter <strong>larger, more rectangular-ish stone slabs</strong> than the wall's
+    small pebbles — aim for roughly <strong>3–4 slabs across the 64px canvas</strong>
+    (~16–24px each). Separate them with a thin, slightly irregular <strong>1–2px grout
+    line</strong> in the mortar tone (<code>#222034</code>). With Tiled Mode on, any slab
+    that touches an edge is easy to shape correctly — you'll see both halves join up as
+    you draw.
+  </p>
+
+  <p>A generated reference at the target scale — not a stencil to trace pixel-for-pixel,
+    but a concrete example of slab sizing, grout thickness, mottling density, and crack
+    placement:</p>
+
+  <div class="preview-row">
+    <div>
+      <canvas id="floorPreview" width="64" height="64" style="width:320px;height:320px;"></canvas>
+      <p class="legend">Single tile at 5× scale.</p>
+    </div>
+    <div>
+      <canvas id="floorPreviewTiled" width="128" height="128" style="width:320px;height:320px;"></canvas>
+      <p class="legend">Same tile, 2×2 — confirms the seam holds and the pattern doesn't read as an obvious stamp.</p>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var W = 64, H = 64;
+    function hash01(x, y, seed) {
+      var v = Math.sin(x * 12.9898 + y * 78.233 + seed * 37.719) * 43758.5453;
+      return v - Math.floor(v);
+    }
+    var seeds = [];
+    for (var gy = 0; gy < 3; gy++) {
+      for (var gx = 0; gx < 3; gx++) {
+        var cx = gx * 21 + 10, cy = gy * 21 + 10;
+        var jx = (hash01(gx, gy, 11.0) - 0.5) * 10;
+        var jy = (hash01(gx, gy, 12.0) - 0.5) * 10;
+        seeds.push([cx + jx, cy + jy, gx * 3 + gy]);
+      }
+    }
+    function toroidalMinkowski(x, y, sx, sy, p) {
+      var dx = Math.abs(x - sx); dx = Math.min(dx, W - dx);
+      var dy = Math.abs(y - sy); dy = Math.min(dy, H - dy);
+      return Math.pow(Math.pow(dx, p) + Math.pow(dy, p), 1.0 / p);
+    }
+    var LIT = [0x84,0x7e,0x87], MID = [0x59,0x56,0x52], SHADOW = [0x32,0x3c,0x39], FLECK = [0x69,0x6a,0x6a];
+    var MORTAR = [0x22,0x20,0x34];
+    var TONES = [LIT, MID, SHADOW];
+    function slabBaseTone(idx) {
+      var r = hash01(idx, 199, 5.0);
+      if (r < 0.15) return LIT;
+      if (r < 0.75) return MID;
+      return SHADOW;
+    }
+    function toneIndex(t) {
+      for (var i = 0; i < TONES.length; i++) if (TONES[i] === t) return i;
+      return 1;
+    }
+    var crackA = [[9,9],[10,10],[11,11],[12,12],[13,13],[13,14],[14,15],[15,16],[16,17],[17,18],
+                  [18,19],[19,20],[20,21],[21,22],[22,23],[23,23],[24,24],[25,25],[26,26],[27,27]];
+    var crackB = [[40,12],[41,13],[42,14],[42,15],[43,16],[44,17],[45,18],[45,19],[46,20],[47,21],
+                  [48,22],[48,23],[49,24]];
+    var crackC = [[15,42],[16,43],[17,44],[17,45],[18,46],[19,47],[20,48],[21,48],[22,49],[23,50],
+                  [24,50],[25,51],[26,52],[27,52]];
+    var allCracks = {};
+    crackA.concat(crackB).concat(crackC).forEach(function (p) { allCracks[p[0] + ',' + p[1]] = true; });
+    function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+
+    function render(ctx) {
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var best1 = Infinity, best2 = Infinity, idx1 = 0;
+          for (var i = 0; i < seeds.length; i++) {
+            var d = toroidalMinkowski(x, y, seeds[i][0], seeds[i][1], 4.0);
+            if (d < best1) { best2 = best1; best1 = d; idx1 = seeds[i][2]; }
+            else if (d < best2) { best2 = d; }
+          }
+          var color;
+          if (best2 - best1 < 0.9) {
+            color = MORTAR;
+          } else {
+            var tone = slabBaseTone(idx1);
+            var h = hash01(x, y, idx1 * 3.7 + 1.3);
+            if (h < 0.10) tone = FLECK;
+            else if (h < 0.20) {
+              var ti = toneIndex(tone);
+              var ti2 = Math.max(0, Math.min(2, ti + (h < 0.15 ? 1 : -1)));
+              tone = TONES[ti2];
+            }
+            color = tone;
+          }
+          if (allCracks[x + ',' + y]) color = MORTAR;
+          ctx.fillStyle = rgb(color);
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    var c1 = document.getElementById('floorPreview');
+    render(c1.getContext('2d'));
+    var c2 = document.getElementById('floorPreviewTiled');
+    var ctx2 = c2.getContext('2d');
+    for (var ty = 0; ty < 2; ty++) for (var tx = 0; tx < 2; tx++) ctx2.drawImage(c1, tx*64, ty*64);
+  })();
+  </script>
+
+  <h2>Part 2 — Mottled shading</h2>
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#847e87"></span><code>#847e87</code> lit</span>
+    <span class="chip"><span class="sw" style="background:#595652"></span><code>#595652</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#323c39"></span><code>#323c39</code> shadow</span>
+    <span class="chip"><span class="sw" style="background:#696a6a"></span><code>#696a6a</code> fleck</span>
+  </div>
+  <ol class="steps">
+    <li>
+      <p>Give each slab one dominant base tone — bias toward <strong>mid</strong>, with
+        occasional whole slabs in <strong>lit</strong> or <strong>shadow</strong> for
+        variety.</p>
+    </li>
+    <li>
+      <p>Within each slab, scatter individual pixels of the neighboring tone and the fleck
+        color across roughly <strong>15–25%</strong> of its area — noisy single-pixel
+        jitter, not rows or clusters. This is general wear; the explicit cracks in Part 3
+        are the visible-damage detail.</p>
+    </li>
+  </ol>
+
+  <h2>Part 3 — Explicit cracks</h2>
+  <p>
+    Unlike the walls (which dropped crack strokes for mottling alone), floors get real
+    cracks — reuse the mortar tone (<code>#222034</code>), not the shadow tone, so a crack
+    stays visible regardless of which slab's base tone it crosses.
+  </p>
+  <ol class="steps">
+    <li>
+      <p>Draw <strong>2–3</strong> hairline cracks, 1px wide, each crossing one or two
+        slabs, wandering rather than ruler-straight (nudge 1px left/right every 3–4px).</p>
+    </li>
+    <li>
+      <p>Space them apart across the canvas — the preview's three cracks are a reasonable
+        spread to match.</p>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">No moss this pass</span>
+    Skip <code>#4B692F</code>/<code>#6ABE30</code> entirely — floors read as dry, cracked
+    stone. Moss stays a wall-only detail.
+  </div>
+
+  <h2>Part 4 — Final seam &amp; stamp check</h2>
+  <p>
+    With Tiled Mode already on throughout, zoom out and confirm no slab or crack got left
+    half-finished at an edge, and that nothing repeats closely enough to read as an obvious
+    stamp. Save (<kbd>Cmd</kbd>+<kbd>S</kbd>).
+  </p>
+
+  <h2>Part 5 — Export as a single PNG</h2>
+  <ol class="steps">
+    <li>
+      <p><strong>File → Export → Export As…</strong>:</p>
+      <ul>
+        <li><em>Output File</em>: <code>assets/textures/floors/floor_stone.png</code></li>
+        <li><em>Resize</em>: <code>100%</code></li>
+        <li><em>Frames</em>: <code>All frames</code></li>
+      </ul>
+      <p>Click <em>Export</em>.</p>
+    </li>
+    <li>
+      <p>Sanity-check the file is <strong>64×64</strong>:</p>
+      <pre class="cmd">sips -g pixelWidth -g pixelHeight \
+  boomer-shooter-game/assets/textures/floors/floor_stone.png</pre>
+    </li>
+  </ol>
+
+  <h2>Part 6 — Import and verify settings</h2>
+  <ol class="steps">
+    <li>
+      <p>Switch to Godot. <code>floor_stone.png</code> appears under
+        <code>assets/textures/floors/</code> in the FileSystem dock.</p>
+    </li>
+    <li>
+      <p>Select it, open the <strong>Import</strong> dock, and set:</p>
+      <table>
+        <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+        <tr><td>Compress → Mode</td><td><code>Lossless</code></td><td>ADR-0028 — VRAM compression blurs hard pixel edges</td></tr>
+        <tr><td>Mipmaps → Generate</td><td><code>on</code></td><td>3D surface — stops it shimmering at distance</td></tr>
+        <tr><td>Detect 3D → Compress To</td><td><code>Disabled</code></td><td>same trap as every prior 3D texture</td></tr>
+      </table>
+      <p>Click <strong>Reimport</strong>.</p>
+    </li>
+    <li>
+      <p>Verify it stuck, from the repo root:</p>
+      <pre class="cmd">grep -E "compress/mode|mipmaps/generate|detect_3d" \
+  boomer-shooter-game/assets/textures/floors/floor_stone.png.import</pre>
+    </li>
+  </ol>
+
+  <h2>Part 7 — Wire the materials (Godot 3D editor)</h2>
+  <p>
+    Open <code>scenes/levels/level_01.tscn</code>. Create <strong>2 materials</strong> —
+    one per footprint — and assign each directly to <em>both</em> the floor and ceiling
+    node of that room, no copy/paste needed:
+  </p>
+  <table>
+    <tr><th>Group</th><th><code>uv1_scale</code></th><th>Nodes</th></tr>
+    <tr><td>A</td><td><code>(6, 10, 1)</code></td><td><code>StartFloor</code>, <code>StartCeiling</code>, <code>SwitchFloor</code>, <code>SwitchCeiling</code></td></tr>
+    <tr><td>B</td><td><code>(4, 3, 1)</code></td><td><code>CorridorFloor</code>, <code>CorridorCeiling</code></td></tr>
+  </table>
+
+  <div class="callout warn">
+    <span class="label">Read this before starting — a third UV axis pairing</span>
+    Per <a href="../tooling/pixel-art-tooling.md">gotcha 7</a>, a Y-normal face maps
+    <code>uv1_scale.x</code> to the room's <strong>Z-depth</strong> and
+    <code>uv1_scale.y</code> to its <strong>X-width</strong> — the opposite pairing from a
+    Z-normal wall. Type the numbers from the table exactly as given; don't derive your own
+    <code>(width/2, depth/2, 1)</code> formula from the wall convention.
+  </div>
+
+  <p><strong>For the first node in each group</strong> (e.g. <code>StartFloor</code> for group A):</p>
+  <ol class="steps">
+    <li>Select it in the <em>Scene</em> panel.</li>
+    <li>
+      In the <em>Inspector</em>, find <strong>Material</strong> (under
+      <em>CSGPrimitive3D</em>) → click the empty field → <em>New StandardMaterial3D</em>.
+    </li>
+    <li>
+      Click into the new material. Under <em>Albedo</em>, drag
+      <code>assets/textures/floors/floor_stone.png</code> from the FileSystem dock onto
+      <strong>Texture</strong>, and reset <strong>Color</strong> to white.
+    </li>
+    <li>
+      Scroll to <strong>UV1 → Scale</strong>. Set it to this group's <code>uv1_scale</code>
+      from the table (x, y, z in that order).
+    </li>
+    <li>
+      Scroll to <strong>Sampling</strong> and set <strong>Texture Filter</strong> to
+      <code>Nearest Mipmap</code>.
+    </li>
+  </ol>
+
+  <p><strong>For every other node in that same group</strong> (e.g. <code>StartCeiling</code>,
+    then <code>SwitchFloor</code>, then <code>SwitchCeiling</code> for group A):</p>
+  <ol class="steps">
+    <li>Select the node, find its (empty) <strong>Material</strong> property.</li>
+    <li>
+      Go back to the first node, click the small resource dropdown arrow next to its
+      Material → <strong>Copy</strong>.
+    </li>
+    <li>
+      Select the sibling node, click its Material property's dropdown arrow →
+      <strong>Paste</strong>.
+    </li>
+  </ol>
+
+  <p>Repeat for both groups, then save the scene (<kbd>Cmd</kbd>+<kbd>S</kbd>).</p>
+
+  <h2>Part 8 — Verify in game</h2>
+  <ol class="steps">
+    <li>
+      <p>Run the project (<kbd>F5</kbd>). Walk the whole level and check:</p>
+      <table>
+        <tr><th>Check</th><th>What you should see</th></tr>
+        <tr><td>Reads as flagstone</td><td>Bigger, more rectangular slabs than the wall's cobblestone — visibly different material</td></tr>
+        <tr><td>Cracks visible</td><td>A few dark hairline cracks, readable against any slab tone</td></tr>
+        <tr><td>No moss</td><td>Dry stone only — if you see green, the wrong texture got wired</td></tr>
+        <tr><td>Ceiling matches floor</td><td>Same tile, same density, mirrored overhead — confirms gotcha 7's shared-material call was correct</td></tr>
+        <tr><td>No visible seams</td><td>Walking the length of a room, the tile repeats with no visible break</td></tr>
+      </table>
+    </li>
+    <li>
+      <p>Run the tests:</p>
+      <pre class="cmd">godot --headless --path boomer-shooter-game \
+  -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit</pre>
+      <p>Regression check against the 232/232 baseline — no new tests expected.</p>
+    </li>
+  </ol>
+
+  <h2>What changed when you're done</h2>
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>assets/textures/floors/floor_stone.aseprite</code></td><td>New — 64×64, single layer, seamless flagstone slabs + cracks</td></tr>
+    <tr><td><code>assets/textures/floors/floor_stone.png</code></td><td>New — exported tile</td></tr>
+    <tr><td><code>assets/textures/floors/floor_stone.png.import</code></td><td>New — Lossless, mipmaps on, Detect 3D disabled</td></tr>
+    <tr><td><code>scenes/levels/level_01.tscn</code></td><td>All 6 floor/ceiling nodes gain a material: 2 shared <code>StandardMaterial3D</code>s (one per footprint), Nearest Mipmap filtering</td></tr>
+    <tr><td><code>docs/tooling/pixel-art-tooling.md</code></td><td>Already landed with the plan — gotcha 7, the Y-normal UV finding</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/draw-floor-texture-in-aseprite.html</code>, annotate,
+    then the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

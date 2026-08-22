@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://8cd463wjk7tj" path="res://assets/textures/props/door.png" id="5_50wog"]
 [ext_resource type="Script" uid="uid://ch2xwh6v0ubn" path="res://scripts/level_exit.gd" id="5_qdh5e"]
 [ext_resource type="Texture2D" uid="uid://cvxnkrx6t5204" path="res://assets/textures/walls/wall_stone.png" id="7_1ey3t"]
+[ext_resource type="Texture2D" uid="uid://dvev7vdw8k4w1" path="res://assets/textures/floors/floor_stone.png" id="7_t0hvh"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_uvc87"]
 size = Vector3(0.5, 0.5, 0.5)
@@ -30,6 +31,11 @@ albedo_color = Color(0, 0.8, 0.26666668, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_t0hvh"]
 size = Vector3(2, 3, 1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jmes4"]
+albedo_texture = ExtResource("7_t0hvh")
+uv1_scale = Vector3(6, 10, 1)
+texture_filter = 2
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t0hvh"]
 albedo_texture = ExtResource("7_1ey3t")
 uv1_scale = Vector3(10, 2.5, 1)
@@ -43,6 +49,11 @@ texture_filter = 2
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kfebt"]
 albedo_texture = ExtResource("7_1ey3t")
 uv1_scale = Vector3(3.5, 2.5, 1)
+texture_filter = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tyxjt"]
+albedo_texture = ExtResource("7_t0hvh")
+uv1_scale = Vector3(4, 3, 1)
 texture_filter = 2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ijn0p"]
@@ -99,10 +110,12 @@ shape = SubResource("BoxShape3D_t0hvh")
 [node name="StartFloor" type="CSGBox3D" parent="." unique_id=1853379722]
 transform = Transform3D(20, 0, 0, 0, 0.5, 0, 0, 0, 12, 0, -0.25, 4)
 use_collision = true
+material = SubResource("StandardMaterial3D_jmes4")
 
 [node name="StartCeiling" type="CSGBox3D" parent="." unique_id=1817334696]
 transform = Transform3D(20, 0, 0, 0, 0.5, 0, 0, 0, 12, 0, 5.25, 4)
 use_collision = true
+material = SubResource("StandardMaterial3D_jmes4")
 
 [node name="StartWallSouth" type="CSGBox3D" parent="." unique_id=1801535466]
 transform = Transform3D(20, 0, 0, 0, 5, 0, 0, 0, 0.5, 0, 2.5, 10)
@@ -132,10 +145,12 @@ material = SubResource("StandardMaterial3D_kfebt")
 [node name="CorridorFloor" type="CSGBox3D" parent="." unique_id=1405821979]
 transform = Transform3D(6, 0, 0, 0, 0.5, 0, 0, 0, 8, 0, -0.25, -4)
 use_collision = true
+material = SubResource("StandardMaterial3D_tyxjt")
 
 [node name="CorridorCeiling" type="CSGBox3D" parent="." unique_id=635028810]
 transform = Transform3D(6, 0, 0, 0, 0.5, 0, 0, 0, 8, 0, 5.25, -4)
 use_collision = true
+material = SubResource("StandardMaterial3D_tyxjt")
 
 [node name="CorridorWallEast" type="CSGBox3D" parent="." unique_id=746087316]
 transform = Transform3D(0.5, 0, 0, 0, 5, 0, 0, 0, 8, 3, 2.5, -4)
@@ -150,10 +165,12 @@ material = SubResource("StandardMaterial3D_ijn0p")
 [node name="SwitchFloor" type="CSGBox3D" parent="." unique_id=255411902]
 transform = Transform3D(20, 0, 0, 0, 0.5, 0, 0, 0, 12, 0, -0.25, -14)
 use_collision = true
+material = SubResource("StandardMaterial3D_jmes4")
 
 [node name="SwitchCeiling" type="CSGBox3D" parent="." unique_id=842979207]
 transform = Transform3D(20, 0, 0, 0, 0.5, 0, 0, 0, 12, 0, 5.25, -14)
 use_collision = true
+material = SubResource("StandardMaterial3D_jmes4")
 
 [node name="SwitchWallNorth" type="CSGBox3D" parent="." unique_id=711903361]
 transform = Transform3D(20, 0, 0, 0, 5, 0, 0, 0, 0.5, 0, 2.5, -20)

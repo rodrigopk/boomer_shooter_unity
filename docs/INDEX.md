@@ -60,6 +60,7 @@ the work it describes.
 | [Door Texture — First Authored 3D-Surface Art](plans/door-texture.md) | Implemented |
 | [Wall Texture — First Tileable 3D-Surface Art](plans/wall-texture.md) | Implemented |
 | [Wall Texture v2 — Cobblestone, Moss & Weathering](plans/wall-texture-v2-moss-and-cracks.md) | Implemented |
+| [Floor & Ceiling Texture — Worn Stone Flagstones](plans/floor-ceiling-texture.md) | Implemented |
 | [Fall Damage — Player & Enemies](plans/fall-damage.md) | Implemented |
 | [First Pixel Art Asset — Spell Icons Tutorial](plans/first-spell-icons-tutorial.md) | Implemented |
 | [Leveled Logging + EventBus Tracing](plans/leveled-logging-and-event-tracing.md) | Implemented |

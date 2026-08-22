@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Wall Texture v2: Cobblestone &amp; Moss in Aseprite</title>
+  <link rel="stylesheet" href="_theme.css">
+  <style>
+    .ramp { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+    .chip {
+      display: flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 4px;
+      padding: .2rem .5rem; background: var(--panel); font-size: .8rem;
+    }
+    .sw { width: 1.1rem; height: 1.1rem; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; }
+    pre.cmd {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .7rem .9rem; overflow-x: auto; font-size: .8rem; margin: .6rem 0;
+    }
+    .legend { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+    .legend code { color: var(--ink); }
+    .preview-row { display:flex; gap:1.5rem; align-items:flex-start; flex-wrap:wrap; margin:1rem 0; }
+    .preview-row canvas { image-rendering: pixelated; border: 1px solid var(--line); display: block; }
+    img.ref { max-width: 100%; border: 1px solid var(--line); border-radius: 4px; display: block; margin: .8rem 0; }
+  </style>
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Wall Texture v2 — Cobblestone &amp; Moss in Aseprite</h1>
+    <p class="meta">Aseprite 1.3 authoring task · est. 45 min · macOS · implements <a href="../plans/wall-texture-v2-moss-and-cracks.md">the v2 plan</a></p>
+  </header>
+
+  <p>
+    Wall texture v1's rectangular running-bond brick reads "more like concrete blocks than
+    stone bricks." This pass replaces it with <strong>irregular cobblestone</strong> —
+    organic polygonal stones, mottled per-stone shading instead of clean bands (that's what
+    supplies the weathered/cracked look, no separate crack strokes), and soft diffuse moss
+    spanning several stones. Unlike v1, <strong>there is no editor wiring at the end of
+    this one.</strong>
+  </p>
+
+  <div class="callout">
+    <span class="label">What's different from v1</span>
+    You're opening the <strong>existing</strong>
+    <code>assets/textures/walls/wall_stone.aseprite</code> and replacing its content on
+    the same single layer, then re-exporting over the same <code>wall_stone.png</code>
+    path. All 12 wall nodes already reference that path through v1's 4 shared materials —
+    Godot picks up the new pixels on its own next reimport. No <code>.tscn</code> touch,
+    no material work, no <code>uv1_scale</code> to re-derive.
+  </div>
+
+  <h2>Part 0 — Open the file, and turn Tiled Mode on now</h2>
+  <ol class="steps">
+    <li>
+      <p>In Aseprite: <strong>File → Open…</strong> →</p>
+      <pre class="cmd">boomer-shooter-game/assets/textures/walls/wall_stone.aseprite</pre>
+    </li>
+    <li>
+      <p>Select all and delete the existing content on the one layer — this is a full
+        redraw, not additive detail on top of v1's blockwork.</p>
+    </li>
+    <li>
+      <p>Turn on <strong>View → Tiled Mode → Both Axes</strong> now, and leave it on for
+        the whole drawing session.</p>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">This reverses the usual guidance — on purpose</span>
+    Every earlier tutorial in this project (door, wall v1, wand) left Tiled Mode
+    <strong>off</strong> while drawing, because those canvases start transparent, and a
+    live tiled preview makes the actual canvas edges hard to see against the repeated
+    copies. That doesn't apply here: this tile is <strong>opaque stone color from the
+    first stroke</strong>, and the content is organic rather than grid-exact, so seeing
+    the wraparound live while placing stones near a border is genuinely useful — the
+    standard technique for hand-drawing seamless organic textures. Not a lapse in the
+    established preference, a deliberate exception to it.
+  </div>
+
+  <h2>Part 1 — The technique: irregular stones, no grid</h2>
+
+  <p>
+    Instead of a rectangular running-bond grid, scatter irregular polygonal stones
+    roughly <strong>10–16px across</strong> — comparable footprint to v1's 16px blocks,
+    but organic outlines. Separate them with a thin, wandering <strong>1–2px gap
+    line</strong> in the mortar tone (<code>#222034</code>) — thinner than v1's 4px
+    joints, since cobblestone gaps read as cracks between rocks, not mortared brick seams.
+    With Tiled Mode on, any stone that happens to touch an edge is easy to shape correctly
+    — you'll see both halves join up as you draw.
+  </p>
+
+  <p>The reference that set this direction:</p>
+  <img class="ref" src="wall-texture-v2-reference.png" alt="Mossy cobblestone reference — irregular stones with diffuse moss patches">
+
+  <p>And a generated stand-in at the actual 64×64 target scale, so you can see where this
+    is heading before the first stroke — not a stencil to trace pixel-for-pixel, but a
+    concrete example of the stone sizing, gap thickness, mottling density, and moss
+    spread described in Parts 1–3:</p>
+
+  <div class="preview-row">
+    <div>
+      <canvas id="cobblePreview" width="64" height="64" style="width:320px;height:320px;"></canvas>
+      <p class="legend">Single tile at 5× scale.</p>
+    </div>
+    <div>
+      <canvas id="cobblePreviewTiled" width="128" height="128" style="width:320px;height:320px;"></canvas>
+      <p class="legend">Same tile, 2×2 — confirms the seam holds and the pattern doesn't read as an obvious stamp.</p>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var W = 64, H = 64;
+    function hash01(x, y, seed) {
+      var v = Math.sin(x * 12.9898 + y * 78.233 + seed * 37.719) * 43758.5453;
+      return v - Math.floor(v);
+    }
+    var seeds = [];
+    for (var gy = 0; gy < 4; gy++) {
+      for (var gx = 0; gx < 4; gx++) {
+        var cx = gx * 16 + 8, cy = gy * 16 + 8;
+        var jx = (hash01(gx, gy, 1.0) - 0.5) * 10;
+        var jy = (hash01(gx, gy, 2.0) - 0.5) * 10;
+        seeds.push([cx + jx, cy + jy, gx * 4 + gy]);
+      }
+    }
+    function toroidalD(x, y, sx, sy) {
+      var dx = Math.abs(x - sx); dx = Math.min(dx, W - dx);
+      var dy = Math.abs(y - sy); dy = Math.min(dy, H - dy);
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+    var LIT = [0x84,0x7e,0x87], MID = [0x59,0x56,0x52], SHADOW = [0x32,0x3c,0x39], FLECK = [0x69,0x6a,0x6a];
+    var MORTAR = [0x22,0x20,0x34], MOSS = [0x4B,0x69,0x2F], MOSS_HI = [0x6A,0xBE,0x30];
+    var TONES = [LIT, MID, SHADOW];
+    function stoneBaseTone(idx) {
+      var r = hash01(idx, 99, 5.0);
+      if (r < 0.15) return LIT;
+      if (r < 0.75) return MID;
+      return SHADOW;
+    }
+    function toneIndex(t) {
+      for (var i = 0; i < TONES.length; i++) if (TONES[i] === t) return i;
+      return 1;
+    }
+    var mossCenters = [[14,18,12.0],[46,30,9.0],[26,50,11.0]];
+    function mossAlpha(x, y) {
+      var best = 0.0;
+      for (var i = 0; i < mossCenters.length; i++) {
+        var mx = mossCenters[i][0], my = mossCenters[i][1], radius = mossCenters[i][2];
+        var d = toroidalD(x, y, mx, my);
+        if (d < radius) { var a = 1.0 - d / radius; if (a > best) best = a; }
+      }
+      return best;
+    }
+    function blend(c1, c2, t) {
+      return [
+        Math.round(c1[0]*(1-t)+c2[0]*t),
+        Math.round(c1[1]*(1-t)+c2[1]*t),
+        Math.round(c1[2]*(1-t)+c2[2]*t)
+      ];
+    }
+    function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+
+    function render(ctx) {
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var best1 = Infinity, best2 = Infinity, idx1 = 0;
+          for (var i = 0; i < seeds.length; i++) {
+            var d = toroidalD(x, y, seeds[i][0], seeds[i][1]);
+            if (d < best1) { best2 = best1; best1 = d; idx1 = seeds[i][2]; }
+            else if (d < best2) { best2 = d; }
+          }
+          var color;
+          if (best2 - best1 < 1.0) {
+            color = MORTAR;
+          } else {
+            var tone = stoneBaseTone(idx1);
+            var h = hash01(x, y, idx1 * 3.1 + 0.7);
+            if (h < 0.12) tone = FLECK;
+            else if (h < 0.22) {
+              var ti = toneIndex(tone);
+              var ti2 = Math.max(0, Math.min(2, ti + (h < 0.17 ? 1 : -1)));
+              tone = TONES[ti2];
+            }
+            color = tone;
+          }
+          var a = mossAlpha(x, y);
+          if (a > 0) {
+            var hm = hash01(x * 1.7 + 3.0, y * 2.3 + 9.0, 42.0);
+            if (hm < a * a) {
+              var hh = hash01(x, y, 77.0);
+              var mcol = hh < 0.15 ? MOSS_HI : MOSS;
+              color = blend(color, mcol, a > 0.5 ? 0.75 : 0.55);
+            }
+          }
+          ctx.fillStyle = rgb(color);
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+
+    var c1 = document.getElementById('cobblePreview');
+    render(c1.getContext('2d'));
+    var c2 = document.getElementById('cobblePreviewTiled');
+    var ctx2 = c2.getContext('2d');
+    for (var ty = 0; ty < 2; ty++) for (var tx = 0; tx < 2; tx++) ctx2.drawImage(c1, tx*64, ty*64);
+  })();
+  </script>
+
+  <h2>Part 2 — Mottled shading, not bands</h2>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#847e87"></span><code>#847e87</code> lit</span>
+    <span class="chip"><span class="sw" style="background:#595652"></span><code>#595652</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#323c39"></span><code>#323c39</code> shadow</span>
+    <span class="chip"><span class="sw" style="background:#696a6a"></span><code>#696a6a</code> fleck</span>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <p>Give each stone one dominant base tone — bias toward <strong>mid</strong>, with
+        occasional whole stones in <strong>lit</strong> or <strong>shadow</strong> for
+        variety (roughly the same 1-lit : 4-mid : 2-shadow mix the preview uses).</p>
+    </li>
+    <li>
+      <p>Within each stone, scatter individual pixels of the neighboring tone and the
+        fleck color across roughly <strong>15–25%</strong> of its area — not in rows or
+        clusters, just noisy single-pixel jitter. This dithering <em>is</em> the
+        "cracked/weathered" read; resist adding a separate darker crack line on top of it.</p>
+    </li>
+  </ol>
+
+  <h2>Part 3 — Diffuse moss</h2>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#4B692F"></span><code>#4B692F</code> moss, main tone</span>
+    <span class="chip"><span class="sw" style="background:#6ABE30"></span><code>#6ABE30</code> moss, sparse highlight</span>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <p>Pick 2–3 moss centers, spread apart, each spanning roughly 15–25px across
+        multiple stones and the gaps between them — not confined to a single joint.</p>
+    </li>
+    <li>
+      <p>Paint moss as a <strong>density gradient, not a hard silhouette</strong>: solid
+        near each center, thinning to scattered individual pixels toward the edge (mostly
+        main tone, with a highlight pixel here and there) until it fades to nothing. The
+        preview's stippled edges show the effect to aim for.</p>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Same restraint as before</span>
+    At 32 texels/m, three moss patches and mottled stones is already a lot of information
+    for 64px. Resist adding more centers or pushing coverage past what the preview shows —
+    it reads as "aged stone" from a few metres away; more starts reading as noise.
+  </div>
+
+  <h2>Part 4 — Final seam &amp; stamp check</h2>
+  <p>
+    With Tiled Mode already on throughout, zoom out and look at the whole tiled canvas
+    once more. Confirm no stone or moss patch got left half-finished at an edge, and that
+    nothing repeats closely enough between adjacent tile copies to look like an obvious
+    stamp. Save (<kbd>Cmd</kbd>+<kbd>S</kbd>).
+  </p>
+
+  <h2>Part 5 — Re-export over the same file</h2>
+  <ol class="steps">
+    <li>
+      <p><strong>File → Export → Export As…</strong>:</p>
+      <ul>
+        <li><em>Output File</em>: <code>assets/textures/walls/wall_stone.png</code> — the
+          same path v1 exported to.</li>
+        <li><em>Resize</em>: <code>100%</code></li>
+        <li><em>Frames</em>: <code>All frames</code></li>
+      </ul>
+      <p>Click <em>Export</em>, overwriting the existing PNG.</p>
+    </li>
+    <li>
+      <p>Confirm the dimensions didn't drift:</p>
+      <pre class="cmd">sips -g pixelWidth -g pixelHeight \
+  boomer-shooter-game/assets/textures/walls/wall_stone.png</pre>
+      <p>Still expecting <code>64 × 64</code>.</p>
+    </li>
+  </ol>
+
+  <h2>Part 6 — Let Godot reimport (no settings to re-set)</h2>
+  <p>
+    Same path and dimensions, so <code>wall_stone.png.import</code> already has the right
+    settings from v1 — nothing to revisit in the Import dock.
+  </p>
+  <ol class="steps">
+    <li>Switch to Godot. It reimports the changed file automatically on focus.</li>
+    <li>
+      <p>Optional sanity check, from the repo root:</p>
+      <pre class="cmd">grep -E "compress/mode|mipmaps/generate|detect_3d" \
+  boomer-shooter-game/assets/textures/walls/wall_stone.png.import</pre>
+      <p>Still expecting <code>compress/mode=0</code>, <code>mipmaps/generate=true</code>,
+        <code>detect_3d/compress_to=0</code>.</p>
+    </li>
+  </ol>
+
+  <h2>Part 7 — Verify in game</h2>
+  <ol class="steps">
+    <li>
+      <p>Run the project (<kbd>F5</kbd>). Walk past a few walls and check:</p>
+      <table>
+        <tr><th>Check</th><th>What you should see</th></tr>
+        <tr><td>Reads as cobblestone</td><td>Irregular stones, not a rectangular brick grid</td></tr>
+        <tr><td>Weathered, not noisy</td><td>Mottling and moss read as texture from a few steps back, not visual static</td></tr>
+        <tr><td>No seam break</td><td>Walking along a long wall (e.g. <code>StartWallSouth</code>), the tile repeat shows no visible break</td></tr>
+        <tr><td>Still crisp</td><td>Hard pixel edges, same as v1 — if this changed, the reimport in Part 6 didn't pick up the settings</td></tr>
+      </table>
+    </li>
+    <li>
+      <p>Run the tests (regression check only — no script touches wall materials):</p>
+      <pre class="cmd">godot --headless --path boomer-shooter-game \
+  -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit</pre>
+      <p>232/232 expected, same baseline as v1.</p>
+    </li>
+  </ol>
+
+  <h2>What changed when you're done</h2>
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>assets/textures/walls/wall_stone.aseprite</code></td><td>Same file — content fully redrawn as irregular mottled cobblestone with diffuse moss</td></tr>
+    <tr><td><code>assets/textures/walls/wall_stone.png</code></td><td>Re-exported over the same path, still 64×64</td></tr>
+    <tr><td><code>assets/textures/walls/wall_stone.png.import</code></td><td>Unchanged — same settings carry over automatically</td></tr>
+    <tr><td><code>scenes/levels/level_01.tscn</code></td><td>Not touched</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/draw-wall-texture-v2-cobblestone-and-moss-in-aseprite.html</code>,
+    annotate, then the agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

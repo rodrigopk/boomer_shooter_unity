@@ -6,6 +6,18 @@
 [ext_resource type="Texture2D" uid="uid://ddspotnn0unia" path="res://assets/ui/viewmodel/wand_body.png" id="4_4ed8p"]
 [ext_resource type="Texture2D" uid="uid://8xfxjipi3b3j" path="res://assets/ui/viewmodel/wand_ember.png" id="5_rnyu1"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ed8p"]
+bg_color = Color(0.32156864, 0.29411766, 0.14117648, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.13333334, 0.1254902, 0.20392157, 1)
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rnyu1"]
+bg_color = Color(0.8745098, 0.44313726, 0.14901961, 1)
+
 [node name="Hud" type="CanvasLayer" unique_id=107280949]
 script = ExtResource("1_kw0id")
 
@@ -104,15 +116,18 @@ horizontal_alignment = 2
 
 [node name="BagCooldownBar" type="ProgressBar" parent="Control" unique_id=654380033]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = -1
+anchor_left = 1.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -2.0
-offset_top = -27.0
-offset_right = 2.0
-grow_horizontal = 2
+offset_left = -150.0
+offset_top = -98.0
+offset_right = -10.0
+offset_bottom = -85.0
+grow_horizontal = 0
 grow_vertical = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_4ed8p")
+theme_override_styles/fill = SubResource("StyleBoxFlat_rnyu1")
 step = 1.0
 show_percentage = false

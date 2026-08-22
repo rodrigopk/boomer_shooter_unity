@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fix — Reposition &amp; Restyle the Bag Cooldown Bar</title>
+  <link rel="stylesheet" href="_theme.css">
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Fix — Reposition &amp; Restyle the Bag Cooldown Bar</h1>
+    <p class="meta">Godot 4.x editor task · est. 5 min · macOS · bugfix, no ADR</p>
+  </header>
+
+  <p>
+    What looked like a stray "shadow" under the wand in a recent screenshot is actually
+    <code>Control/BagCooldownBar</code> in <code>HUD.tscn</code> — the bag-of-holding
+    draw-cooldown gauge from
+    <a href="wand-bag-editor-wiring.html">the wand/bag wiring tutorial</a>. That tutorial's
+    Part&nbsp;C only said "a thin bar above <code>ChargesLabel</code>," with no anchor or fill
+    spec — it was wired up as a narrow <strong>vertical</strong> rect dead-center at the
+    bottom of the screen. That position matched the wand back when it was a centered
+    procedural shaft; the drawn-sprite pass moved the wand off-center and left the bar
+    behind, unstyled, reading as a grey smudge.
+  </p>
+
+  <div class="callout">
+    <span class="label">The fix</span>
+    Turn it into a proper <strong>horizontal</strong> bar, move it above the wand name
+    (<code>WandNameLabel</code>, the "Firebolt" text), and give it real colors so it reads
+    as a charge meter instead of a shadow. No script changes — <code>hud.gd</code> already
+    drives <code>.value</code> correctly; this is layout + styling only.
+  </div>
+
+  <!-- ─────────────────────────────── PART A ─────────────────────────────── -->
+  <h2>Part A — Reposition as a horizontal bar</h2>
+  <p>
+    Open <code>res://scenes/ui/HUD.tscn</code> and select
+    <code>Control/BagCooldownBar</code> in the Scene panel.
+  </p>
+  <ol class="steps">
+    <li>In the Inspector, open <strong>Layout → Anchors Preset</strong> and choose
+      <strong>Custom</strong> (or just edit the fields directly — Godot switches to Custom
+      automatically once you do).</li>
+    <li>Set <strong>Anchor</strong> Left / Top / Right / Bottom all to <code>1.0</code>
+      (pins to the bottom-right corner, matching <code>WandNameLabel</code> and
+      <code>ChargesLabel</code>).</li>
+    <li>Set <strong>Offset</strong>: Left = <code>-150</code>, Top = <code>-78</code>,
+      Right = <code>-10</code>, Bottom = <code>-60</code>. That's a
+      <strong>140 × 18px</strong> bar sitting just above <code>WandNameLabel</code>, sharing
+      its left/right edges.</li>
+    <li>Set <strong>Grow Horizontal</strong> → <em>Left</em> and
+      <strong>Grow Vertical</strong> → <em>Top</em> (the Inspector shows direction words, not
+      the raw enum names — these are the <code>Begin</code> option on each axis) — matches
+      the other two labels in this cluster, so it stays pinned to the corner.</li>
+    <li>Scroll to <strong>Range → Fill Mode</strong> and confirm it's
+      <strong>Begin to End</strong> (the default — it fills left-to-right). It was never
+      wrong, it just had no visible width to show it before.</li>
+  </ol>
+
+  <!-- ─────────────────────────────── PART B ─────────────────────────────── -->
+  <h2>Part B — Style it so it reads as a meter, not a shadow</h2>
+  <p>
+    Colors below are from the project's DawnBringer 32 palette
+    (<code>assets/palettes/dawnbringer_32.gpl</code>) — the orange matches the wand
+    ember/Firebolt glow, the dark outline matches the palette's own near-black
+    (<code>#222034</code>), so it reads as part of the same retro look rather than a
+    one-off color.
+  </p>
+  <ol class="steps">
+    <li>Still on <code>BagCooldownBar</code>, open
+      <strong>Theme Overrides → Styles → Background</strong> → <kbd>New StyleBoxFlat</kbd>.
+      Expand it and set:
+      <ul>
+        <li><strong>Bg Color</strong> → <code>#524B24</code> (dark warm brown).</li>
+        <li><strong>Border Width</strong> (all four) → <code>1</code>.</li>
+        <li><strong>Border Color</strong> → <code>#222034</code>.</li>
+        <li><strong>Corner Radius</strong> — leave at <code>0</code> (sharp corners match
+          the pixel-art look; no other HUD element is rounded).</li>
+      </ul>
+    </li>
+    <li>Open <strong>Theme Overrides → Styles → Fill</strong> → <kbd>New StyleBoxFlat</kbd>.
+      Set:
+      <ul>
+        <li><strong>Bg Color</strong> → <code>#DF7126</code> (the palette orange).</li>
+        <li>Leave <strong>Border Width</strong> at <code>0</code> and
+          <strong>Corner Radius</strong> at <code>0</code>.</li>
+      </ul>
+    </li>
+    <li>Confirm <strong>Show Percentage</strong> is still OFF (it was set this way
+      originally — just a visual gauge, no number).</li>
+    <li>Save: <kbd>Cmd</kbd> + <kbd>S</kbd>.</li>
+  </ol>
+
+  <!-- ─────────────────────────────── VERIFY ─────────────────────────────── -->
+  <h2>Run &amp; verify</h2>
+  <div class="callout warn">
+    <span class="label">Playtest checklist</span>
+    <ol class="steps">
+      <li>Run the main level (<kbd>F5</kbd>). A slim gold-on-dark-brown horizontal bar sits
+        just above the "Firebolt" wand name — no grey smudge at the bottom of the screen.</li>
+      <li>Press <kbd>R</kbd> to swap wands: the bar empties, then fills left-to-right over
+        30&nbsp;s. A full bar means the bag is ready to draw again (<kbd>R</kbd> does
+        nothing on an empty bar).</li>
+      <li>Confirm the bar's position doesn't overlap or crowd <code>WandNameLabel</code> —
+        nudge <strong>Offset Top/Bottom</strong> a few pixels if it looks tight on your
+        window size.</li>
+    </ol>
+  </div>
+
+  <h2>What you changed</h2>
+  <table>
+    <tr><th>Node</th><th>Change</th></tr>
+    <tr><td>scenes/ui/HUD.tscn → Control/BagCooldownBar</td><td>Anchors/offsets: vertical
+      dead-center rect (4×27px) → horizontal rect (140×18px) above
+      <code>WandNameLabel</code>, grow direction set to Begin/Begin. Added Background and
+      Fill <code>StyleBoxFlat</code> theme overrides (dark brown w/ dark border; solid
+      palette orange). No script changes.</td></tr>
+  </table>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/fix-bag-cooldown-bar.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

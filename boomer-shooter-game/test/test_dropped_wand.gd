@@ -63,3 +63,31 @@ func test_tint_is_safe_without_a_wand() -> void:
 	# Both wand and ember_sprite unset — the most degenerate case still must not crash.
 	var dw := _make_dropped(null)
 	assert_true(dw.is_inside_tree(), "a dropped wand with no wand initialises cleanly")
+
+
+func test_hover_offset_zero_at_time_and_phase_zero() -> void:
+	assert_almost_eq(DroppedWandScript.hover_offset(0.0, 0.0, 0.08), 0.0, 0.001,
+		"the hover sits at rest height when time and phase are both zero")
+
+
+func test_hover_offset_peaks_at_quarter_cycle() -> void:
+	var offset: float = DroppedWandScript.hover_offset(PI / 2.0, 0.0, 0.08)
+	assert_almost_eq(offset, 0.08, 0.001,
+		"a quarter cycle in, the hover reaches full amplitude above rest")
+
+
+func test_hover_offset_phase_shift_matches_an_equal_time_advance() -> void:
+	# Phase and time both feed the same sine argument, so shifting one is equivalent to
+	# advancing the other by the same amount — this is what lets each dropped wand start
+	# at a random phase without needing a different formula.
+	var shifted: float = DroppedWandScript.hover_offset(0.0, PI / 2.0, 0.08)
+	var advanced: float = DroppedWandScript.hover_offset(PI / 2.0, 0.0, 0.08)
+	assert_almost_eq(shifted, advanced, 0.001,
+		"phase and time are interchangeable in the sine argument")
+
+
+func test_process_is_safe_without_a_visual_node() -> void:
+	# visual left null (no wrapper node wired); _process must not crash.
+	var dw := _make_dropped(WandScript.make(_spell(), Q.REGULAR, 30))
+	dw._process(0.016)
+	assert_true(dw.is_inside_tree(), "a dropped wand with no visual node keeps ticking safely")

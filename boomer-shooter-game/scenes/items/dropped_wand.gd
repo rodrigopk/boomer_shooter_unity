@@ -11,14 +11,24 @@ var wand: Wand = null
 ## FIFO stamp set by the bag; lower = older. Used for the dropped-wand cap eviction.
 var drop_order: int = 0
 
-## Optional billboard halves, wired in the scene. body_sprite is the wand shaft +
-## charred tip (drawn in full colour, never tinted); ember_sprite is the greyscale
-## glow inside the tip, tinted to the wand's spell color — same split as the
-## first-person viewmodel (ADR-0022 / wand-viewmodel-sprite.md).
-@export var body_sprite: Sprite3D
+## The ember glow, tinted to the wand's spell color (ADR-0022 / wand-viewmodel-sprite.md
+## for the body/ember split's origin). The never-tinted wood/char body needs no script
+## reference — Sprite3D renders itself once wired with a texture, unlike weapon_view.gd's
+## Control, which has to draw both layers manually in _draw().
 @export var ember_sprite: Sprite3D
 
+## Wrapper node holding both sprites, animated to hover in place. Optional so a bare
+## test instance (no scene wiring) stays crash-safe.
+@export var visual: Node3D
+
+## Peak height (world units) and angular speed (radians/sec) of the hover animation.
+@export var hover_amplitude: float = 0.08
+@export var hover_speed: float = 1.5
+
 var _player_in_range: bool = false
+var _hover_time: float = 0.0
+var _hover_phase: float = 0.0
+var _rest_y: float = 0.0
 
 
 func _ready() -> void:
@@ -26,6 +36,17 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	_tint()
+	if visual != null:
+		_rest_y = visual.position.y
+	# Randomised so multiple dropped wands in view don't bob in lockstep.
+	_hover_phase = randf() * TAU
+
+
+func _process(delta: float) -> void:
+	if visual == null:
+		return
+	_hover_time += delta * hover_speed
+	visual.position.y = _rest_y + hover_offset(_hover_time, _hover_phase, hover_amplitude)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -39,6 +60,12 @@ func pick_up() -> void:
 	EventBus.wand_pickup_requested.emit(wand)
 	Log.info("DroppedWand", "Picked up %s" % (wand.display_name() if wand != null else "?"))
 	queue_free()
+
+
+## Pure hover offset, in world units: a sine wave shifted by phase. Static so it can be
+## unit-tested without a node — same pattern as weapon_view.gd's bob_offset().
+static func hover_offset(time: float, phase: float, amplitude: float) -> float:
+	return sin(time + phase) * amplitude
 
 
 func _tint() -> void:

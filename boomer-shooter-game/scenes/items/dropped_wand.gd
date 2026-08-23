@@ -11,8 +11,12 @@ var wand: Wand = null
 ## FIFO stamp set by the bag; lower = older. Used for the dropped-wand cap eviction.
 var drop_order: int = 0
 
-## Optional billboard, wired in the scene; tinted to the wand's spell color.
-@export var sprite: Sprite3D
+## Optional billboard halves, wired in the scene. body_sprite is the wand shaft +
+## charred tip (drawn in full colour, never tinted); ember_sprite is the greyscale
+## glow inside the tip, tinted to the wand's spell color — same split as the
+## first-person viewmodel (ADR-0022 / wand-viewmodel-sprite.md).
+@export var body_sprite: Sprite3D
+@export var ember_sprite: Sprite3D
 
 var _player_in_range: bool = false
 
@@ -38,8 +42,8 @@ func pick_up() -> void:
 
 
 func _tint() -> void:
-	if sprite != null and wand != null and wand.spell != null:
-		sprite.modulate = wand.spell.color
+	if ember_sprite != null and wand != null and wand.spell != null:
+		ember_sprite.modulate = wand.spell.color
 
 
 func _on_body_entered(body: Node3D) -> void:

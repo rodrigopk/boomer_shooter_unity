@@ -3,7 +3,7 @@ extends GutTest
 ## Tests for DroppedWand (ADR-0023): the emitting side of the world pickup flow.
 ## pick_up() hands the carried wand to the bag via EventBus and removes itself; the
 ## bag's receiving side is covered in test_bag_of_holding.gd. _tint must be a safe
-## no-op when its optional sprite/wand are unset.
+## no-op when its optional ember_sprite/wand are unset.
 
 const DroppedWandScript = preload("res://scenes/items/dropped_wand.gd")
 const BagScript = preload("res://scenes/player/bag_of_holding.gd")
@@ -54,12 +54,12 @@ func test_pick_up_requests_equip_and_frees_itself() -> void:
 
 
 func test_tint_is_safe_without_a_sprite() -> void:
-	# sprite left null (no billboard wired); _ready calls _tint() — must not crash.
+	# ember_sprite left null (no billboard wired); _ready calls _tint() — must not crash.
 	var dw := _make_dropped(WandScript.make(_spell(), Q.REGULAR, 30))
 	assert_true(dw.is_inside_tree(), "a dropped wand with no sprite initialises cleanly")
 
 
 func test_tint_is_safe_without_a_wand() -> void:
-	# Both wand and sprite unset — the most degenerate case still must not crash.
+	# Both wand and ember_sprite unset — the most degenerate case still must not crash.
 	var dw := _make_dropped(null)
 	assert_true(dw.is_inside_tree(), "a dropped wand with no wand initialises cleanly")

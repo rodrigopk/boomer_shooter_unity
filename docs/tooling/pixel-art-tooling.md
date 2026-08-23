@@ -223,7 +223,7 @@ development-only — remove it later and imported animations keep working.
 It shells out to the **Aseprite CLI binary**, so it hard-requires an Aseprite install.
 That is the practical lock-in behind the recommendation above.
 
-Seven things that will look broken if you skip them:
+Eight things that will look broken if you skip them:
 
 1. **VRAM compression.** `import_etc2_astc=true` is set project-wide. ETC2/ASTC blur hard
    pixel edges into mush. Set every pixel-art texture's import **Compress → Mode =
@@ -269,6 +269,15 @@ Seven things that will look broken if you skip them:
    is unaffected, so a floor and its matching ceiling can share one `uv1_scale` and one
    material. Don't carry over a wall's `(width/2, height/2, 1)` formula for a floor/ceiling
    without re-deriving which physical dimension maps to which slot.
+8. **Two `Sprite3D` billboards meant to overlay as one object get no automatic
+   registration.** The HUD's body/ember split (`weapon_view.gd`) draws both textures from
+   one `_draw()` call at one origin, so they're always aligned. A world-space equivalent —
+   e.g. the dropped-wand pickup's `BodySprite` + `EmberSprite` — is two independent
+   `Sprite3D` nodes, each billboarding to face the camera on its own. If their transforms
+   (position, scale, `pixel_size`) don't match exactly, the layers drift apart as the
+   camera moves around them. Duplicating the first sprite node to create the second
+   (rather than adding a fresh node and re-entering the transform by hand) is the reliable
+   way to guarantee the match.
 
 ## Suggested order
 

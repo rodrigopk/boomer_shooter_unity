@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Draw the Dropped-Wand Pickup in Aseprite</title>
+  <link rel="stylesheet" href="_theme.css">
+  <style>
+    /* Local additions: palette swatch chips and the pixel-placement grids. */
+    .ramp { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+    .chip {
+      display: flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 4px;
+      padding: .2rem .5rem; background: var(--panel); font-size: .8rem;
+    }
+    .sw { width: 1.1rem; height: 1.1rem; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; }
+    pre.grid {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .8rem 1rem; overflow-x: auto; line-height: 1.05;
+      font-size: .78rem; letter-spacing: .18em;
+    }
+    pre.cmd {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .7rem .9rem; overflow-x: auto; font-size: .8rem; margin: .6rem 0;
+    }
+    .legend { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+    .legend code { color: var(--ink); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Draw the Dropped-Wand Pickup in Aseprite</h1>
+    <p class="meta">Aseprite 1.3 authoring + Godot 4.6 editor task · est. 45 min · macOS · implements <a href="../plans/dropped-wand-pickup-art.md">the dropped-wand pickup art plan</a></p>
+  </header>
+
+  <p>
+    This is the last placeholder-art pickup in the game — <code>scenes/items/dropped_wand.tscn</code>
+    still shows a 16×16 <code>PlaceholderTexture2D</code>. You'll draw a <strong>64×64</strong>
+    wand on <strong>two layers</strong>, same split as the first-person viewmodel
+    (<code>body</code> never tinted, <code>ember</code> tinted per spell), but posed
+    <strong>floating in the air at a 45° diagonal</strong> instead of standing upright — a
+    <code>Sprite3D</code> billboard can't foreshorten to look like it's lying on the ground, so
+    the "resting" look is baked into the drawing itself, not the node's rotation.
+  </p>
+
+  <div class="callout">
+    <span class="label">What ships with this</span>
+    The script side (<code>dropped_wand.gd</code>) lands <strong>before</strong> you do the
+    scene wiring in Part 7 — by the time you open the Inspector, the
+    <code>DroppedWand</code> node will already show <strong>Body Sprite</strong> and
+    <strong>Ember Sprite</strong> properties instead of the old single <strong>Sprite</strong>.
+  </div>
+
+  <h2>Why 64×64, and why a diagonal</h2>
+
+  <p>
+    <a href="../adr/0028-pixel-art-content-standards.md">ADR-0028</a>'s resolution table
+    doesn't name a "small floor pickup" category, so this size is derived the same way the ADR
+    derived the enemy billboard: at 640×360 / 75° vertical FOV, a ~0.5m object is ~29px tall at
+    4m (first spotted) and ~117px right at the 1.0m interact radius. 64×64 is the smallest
+    canvas that stays crisp at 4m while still accepting some blockiness up close, same trade-off
+    the enemy sprite makes. Full derivation in
+    <a href="../plans/dropped-wand-pickup-art.md">the plan</a>.
+  </p>
+
+  <p>
+    The diagonal solves a different problem: a <em>literal</em> "wand on the floor" would look
+    like it's standing straight up, because billboards always face the camera. Floating at 45°
+    — tip up-right, hilt down-left — reads as "hovering magic item" from any angle instead.
+  </p>
+
+  <h2>Part 0 — Set up the file</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Create the folder:</p>
+      <pre class="cmd">mkdir -p boomer-shooter-game/assets/textures/props</pre>
+    </li>
+    <li>
+      <p>
+        In Aseprite: <strong>File → New…</strong> (<kbd>Cmd</kbd>+<kbd>N</kbd>). In the
+        <em>New Sprite</em> dialog set <em>Width</em> = <code>64</code>,
+        <em>Height</em> = <code>64</code>, <em>Color Mode</em> = <code>RGBA</code>,
+        <em>Background</em> = <code>Transparent</code>. Click <em>OK</em>.
+      </p>
+    </li>
+    <li>
+      <p>
+        Load the project palette: in the <em>Palette</em> panel, click the folder icon →
+        <em>Load Palette</em>, and pick the committed file:
+      </p>
+      <pre class="cmd">boomer-shooter-game/assets/palettes/dawnbringer_32.gpl</pre>
+    </li>
+    <li>
+      <p>
+        Turn on the pixel grid so you can count: <strong>View → Show → Pixel Grid</strong>.
+      </p>
+    </li>
+    <li>
+      <p>
+        <strong>Create the two layers.</strong> Rename the default layer <code>body</code>.
+        Then <strong>Layer → New → New Layer</strong> and rename that one <code>ember</code>,
+        making sure it sits <strong>above</strong> <code>body</code> in the list — you'll export
+        each one by name in Part 5.
+      </p>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Why layers, not two files</span>
+    Two separate 64×64 files would drift: nudge the ember in one and it no longer lines up with
+    the shaft in the other. Layers share one canvas, so registration is free.
+  </div>
+
+  <h2>Part 1 — Block in the composition</h2>
+
+  <p>
+    Work coarse first. In the grid below <strong>each character is a 4×4 pixel block</strong> of
+    the 64×64 canvas, so the grid is 16×16 blocks. This is the shape to rough in — hilt at
+    bottom-left, tip at top-right, with clear padding on every side so it reads as floating in
+    open space rather than touching the canvas edge (unlike the viewmodel wand, which
+    deliberately runs off-canvas — this one doesn't):
+  </p>
+
+<pre class="grid">................
+..............e.
+.............ke.
+............k...
+...........k....
+..........b.....
+.........b......
+........b.......
+.......b........
+......b.........
+.....b..........
+....b...........
+...b............
+..b.............
+................
+................</pre>
+
+  <p class="legend">
+    <code>b</code> wood shaft · <code>k</code> charred tip — <strong>body layer</strong> ·
+    <code>e</code> ember glow — <strong>ember layer</strong>
+  </p>
+
+  <div class="callout">
+    <span class="label">Add a pommel</span>
+    Because this wand floats fully in view instead of running off-canvas, the hilt end needs a
+    small rounded cap (a pommel knob) rather than just stopping — a bare cut-off stick reads as
+    an error, not a design choice. A few pixels wider than the shaft, centred where the diagonal
+    begins (roughly block row 13, column 2 above).
+  </div>
+
+  <h2>Part 2 — The diagonal shaft</h2>
+
+  <p>
+    This diagonal is simpler than the viewmodel wand's: that one moved 1 pixel right for every
+    <strong>2</strong> pixels down (a shallow angle to fit a tall HUD canvas). This one is a true
+    <strong>45°</strong> — 1 pixel right for every 1 pixel down — which is the cleanest diagonal
+    a computer screen can draw: every row shifts exactly one column, no jagged "staircase" risk
+    at all.
+  </p>
+
+  <p>
+    The shaft is <strong>5 px wide</strong>. Full resolution, 1 character = 1 pixel, each row
+    shifted one column left of the row above it:
+  </p>
+
+<pre class="grid">.......#=+-#........
+......#=+-#.........
+.....#=+-#..........
+....#=+-#...........
+...#=+-#............
+..#=+-#.............
+.#=+-#..............
+#=+-#...............</pre>
+
+  <p class="legend">
+    Across the shaft's width: <code>#</code> outline · <code>=</code> lit edge (light from
+    upper-left) · <code>+</code> mid · <code>-</code> shadow · <code>#</code> outline.
+  </p>
+
+  <h3>Wood colours (DB32) — same ramp as the door and the viewmodel wand</h3>
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#222034"></span><code>#222034</code> outline</span>
+    <span class="chip"><span class="sw" style="background:#45283c"></span><code>#45283c</code> shadow</span>
+    <span class="chip"><span class="sw" style="background:#663931"></span><code>#663931</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#8f563b"></span><code>#8f563b</code> lit</span>
+    <span class="chip"><span class="sw" style="background:#d9a066"></span><code>#d9a066</code> highlight</span>
+  </div>
+
+  <p>
+    Reusing this ramp — rather than inventing new wood colours — is what makes the pickup read
+    as "the same wand" as the one in your hand. Draw the full run from the pommel to where the
+    char begins (Part 3), roughly 20–24 px long. Scatter 1–2 single pixels of <code>#45283c</code>
+    as grain; more than that turns to noise at this width.
+  </p>
+
+  <h2>Part 3 — The charred tip</h2>
+
+  <p>
+    Continuing the same diagonal past the plain-wood run, the last stretch chars over —
+    same idea as the viewmodel's burnt tip, compressed into a shorter run since this canvas is
+    a third the size:
+  </p>
+
+  <table>
+    <tr><th>Distance from the very tip</th><th>Colour</th><th>Role</th></tr>
+    <tr><td>0–3 px</td><td><code>#222034</code></td><td>solid char — no outline here, the burnt end is eaten away, not cut</td></tr>
+    <tr><td>4–7 px</td><td><code>#45283c</code></td><td>scorch, streaked over the outline</td></tr>
+    <tr><td>8–12 px</td><td><code>#663931</code> / <code>#45283c</code></td><td>scorch fading into ordinary wood mid/shadow</td></tr>
+  </table>
+
+  <p>Keep the char zone still on the <code>body</code> layer — nothing here is tinted.</p>
+
+  <h2>Part 4 — The ember</h2>
+
+  <div class="callout warn">
+    <span class="label">Switch layers first</span>
+    Select <code>ember</code> in the <em>Layers</em> panel. Anything drawn on <code>body</code>
+    is never tinted; anything on <code>ember</code> always is. This is the single easiest
+    mistake to make.
+  </div>
+
+  <p>
+    <strong>Draw the ember in greyscale, biased near-white</strong> — same rule as the viewmodel.
+    At runtime <code>ember_sprite.modulate = wand.spell.color</code> <strong>multiplies</strong>
+    each pixel by the spell's colour, so a near-white pixel comes out as the spell colour at
+    full strength; a mid-grey pixel comes out muddy.
+  </p>
+
+  <p>
+    Place the ember cluster inside the last 6 px of char, biased toward the very tip — plus 2–3
+    single spark pixels floating just <em>beyond</em> the char's edge, up and to the right,
+    echoing the sketch Rodrigo gave for this pass:
+  </p>
+
+<pre class="grid">   *
+  /
+ /</pre>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#ffffff"></span><code>#ffffff</code> core</span>
+    <span class="chip"><span class="sw" style="background:#cbdbfc"></span><code>#cbdbfc</code> light</span>
+    <span class="chip"><span class="sw" style="background:#9badb7"></span><code>#9badb7</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#696a6a"></span><code>#696a6a</code> faint edge</span>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Two failure modes that don't announce themselves</span>
+    <ul>
+      <li>A <strong>dark</strong> pixel on this layer can never glow — tinting multiplies, so
+        near-black stays near-black regardless of spell colour.</li>
+      <li>A spark pixel with <strong>no body pixel anywhere near it</strong> reads as a stray
+        speck rather than part of the wand — keep the spark cluster close to the char, not
+        scattered.</li>
+    </ul>
+    Check both after exporting by hiding the <code>body</code> layer and looking at the ember
+    alone.
+  </div>
+
+  <h2>Part 5 — Export two PNGs</h2>
+
+  <p>
+    Save the source first: <strong>File → Save As…</strong> →
+    <code>boomer-shooter-game/assets/textures/props/dropped_wand.aseprite</code>
+    (<a href="../adr/0027-aseprite-as-art-source-and-importer.md">ADR-0027</a> — this is the art
+    source of truth and gets committed alongside the PNGs).
+  </p>
+
+  <ol class="steps">
+    <li>
+      <p><strong>File → Export → Export As…</strong>. In the <em>Export File</em> dialog:</p>
+      <ul>
+        <li><em>Output File</em>: <code>assets/textures/props/dropped_wand_body.png</code></li>
+        <li><em>Resize</em>: <code>100%</code> — <strong>never</strong> anything else</li>
+        <li><em>Layers</em>: <code>body</code> (pick the layer by name, not "Visible layers")</li>
+        <li><em>Frames</em>: <code>All frames</code> (there is only one)</li>
+      </ul>
+      <p>Click <em>Export</em>. Aseprite will show a <strong>Warning</strong> dialog about PNG
+        not supporting layers — click <strong>Yes</strong>, nothing is lost (the layered source
+        stays in the <code>.aseprite</code> file).</p>
+    </li>
+    <li>
+      <p>
+        Repeat: <strong>File → Export → Export As…</strong>, output
+        <code>dropped_wand_ember.png</code>, <em>Layers</em> = <code>ember</code>.
+      </p>
+    </li>
+    <li>
+      <p>Sanity-check both files are <strong>64×64</strong>:</p>
+      <pre class="cmd">sips -g pixelWidth -g pixelHeight \
+  boomer-shooter-game/assets/textures/props/dropped_wand_body.png \
+  boomer-shooter-game/assets/textures/props/dropped_wand_ember.png</pre>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">Use the warning dialog as a checkpoint</span>
+    Glance at the <em>Layers</em> dropdown before confirming each export. If it says "Visible
+    layers" instead of a layer name, both layers get flattened into one PNG and the ember can
+    never be tinted separately. Select the layer <strong>by name</strong>, every time.
+  </div>
+
+  <h2>Part 6 — Import and verify settings</h2>
+
+  <ol class="steps">
+    <li>
+      <p>
+        Switch to Godot. It re-scans on focus; both PNGs appear under
+        <code>assets/textures/props/</code> in the FileSystem dock.
+      </p>
+    </li>
+    <li>
+      <p>
+        Select <code>dropped_wand_body.png</code>, open the <strong>Import</strong> dock, and
+        set:
+      </p>
+      <table>
+        <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+        <tr><td>Compress → Mode</td><td><code>Lossless</code></td><td>ADR-0028 — VRAM compression blurs hard pixel edges</td></tr>
+        <tr><td>Mipmaps → Generate</td><td><code>on</code></td><td>ADR-0028 — <strong>opposite of the HUD wand's textures.</strong> This is a 3D-world <code>Sprite3D</code>, not a 2D canvas item</td></tr>
+        <tr><td>Detect 3D → Compress To</td><td><code>Disabled</code></td><td>see below</td></tr>
+      </table>
+      <p>Click <strong>Reimport</strong>. Repeat for <code>dropped_wand_ember.png</code>.</p>
+    </li>
+    <li>
+      <p>Verify it stuck, from the repo root:</p>
+      <pre class="cmd">grep -E "compress/mode|mipmaps/generate|detect_3d" \
+  boomer-shooter-game/assets/textures/props/dropped_wand_*.png.import</pre>
+      <p>
+        You want <code>compress/mode=0</code>, <code>mipmaps/generate=true</code> and
+        <code>detect_3d/compress_to=0</code> in both files.
+      </p>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">The Detect 3D trap</span>
+    Godot ships <code>detect_3d/compress_to=1</code> by default, which silently re-imports a
+    texture to <em>lossy VRAM compression</em> the moment it's first used on a 3D node. This
+    texture is going straight onto a <code>Sprite3D</code>, so leaving this at its default will
+    bite the moment you save the scene in Part 7.
+  </div>
+
+  <h2>Part 7 — Wire it up (Godot editor)</h2>
+
+  <p>
+    <code>dropped_wand.gd</code> has already been updated to export <code>body_sprite</code> and
+    <code>ember_sprite</code> instead of a single <code>sprite</code>, and <code>_tint()</code>
+    now only colours <code>ember_sprite</code>. The scene needs a matching second
+    <code>Sprite3D</code>.
+  </p>
+
+  <ol class="steps">
+    <li>Open <code>scenes/items/dropped_wand.tscn</code>.</li>
+    <li>
+      In the <em>Scene</em> panel, select the existing <code>Sprite</code> child (under
+      <code>CollisionShape3D</code>), rename it to <code>BodySprite</code>
+      (double-click the name, or <kbd>F2</kbd>).
+    </li>
+    <li>
+      With <code>BodySprite</code> selected, drag
+      <code>assets/textures/props/dropped_wand_body.png</code> from the FileSystem dock onto its
+      <strong>Texture</strong> property.
+    </li>
+    <li>
+      Right-click <code>BodySprite</code> → <em>Duplicate</em> (<kbd>Cmd</kbd>+<kbd>D</kbd>).
+      This gives you a second <code>Sprite3D</code> with the <strong>identical transform</strong>
+      for free — two independent billboards need to line up pixel-for-pixel, and duplicating is
+      the reliable way to guarantee that (see gotcha 8 in
+      <a href="../tooling/pixel-art-tooling.md">pixel-art-tooling.md</a>). Rename the duplicate
+      <code>EmberSprite</code>.
+    </li>
+    <li>
+      With <code>EmberSprite</code> selected, replace its <strong>Texture</strong> with
+      <code>assets/textures/props/dropped_wand_ember.png</code>. Leave <code>billboard = On</code>
+      and <code>texture_filter = Nearest</code> unchanged on both.
+    </li>
+    <li>
+      Select <code>BodySprite</code> (its transform is shared by the duplicate too, since you
+      haven't touched it since duplicating). Under <em>Transform → Position</em>, set
+      <strong>Y</strong> to <code>0.6</code> (up from <code>0.5</code>) so the wand reads as
+      hovering rather than embedded in the floor — a starting value; nudge it further to taste.
+      Apply the same Y to <code>EmberSprite</code> so they stay aligned.
+    </li>
+    <li>
+      Select the <code>DroppedWand</code> root node. In the <em>Inspector</em>, drag
+      <code>BodySprite</code> onto the <strong>Body Sprite</strong> property and
+      <code>EmberSprite</code> onto the <strong>Ember Sprite</strong> property.
+    </li>
+    <li>Save the scene (<kbd>Cmd</kbd>+<kbd>S</kbd>).</li>
+  </ol>
+
+  <h2>Part 8 — Verify in game</h2>
+
+  <ol class="steps">
+    <li>
+      <p>
+        Run the project (<kbd>F5</kbd>). Drop a wand — switch to a different charged wand with
+        <kbd>R</kbd> — and check, in order:
+      </p>
+      <table>
+        <tr><th>Check</th><th>What you should see</th></tr>
+        <tr><td>Pose</td><td>The wand hovers at a 45° diagonal, tip/ember up-right, not standing upright or embedded in the floor</td></tr>
+        <tr><td>Crispness</td><td>Hard pixel edges. Blurry means the import settings didn't take — go back to Part 6</td></tr>
+        <tr><td>Spell tint</td><td>The ember glows in the dropped wand's spell colour; the wood shaft and char stay brown/black regardless of which spell was dropped</td></tr>
+        <tr><td>Registration</td><td>Body and ember line up with no visible seam or drift as you walk around it (billboard rotation)</td></tr>
+        <tr><td>Pickup still works</td><td>Walk onto it and press <kbd>E</kbd> — it should still equip and disappear exactly as before</td></tr>
+      </table>
+    </li>
+    <li>
+      <p>Run the tests:</p>
+      <pre class="cmd">godot --headless --path boomer-shooter-game \
+  -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit</pre>
+      <p>
+        The <code>--path</code> is required. No new tests are expected — this is a regression
+        check against the 232/232 baseline.
+      </p>
+    </li>
+  </ol>
+
+  <h2>What changed when you're done</h2>
+
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>assets/textures/props/dropped_wand.aseprite</code></td><td>New — 64×64, layers <code>body</code> + <code>ember</code></td></tr>
+    <tr><td><code>assets/textures/props/dropped_wand_body.png</code></td><td>New — wooden shaft + charred tip, floating diagonal pose</td></tr>
+    <tr><td><code>assets/textures/props/dropped_wand_ember.png</code></td><td>New — greyscale ember, transparent elsewhere</td></tr>
+    <tr><td><code>assets/textures/props/dropped_wand_*.png.import</code></td><td>New — Lossless, mipmaps on, Detect 3D disabled</td></tr>
+    <tr><td><code>scenes/items/dropped_wand.tscn</code></td><td><code>Sprite</code> renamed <code>BodySprite</code>, new <code>EmberSprite</code> child, both re-wired, Y nudged to 0.6</td></tr>
+    <tr><td><code>scenes/items/dropped_wand.gd</code></td><td>Landed separately — <code>body_sprite</code>/<code>ember_sprite</code> exports, <code>_tint()</code> targets only the ember</td></tr>
+    <tr><td><code>docs/tooling/pixel-art-tooling.md</code></td><td>Gotcha 8 — matching transforms for overlaid <code>Sprite3D</code> billboards</td></tr>
+  </table>
+
+  <h2>What's next</h2>
+  <p>
+    This closes out the placeholder-art backlog — every pickup, surface, and viewmodel asset
+    in the game now has real drawn art. Any future art pass (a new enemy type, a new spell
+    icon, a second level's palette) starts the same way: a plan, presented via lavish, before
+    any pixels get drawn.
+  </p>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/dropped-wand-pickup-art.html</code>, annotate, then the
+    agent collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

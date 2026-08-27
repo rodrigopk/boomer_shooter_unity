@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dpt2ff1uda0y"
+path="res://.godot/imported/floor_stone.aseprite-70e59ae3b01d41daa64acfe09ff240f8.res"
+
+[deps]
+
+source_file="res://assets/textures/floors/floor_stone.aseprite"
+dest_files=["res://.godot/imported/floor_stone.aseprite-70e59ae3b01d41daa64acfe09ff240f8.res"]
+
+[params]
+

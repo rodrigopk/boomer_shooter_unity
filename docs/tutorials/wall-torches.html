@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial — Draw and Build the Wall Torch</title>
+  <link rel="stylesheet" href="_theme.css">
+  <style>
+    .ramp { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
+    .chip {
+      display: flex; align-items: center; gap: .4rem;
+      border: 1px solid var(--line); border-radius: 4px;
+      padding: .2rem .5rem; background: var(--panel); font-size: .8rem;
+    }
+    .sw { width: 1.1rem; height: 1.1rem; border: 1px solid rgba(0,0,0,.35); border-radius: 2px; }
+    pre.grid {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .8rem 1rem; overflow-x: auto; line-height: 1.05;
+      font-size: .78rem; letter-spacing: .18em;
+    }
+    pre.cmd {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+      padding: .7rem .9rem; overflow-x: auto; font-size: .8rem; margin: .6rem 0;
+    }
+    .legend { font-size: .8rem; color: var(--muted); margin: .4rem 0 0; }
+    .legend code { color: var(--ink); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="doc">
+    <h1>Draw and Build the Wall Torch</h1>
+    <p class="meta">Aseprite 1.3 + Godot 4.6 editor task · est. 2 hr · macOS · implements <a href="../plans/wall-torches.md">the wall-torches plan</a></p>
+  </header>
+
+  <p>
+    You're building the game's first frame-animated sprite: a wall-mounted torch that
+    doubles as a light source and dungeon decoration, replacing the three floating
+    <code>OmniLight3D</code> nodes in level 1. It's <strong>two art pieces on one 64×64
+    canvas</strong> — a hand-drawn static <code>body</code> layer (wand shaft in an iron
+    sconce, reusing the wand's wood colors) and a hand-drawn animated
+    <code>flame</code> layer (tag <code>burn</code>), imported via the
+    <strong>Aseprite Wizard</strong> addon instead of hand-entered frame timing.
+  </p>
+
+  <div class="callout">
+    <span class="label">What ships with this</span>
+    <code>scenes/props/torch.gd</code> and <code>test/test_torch.gd</code> land
+    <strong>before</strong> you open the editor — by the time you build
+    <code>torch.tscn</code> in Part 8, the <code>Torch</code> node type already exists
+    with <strong>Flame Sprite</strong>, <strong>Light</strong>, <strong>Base Energy</strong>,
+    and <strong>Flicker Amplitude</strong> properties ready to wire in the Inspector.
+  </div>
+
+  <h2>Why 64×64, and why upright instead of diagonal</h2>
+
+  <p>
+    Same derivation <a href="dropped-wand-pickup-art.html">the dropped-wand pickup</a>
+    used, since <a href="../adr/0028-pixel-art-content-standards.md">ADR-0028</a>'s
+    resolution table doesn't name a "wall prop" category either: at 640×360 / 75° vertical
+    FOV, the ~235 focal-factor constant puts a ~0.6m object at ~140px tall right up close
+    (the interact-adjacent doorway torches) down to legible-but-blocky at typical corridor
+    viewing distance (6–8m, roughly the torches' own light range). 64×64 is the smallest
+    canvas that stays crisp at that range.
+  </p>
+
+  <p>
+    No diagonal trick this time, unlike the dropped wand — that one floated in open air and
+    needed a baked-in "resting" pose because a billboard can't foreshorten to lie flat.
+    A torch is mounted flush to a vertical wall, so it's drawn as a plain front elevation,
+    upright. That's also why its billboard mode is different (Part 8): <strong>Y-Billboard</strong>
+    instead of full spherical, so it stays vertical as the camera pitches up or down instead
+    of tilting like a floating object would.
+  </p>
+
+  <h2>Part 0 — Install the Aseprite Wizard addon, then verify it before drawing anything real</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Open the project in Godot. Menu bar: <strong>AssetLib</strong> tab → search
+      <strong>"Aseprite Wizard"</strong>. Select the <strong>v9.8.0-4</strong> result
+      (targets Godot 4.x) → <strong>Download</strong> → <strong>Install</strong>.</p>
+    </li>
+    <li>
+      <p><strong>Project → Project Settings → Plugins → Aseprite Wizard → Enable.</strong></p>
+    </li>
+    <li>
+      <p>The Aseprite CLI path is an <strong>editor-wide setting</strong> (applies to every
+      project on this machine, not just this one), and on macOS it defaults to
+      <code>/Applications/Aseprite.app/Contents/MacOS/aseprite</code> automatically — if
+      Aseprite is installed there, <strong>you likely don't need to touch this at all.</strong>
+      Only if the addon can't find it: menu bar → <strong>Project → Tools → Aseprite
+      Wizard → Config…</strong>, and set the command path there.</p>
+    </li>
+    <li>
+      <p>The main import tool lives at menu bar → <strong>Project → Tools → Aseprite
+      Wizard → Spritesheet Wizard Dock…</strong> — this opens a panel docked at the
+      bottom of the editor, not a right-click context menu on the file (there isn't one).
+      Leave it open; you'll use it in the next step and again in Part 7.</p>
+    </li>
+    <li>
+      <p>Animated sprites import by pointing the dock at a source <code>.aseprite</code>
+      file — each Aseprite <em>tag</em> becomes a named Godot animation automatically. To
+      keep a static layer (the wood body) out of an animation import while it shares a
+      canvas with an animated layer, use the dock's <strong>"Exclude layers with name
+      matching pattern:"</strong> field (in the Layers section) — a regex matched via
+      substring search against layer names, passed to Aseprite as
+      <code>--ignore-layer</code>. <strong>Verified this end to end</strong> with a
+      throwaway 2-layer test file before relying on it here: setting the field to a
+      layer's name correctly dropped that layer from the imported animation while the
+      other layer's tagged frames came through intact, confirmed both visually and by
+      inspecting the generated <code>SpriteFrames</code> resource directly. The single
+      <code>torch.aseprite</code> (<code>body</code> + <code>flame</code> layers) approach
+      below is sound — no two-file fallback needed.</p>
+    </li>
+  </ol>
+
+  <h2>Part 1 — Set up the file</h2>
+
+  <ol class="steps">
+    <li>
+      <p>
+        In Aseprite: <strong>File → New…</strong> (<kbd>Cmd</kbd>+<kbd>N</kbd>). Set
+        <em>Width</em> = <code>64</code>, <em>Height</em> = <code>64</code>,
+        <em>Color Mode</em> = <code>RGBA</code>, <em>Background</em> = <code>Transparent</code>.
+      </p>
+    </li>
+    <li>
+      <p>
+        Load the project palette: <em>Palette</em> panel → folder icon →
+        <em>Load Palette</em> →
+        <code>boomer-shooter-game/assets/palettes/dawnbringer_32.gpl</code>.
+      </p>
+    </li>
+    <li><p>Turn on <strong>View → Show → Pixel Grid</strong>.</p></li>
+    <li>
+      <p>
+        <strong>Create two layers.</strong> Rename the default layer <code>body</code>.
+        <strong>Layer → New → New Layer</strong>, rename it <code>flame</code>, keep it
+        <strong>above</strong> <code>body</code> in the list.
+      </p>
+    </li>
+  </ol>
+
+  <h2>Part 2 — Block in the composition</h2>
+
+  <p>
+    Before the block-out grid below, here's a rendered mockup of where this is headed —
+    built in plain HTML/CSS directly from the colors and placements in Parts 2–5, at the
+    real 64×64 scale (each square below is one pixel, shown at 6× size). Use it as a
+    shading/proportions guide, not literal final pixels — the flame here is a rough
+    placeholder band, not the hand-drawn animation from Part 5.
+  </p>
+
+  <div style="position:relative; width:384px; height:384px; margin:1rem auto; background-color:#fff; background-image:linear-gradient(45deg,#0002 25%,transparent 25%,transparent 75%,#0002 75%),linear-gradient(45deg,#0002 25%,transparent 25%,transparent 75%,#0002 75%); background-size:24px 24px; background-position:0 0,12px 12px; border:1px solid var(--line); border-radius:4px;">
+    <!-- flame (illustrative placeholder, see Part 5) -->
+    <div style="position:absolute; left:132px; top:48px; width:96px; height:24px; background:#ac3232;"></div>
+    <div style="position:absolute; left:150px; top:24px; width:60px; height:24px; background:#df7126;"></div>
+    <div style="position:absolute; left:162px; top:0; width:36px; height:24px; background:#fbf236;"></div>
+    <!-- charred tip -->
+    <div style="position:absolute; left:144px; top:96px; width:72px; height:24px; background:#45283c;"></div>
+    <div style="position:absolute; left:162px; top:96px; width:36px; height:24px; background:#222034;"></div>
+    <div style="position:absolute; left:168px; top:72px; width:24px; height:24px; background:#222034;"></div>
+    <!-- wood shaft, main run -->
+    <div style="position:absolute; left:144px; top:120px; width:6px; height:120px; background:#222034;"></div>
+    <div style="position:absolute; left:150px; top:120px; width:6px; height:120px; background:#d9a066;"></div>
+    <div style="position:absolute; left:156px; top:120px; width:12px; height:120px; background:#8f563b;"></div>
+    <div style="position:absolute; left:168px; top:120px; width:24px; height:120px; background:#663931;"></div>
+    <div style="position:absolute; left:192px; top:120px; width:18px; height:120px; background:#45283c;"></div>
+    <div style="position:absolute; left:210px; top:120px; width:6px; height:120px; background:#222034;"></div>
+    <!-- iron cuff -->
+    <div style="position:absolute; left:120px; top:240px; width:120px; height:24px; background:#595652;"></div>
+    <div style="position:absolute; left:120px; top:240px; width:120px; height:6px; background:#222034;"></div>
+    <div style="position:absolute; left:120px; top:258px; width:120px; height:6px; background:#222034;"></div>
+    <div style="position:absolute; left:120px; top:246px; width:54px; height:6px; background:#847e87;"></div>
+    <div style="position:absolute; left:186px; top:252px; width:54px; height:6px; background:#323c39;"></div>
+    <!-- wood shaft, short reveal below the cuff -->
+    <div style="position:absolute; left:144px; top:264px; width:6px; height:24px; background:#222034;"></div>
+    <div style="position:absolute; left:150px; top:264px; width:6px; height:24px; background:#d9a066;"></div>
+    <div style="position:absolute; left:156px; top:264px; width:12px; height:24px; background:#8f563b;"></div>
+    <div style="position:absolute; left:168px; top:264px; width:24px; height:24px; background:#663931;"></div>
+    <div style="position:absolute; left:192px; top:264px; width:18px; height:24px; background:#45283c;"></div>
+    <div style="position:absolute; left:210px; top:264px; width:6px; height:24px; background:#222034;"></div>
+    <!-- wall-mount bracket plate -->
+    <div style="position:absolute; left:96px; top:288px; width:168px; height:24px; background:#595652;"></div>
+    <div style="position:absolute; left:96px; top:288px; width:168px; height:6px; background:#222034;"></div>
+    <div style="position:absolute; left:102px; top:294px; width:72px; height:6px; background:#847e87;"></div>
+    <div style="position:absolute; left:174px; top:300px; width:84px; height:6px; background:#323c39;"></div>
+    <div style="position:absolute; left:96px; top:312px; width:24px; height:24px; background:#595652;"></div>
+    <div style="position:absolute; left:96px; top:312px; width:12px; height:12px; background:#847e87;"></div>
+    <div style="position:absolute; left:240px; top:312px; width:24px; height:24px; background:#595652;"></div>
+    <div style="position:absolute; left:252px; top:324px; width:12px; height:12px; background:#323c39;"></div>
+  </div>
+  <p class="legend" style="text-align:center">
+    Bracket + cuff: <code>wall_stone.png</code>'s grey ramp. Shaft: the wand's wood ramp,
+    lit upper-left / shadow lower-right, matching Parts 3–4. Flame: firebolt-family colors
+    from Part 5, roughed in as flat bands here only to show scale and position.
+  </p>
+
+  <p>
+    Coarse pass first. Each character below is a <strong>4×4 pixel block</strong> of the
+    64×64 canvas (16×16 blocks). This leaves the top 3 rows empty — that headroom is where
+    the flame layer will rise into in Part 5, so don't fill it in on <code>body</code>:
+  </p>
+
+<pre class="grid">................
+................
+................
+.......k........
+......kkk.......
+......www.......
+......www.......
+......www.......
+......www.......
+......www.......
+.....iiiii......
+......www.......
+....iiiiiii.....
+....i.....i.....
+................
+................</pre>
+
+  <p class="legend">
+    <code>w</code> wood shaft · <code>k</code> charred tip — draw both on
+    <strong>body</strong> · <code>i</code> iron cuff + wall-mount bracket — also
+    <strong>body</strong>, different colour ramp
+  </p>
+
+  <div class="callout">
+    <span class="label">Reading the shape</span>
+    Wood shaft rising from an iron ring (row 10) that's welded to a small wall-mount
+    plate (rows 12–13, the two <code>i.....i</code> gaps read as bolt holes). The shaft
+    pokes a little further out the top of the ring before charring — that's where the
+    flame will sit in Part 5.
+  </div>
+
+  <h2>Part 3 — The iron cuff and bracket</h2>
+
+  <p>
+    Select the <code>body</code> layer (everything in this tutorial except Part 5 lives on
+    it). Paint the <code>i</code> blocks from Part 2 using the same grey-stone ramp as
+    <code>wall_stone.png</code> — reusing it here (rather than inventing a separate "iron"
+    ramp) is what makes the bracket read as forged from the same dungeon stone as the
+    walls it's mounted to:
+  </p>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#222034"></span><code>#222034</code> outline</span>
+    <span class="chip"><span class="sw" style="background:#323c39"></span><code>#323c39</code> shadow</span>
+    <span class="chip"><span class="sw" style="background:#595652"></span><code>#595652</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#696a6a"></span><code>#696a6a</code> lit</span>
+    <span class="chip"><span class="sw" style="background:#847e87"></span><code>#847e87</code> highlight</span>
+  </div>
+
+  <p>
+    Keep the cuff (row 10) tight around the shaft — a couple pixels wider on each side,
+    not a full block wider — so it reads as gripping the wood rather than floating around
+    it. The bracket plate (rows 12–13) can be flat and blocky; it's meant to look like
+    plain forged ironwork, not another focal point.
+  </p>
+
+  <h2>Part 4 — The wood shaft and charred tip</h2>
+
+  <p>
+    Same wood ramp as the wand — reusing it, rather than inventing new wood colours, is
+    what makes the torch read as "the wand, mounted on the wall" per Rodrigo's
+    "wand-in-sconce" call:
+  </p>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#222034"></span><code>#222034</code> outline</span>
+    <span class="chip"><span class="sw" style="background:#45283c"></span><code>#45283c</code> shadow</span>
+    <span class="chip"><span class="sw" style="background:#663931"></span><code>#663931</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#8f563b"></span><code>#8f563b</code> lit</span>
+    <span class="chip"><span class="sw" style="background:#d9a066"></span><code>#d9a066</code> highlight</span>
+  </div>
+
+  <p>
+    Fill the shaft (rows 5–9 and the short reveal at row 11) with this ramp, light from
+    the upper-left same as the dropped-wand pickup. At the top (row 3–4), char it over with
+    <code>#222034</code> solid at the very tip and <code>#45283c</code> streaked below it —
+    same "eaten away, not cut" treatment as the dropped wand's burnt end, just shorter since
+    the flame layer covers most of what would otherwise be char detail.
+  </p>
+
+  <h2>Part 5 — The flame</h2>
+
+  <p>
+    Switch to the <code>flame</code> layer and draw the animation frames by hand — the
+    confirmed AI trial (Retro Diffusion / PixelLab, per
+    <code>docs/tooling/pixel-art-tooling.md</code>) didn't produce usable output for this
+    asset, so this pass is hand-drawn, same as every other art asset in the project so
+    far. There's no fixed frame count to hit — 8 frames works fine (more than the 4–6
+    originally estimated, and that's fine; more frames just means smoother motion at a
+    small extra cost re-importing).
+  </p>
+
+  <p>Drawing tips, still worth following even without the AI step:</p>
+  <ul>
+    <li>Anchor the flame's base over the shaft's char tip (row 4 in the Part 2 grid) on
+    every frame — registration matters more than any single frame's shape.</li>
+    <li>Keep clear of the bracket/cuff area (rows 10–13) — the flame should read as
+    separate from the ironwork, not overlapping it.</li>
+    <li>Stick to DawnBringer-32, warm end. Reference colors used in the mockup above:</li>
+  </ul>
+
+  <div class="ramp">
+    <span class="chip"><span class="sw" style="background:#ac3232"></span><code>#ac3232</code> base</span>
+    <span class="chip"><span class="sw" style="background:#df7126"></span><code>#df7126</code> core (closest DB32 match to firebolt's <code>#FF8019</code>)</span>
+    <span class="chip"><span class="sw" style="background:#d9a066"></span><code>#d9a066</code> mid</span>
+    <span class="chip"><span class="sw" style="background:#fbf236"></span><code>#fbf236</code> hot tip</span>
+  </div>
+
+  <h3>Tagging — what it does and why you need it</h3>
+
+  <p>
+    A frame with no tag imports as a single animation named <code>default</code>
+    containing every frame in the file — exactly what Part 0's spike showed when its test
+    file had no tag. A <strong>tag</strong> is what tells the Aseprite Wizard "these
+    specific frames are one named animation" — it's the mechanism that turns a range of
+    frames into <code>burn</code> specifically, with its own loop/direction settings,
+    rather than one undifferentiated blob.
+  </p>
+
+  <ol class="steps">
+    <li>
+      <p>In the Timeline, select all of your <code>flame</code> frames' headers (click the
+      first, shift-click the last).</p>
+    </li>
+    <li>
+      <p>Right-click the selection → <strong>New Tag</strong> (older Aseprite versions:
+      <strong>Frame menu → Frame Tag Properties</strong>). Name it <code>burn</code>.</p>
+    </li>
+    <li>
+      <div class="callout warn">
+        <span class="label">Verified gotcha: Aseprite's tag default doesn't loop</span>
+        Confirmed by inspecting the exported tag data directly: a freshly created tag's
+        <strong>Repeat</strong> field defaults to <code>1</code> (play once), not infinite.
+        The Aseprite Wizard reads that value literally — any repeat count other than
+        "infinite" forces the imported Godot animation's <strong>Loop</strong> to
+        <code>false</code>, no matter what the project's own loop-default setting is. In
+        the <strong>Tag Properties</strong> dialog for <code>burn</code>, find the
+        <strong>Repeat</strong> field and either uncheck/clear it or set it to infinite
+        (∞) — do <em>not</em> leave it at a specific count. This is the one setting most
+        likely to silently default wrong, so double-check it here <em>and</em> again after
+        import (Part 7) rather than assuming it took.
+      </div>
+    </li>
+    <li><p>Frame duration: 100–120ms each (≈8–10 fps) is lively without being frantic — set
+    per-frame in the Timeline if Aseprite didn't already carry over what you drew at.</p></li>
+  </ol>
+
+  <div class="callout">
+    <span class="label">"How do I export it?" — you don't, not separately</span>
+    Unlike the <code>body</code> layer (Part 6, a plain static PNG via <em>File → Export
+    As</em>), the animated <code>flame</code> layer has no separate export step. Once it's
+    tagged and the file is saved (<kbd>Cmd</kbd>+<kbd>S</kbd>), the Aseprite Wizard reads
+    <code>torch.aseprite</code> directly and generates the sprite sheet + <code>SpriteFrames</code>
+    itself during import (Part 7) — that import step <em>is</em> the export, for this layer.
+  </div>
+
+  <h2>Part 6 — Export the body layer</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Save the source: <strong>File → Save As…</strong> →
+      <code>boomer-shooter-game/assets/textures/props/torch.aseprite</code> — the art
+      source of truth (ADR-0027), committed alongside everything it exports.</p>
+    </li>
+    <li>
+      <p><strong>File → Export → Export As…</strong>: <em>Output File</em> =
+      <code>assets/textures/props/torch_body.png</code>, <em>Resize</em> = <code>100%</code>,
+      <em>Layers</em> = <code>body</code> (by name, not "Visible layers"), <em>Frames</em> =
+      just frame <code>1</code> (<strong>not</strong> "All frames"). The file now has as
+      many frames as your flame animation (8, if you followed Part 5) because frame count
+      is per-file, not per-layer — <code>body</code>'s content is identical on every one of
+      them (a plain new frame duplicates all layers), so exporting "All frames" produces 8
+      redundant copies instead of the single static PNG you actually want. Confirm the
+      layer-loss warning — nothing is lost, the source keeps both layers.</p>
+    </li>
+    <li>
+      <p>Sanity-check the size:</p>
+      <pre class="cmd">sips -g pixelWidth -g pixelHeight \
+  boomer-shooter-game/assets/textures/props/torch_body.png</pre>
+    </li>
+  </ol>
+
+  <h2>Part 7 — Import the flame via Aseprite Wizard</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Switch to Godot; it re-scans on focus. Open the <strong>Spritesheet Wizard
+      Dock</strong> (menu bar → <strong>Project → Tools → Aseprite Wizard → Spritesheet
+      Wizard Dock…</strong>, same panel from Part 0).</p>
+    </li>
+    <li>
+      <p>Set <strong>Source File</strong> to <code>torch.aseprite</code>. In
+      <strong>"Exclude layers with name matching pattern:"</strong> type
+      <code>body</code> — this scopes the import to the <code>flame</code> layer's
+      tagged frames, dropping the static wood layer out of the composite (the mechanism
+      confirmed in Part 0).</p>
+    </li>
+    <li>
+      <p>Leave <strong>Split Layers</strong> unchecked (we want one flattened <code>flame</code>
+      output, not per-layer outputs) and <strong>Output Folder</strong> at
+      <code>res://assets/textures/props/</code>, then click <strong>Import</strong>. This
+      produces a <code>SpriteFrames</code> resource (e.g. <code>torch.res</code> or
+      <code>torch_flame.res</code>, next to the source file) plus its backing sheet
+      texture, containing a <code>burn</code> animation built from the flame layer's
+      tagged frames.</p>
+    </li>
+    <li>
+      <p>Open the generated <code>SpriteFrames</code>, select the <code>burn</code>
+      animation, and confirm <strong>Loop</strong> is checked — re-verifying the setting
+      from Part 5 survived the import, since this is the one thing most likely to
+      silently default wrong.</p>
+    </li>
+    <li>
+      <p>Select <code>torch_body.png</code> and the flame sheet texture in turn; in the
+      <strong>Import</strong> dock set:</p>
+      <table>
+        <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+        <tr><td>Compress → Mode</td><td><code>Lossless</code></td><td>ADR-0028 — VRAM compression blurs hard pixel edges</td></tr>
+        <tr><td>Mipmaps → Generate</td><td><code>on</code></td><td>ADR-0028 — this is a 3D-world <code>Sprite3D</code>/<code>AnimatedSprite3D</code>, not a 2D canvas item</td></tr>
+        <tr><td>Detect 3D → Compress To</td><td><code>Disabled</code></td><td>the recurring "Detect 3D" trap — defaults to lossy VRAM compression the moment the texture is used on a 3D node</td></tr>
+      </table>
+      <p>Reimport both. Verify from the repo root:</p>
+      <pre class="cmd">grep -E "compress/mode|mipmaps/generate|detect_3d" \
+  boomer-shooter-game/assets/textures/props/torch_body.png.import \
+  boomer-shooter-game/assets/textures/props/torch_flame*.png.import</pre>
+    </li>
+  </ol>
+
+  <h2>Part 8 — Build <code>torch.tscn</code></h2>
+
+  <ol class="steps">
+    <li>New Scene → root node type <code>Node3D</code>, rename <code>Torch</code>.</li>
+    <li>Attach script <code>scenes/props/torch.gd</code> (already lands with this tutorial).</li>
+    <li>
+      <p>Add child <code>Sprite3D</code>, rename <code>WoodShaft</code>. Assign
+      <strong>Texture</strong> = <code>torch_body.png</code>. Set <strong>Billboard</strong>
+      = <em>Y-Billboard</em> (not the default, and not the full <em>Enabled</em> mode used
+      elsewhere — see "Why upright" above). <strong>Texture Filter</strong> = <em>Nearest</em>.</p>
+    </li>
+    <li>
+      <p>Add child <code>AnimatedSprite3D</code>, rename <code>FlameSprite</code>. Assign
+      <strong>Sprite Frames</strong> = the generated <code>torch_flame</code>
+      <code>SpriteFrames</code>, and set <strong>Animation</strong> to <code>burn</code>.
+      Same <strong>Billboard</strong> = <em>Y-Billboard</em>, <strong>Texture Filter</strong>
+      = <em>Nearest</em>.</p>
+    </li>
+    <li>
+      <div class="callout">
+        <span class="label">You don't need to set Autoplay</span>
+        <code>AnimatedSprite3D</code> does have an <code>autoplay</code> property
+        (confirmed via Godot's own <code>ClassDB</code>), but the editor hides it behind
+        the Inspector's "advanced properties" toggle (the sliders icon next to the
+        property search box) — easy to miss, which is exactly what happened building the
+        reference torch. Rather than rely on finding it, <code>torch.gd</code>'s
+        <code>_ready()</code> calls <code>flame_sprite.play()</code> itself, so setting
+        <strong>Animation</strong> to <code>burn</code> above is all this step needs.
+      </div>
+    </li>
+    <li>
+      <p>Position <code>FlameSprite</code> so its base lines up with <code>WoodShaft</code>'s
+      char tip — nudge <strong>Transform → Position</strong> on both until the flame reads
+      as growing out of the shaft, not floating above or embedded below it.</p>
+    </li>
+    <li>
+      <p>Add child <code>OmniLight3D</code>, rename <code>Light</code>. Set
+      <strong>Light Color</strong> to firebolt orange (<code>#FF8019</code> —
+      <code>Color(1, 0.5, 0.1)</code>), <strong>Shadow Enabled</strong> = off (matches
+      every existing light in the level). Position it roughly at the flame's center.</p>
+    </li>
+    <li>
+      <p>Select the <code>Torch</code> root. In the Inspector, wire <strong>Flame Sprite</strong>
+      → <code>FlameSprite</code> and <strong>Light</strong> → <code>Light</code>. Leave
+      <strong>Base Energy</strong> and <strong>Flicker Amplitude</strong> at their script
+      defaults for now — tuned per-instance in Part 9.</p>
+    </li>
+    <li>Save as <code>scenes/props/torch.tscn</code>.</li>
+  </ol>
+
+  <div class="callout warn">
+    <span class="label">If the light color looks wrong once it's actually lighting a room</span>
+    The plan flagged this as a judgment call, not a fixed spec: the exact firebolt orange
+    might wash the level or blur into an actual firebolt projectile during combat. If it
+    reads that way once torches are placed (Part 9), try a desaturated variant like
+    <code>Color(1, 0.65, 0.35)</code> for the <strong>light only</strong> — leave
+    <code>torch_flame</code>'s texture colors as drawn either way, so the prop still reads
+    as "on fire" up close.
+  </div>
+
+  <h2>Part 9 — Replace the level lights</h2>
+
+  <ol class="steps">
+    <li>Open <code>scenes/levels/level_01.tscn</code>.</li>
+    <li>Delete <code>StartLight</code>, <code>CorridorLight</code>, and
+    <code>SwitchLight</code>. Leave <code>FillLight</code> untouched.</li>
+    <li>
+      <p>Instance <code>torch.tscn</code> six times (drag it from the FileSystem dock into
+      the scene tree) and set each one's <strong>Transform → Position</strong> and the
+      per-instance overrides below — starting points to eyeball and adjust visually, not
+      final numbers:</p>
+      <table>
+        <tr><th>Torch</th><th>Position</th><th>Base Energy</th><th>Omni Range</th><th>Notes</th></tr>
+        <tr><td>A</td><td>(4.0, 2.3, -1.5)</td><td>0.7</td><td>8.0</td><td>Start-chamber side of NE partition, flanking corridor mouth</td></tr>
+        <tr><td>B</td><td>(-4.0, 2.3, -1.5)</td><td>0.7</td><td>8.0</td><td>Start-chamber side of NW partition</td></tr>
+        <tr><td>E</td><td>(4.0, 2.3, -8.75)</td><td>0.7</td><td>8.0</td><td>Switch-chamber side of SE partition, flanking corridor mouth</td></tr>
+        <tr><td>F</td><td>(-4.0, 2.3, -8.75)</td><td>0.7</td><td>8.0</td><td>Switch-chamber side of SW partition</td></tr>
+        <tr><td>C</td><td>(-9.5, 2.3, -14.0)</td><td>0.65</td><td>6.5</td><td>West wall, lighting the ObjectiveSwitch</td></tr>
+        <tr><td>D</td><td>(-3.0, 2.3, -19.5)</td><td>0.65</td><td>6.5</td><td>North wall, lighting the Door/LevelExit approach</td></tr>
+      </table>
+      <p><strong>Omni Range</strong> is set on each instance's <code>Light</code> child, not
+      on the <code>Torch</code> root.</p>
+    </li>
+    <li>
+      <p>Eyeball wall clearance: nudge each torch's offset away from its wall face until
+      the <code>WoodShaft</code>/<code>FlameSprite</code> billboards render fully in front
+      of the wall rather than clipping into it — the plan's placement numbers weren't
+      checked against the sprite's actual rendered width.</p>
+    </li>
+    <li>Save the scene.</li>
+  </ol>
+
+  <h2>Part 10 — Verify in game</h2>
+
+  <ol class="steps">
+    <li>
+      <p>Run the project (<kbd>F5</kbd>), walk the full level 1 loop, and check in order:</p>
+      <table>
+        <tr><th>Check</th><th>What you should see</th></tr>
+        <tr><td>Flame animation</td><td>All 6 torches show a looping flame — no torch freezes on a single frame</td></tr>
+        <tr><td>Billboard orientation</td><td>Torches stay upright as you look up/down; they only rotate to face you horizontally</td></tr>
+        <tr><td>Light mood</td><td>Doorways and the objective/door/exit read clearly lit; chamber dead-ends and open floor away from any torch are visibly darker than before</td></tr>
+        <tr><td>Flicker</td><td>Subtle energy variation, not a strobing/seizure-inducing pulse</td></tr>
+        <tr><td>Crispness</td><td>Hard pixel edges on both layers — blurry means Part 7's import settings didn't take</td></tr>
+        <tr><td>Objective/door/exit flow</td><td>Switch, door, and level exit still work exactly as before — this pass touches lighting only</td></tr>
+      </table>
+    </li>
+    <li>
+      <p>Run the full test suite (the <code>--path</code> flag is required):</p>
+      <pre class="cmd">godot --headless --path boomer-shooter-game \
+  -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit</pre>
+      <p>New <code>test_torch.gd</code> cases pass; everything else has no regression.</p>
+    </li>
+  </ol>
+
+  <h2>What changed when you're done</h2>
+
+  <table>
+    <tr><th>File</th><th>Change</th></tr>
+    <tr><td><code>assets/textures/props/torch.aseprite</code></td><td>New — 64×64, layers <code>body</code> + <code>flame</code></td></tr>
+    <tr><td><code>assets/textures/props/torch_body.png</code></td><td>New — wand-in-sconce, static</td></tr>
+    <tr><td><code>assets/textures/props/torch_flame*.png</code> / <code>SpriteFrames</code></td><td>New — Wizard-generated, tag <code>burn</code>, looping</td></tr>
+    <tr><td><code>assets/textures/props/torch_body.png.import</code> / flame sheet <code>.import</code></td><td>New — Lossless, mipmaps on, Detect 3D disabled</td></tr>
+    <tr><td><code>scenes/props/torch.tscn</code></td><td>New — <code>WoodShaft</code> + <code>FlameSprite</code> + <code>Light</code>, Y-Billboard</td></tr>
+    <tr><td><code>scenes/levels/level_01.tscn</code></td><td>3 <code>OmniLight3D</code>s removed, 6 <code>torch.tscn</code> instances added</td></tr>
+    <tr><td><code>scenes/props/torch.gd</code> / <code>test/test_torch.gd</code></td><td>Landed separately — flicker logic and its tests</td></tr>
+    <tr><td><code>docs/DEV_SETUP.md</code></td><td>§9 — Aseprite Wizard install and CLI path config</td></tr>
+  </table>
+
+  <h2>What's next</h2>
+  <p>
+    This is the template for every future animated prop or enemy: a hand-drawn static
+    layer plus an AI-trial-or-hand-drawn animated layer on one canvas, tagged in Aseprite
+    and imported via the Wizard rather than hand-entered frame timing. The next animation
+    pass (an enemy's walk/attack cycle, say) starts the same way — a plan, presented via
+    lavish, before any pixels or frames get made.
+  </p>
+
+  <footer class="doc">
+    Generated as a Lavish-AXI tutorial. To give feedback, run
+    <code>lavish-axi docs/tutorials/wall-torches.html</code>, annotate, then the agent
+    collects it with <code>lavish-axi poll</code>.
+  </footer>
+</main>
+</body>
+</html>

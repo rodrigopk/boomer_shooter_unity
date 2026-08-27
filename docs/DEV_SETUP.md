@@ -156,3 +156,40 @@ The agent edits `.gd`/`.tres` files as text, and Godot's built-in script editor 
 If you prefer an external editor, **VS Code** with the **`godot-tools`** extension gives
 GDScript syntax, the language server (LSP), and debugging. Point its Godot path setting
 at your installed Godot binary.
+
+## 9. Aseprite Wizard (animated sprite imports)
+
+Per [ADR-0027](adr/0027-aseprite-as-art-source-and-importer.md), animated sprites are
+authored in Aseprite and imported into `SpriteFrames`/`AnimatedSprite2D`/
+`AnimatedSprite3D` via the **Godot Aseprite Wizard** editor addon — required the first
+time any feature needs a real frame animation (see
+[`plans/wall-torches.md`](plans/wall-torches.md)).
+
+**Install** (editor step):
+1. Open the project in Godot. Menu bar: **AssetLib** tab → search **"Aseprite Wizard"**.
+2. Select the **v9.8.0-4** result (targets Godot 4.x) → **Download** → **Install**.
+3. **Project → Project Settings → Plugins → Aseprite Wizard → Enable.**
+
+**Aseprite CLI path** — this is an **editor-wide setting** (applies to every project on
+this machine, not just this one), and on macOS it defaults to
+`/Applications/Aseprite.app/Contents/MacOS/aseprite` automatically, so no action is
+needed if Aseprite is installed there. If it isn't found: menu bar →
+**Project → Tools → Aseprite Wizard → Config…** and set the command path there.
+
+**Main import tool**: menu bar → **Project → Tools → Aseprite Wizard → Spritesheet
+Wizard Dock…** — a panel docked at the bottom of the editor. There is no right-click
+context-menu entry for this; it's only reachable through that menu.
+
+**Layer scoping**: to import one layer's tagged animation while excluding a static
+sibling layer on the same canvas, use the dock's **"Exclude layers with name matching
+pattern:"** field (set it to the layer name to drop, e.g. `body`) — it's a regex matched
+via substring search against each layer name (confirmed by reading
+`addons/AsepriteWizard/aseprite/aseprite.gd`'s `_get_exception_layers`, which passes
+matches to Aseprite as `--ignore-layer`), so a plain name needs no escaping. The nearby
+**Only include visible layers** checkbox does something different — it only reacts to a
+layer's eye-icon toggle, not its name.
+
+**Verify this works before drawing any real art** — see the spike test in
+[`tutorials/wall-torches.html`](tutorials/wall-torches.html) Part 0. This addon is
+**development-only**: removing it later leaves already-imported `SpriteFrames` working
+(ADR-0027).

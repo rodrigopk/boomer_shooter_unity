@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cm3se2ajboggg"]
+
+[ext_resource type="Script" uid="uid://cdl516odnc245" path="res://scenes/props/torch.gd" id="1_hcmvn"]
+[ext_resource type="Texture2D" uid="uid://dx8xytmsloxv3" path="res://assets/textures/props/torch_body.png" id="2_oappy"]
+[ext_resource type="SpriteFrames" uid="uid://bn1hd7vwhge7" path="res://assets/textures/props/torch.res" id="3_oappy"]
+
+[node name="Torch" type="Node3D" unique_id=1541773408 node_paths=PackedStringArray("light", "flame_sprite")]
+script = ExtResource("1_hcmvn")
+light = NodePath("Light")
+flame_sprite = NodePath("FlameSprite")
+
+[node name="WoodShaft" type="Sprite3D" parent="." unique_id=1445182298]
+billboard = 2
+texture_filter = 0
+texture = ExtResource("2_oappy")
+
+[node name="FlameSprite" type="AnimatedSprite3D" parent="." unique_id=91953347]
+billboard = 2
+texture_filter = 0
+sprite_frames = ExtResource("3_oappy")
+animation = &"burn"
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=596391983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
+light_color = Color(1, 0.5019608, 0.09803922, 1)

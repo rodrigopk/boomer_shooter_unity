@@ -76,6 +76,7 @@ the work it describes.
 | [Week 3 — Level + Systems](plans/week-3-level-and-systems.md) | Implemented |
 | [Week 4 — Close the Loop + Polish](plans/week-4-close-the-loop-and-polish.md) | Implemented |
 | [Window Scaling and Display Mode](plans/window-scaling-and-display-mode.md) | Implemented |
+| [Wall Torches — First Animated Sprite](plans/wall-torches.md) | Implemented |
 
 ## Tooling
 

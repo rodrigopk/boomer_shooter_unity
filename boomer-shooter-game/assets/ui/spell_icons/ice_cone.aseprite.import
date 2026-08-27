@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bny5bs2qeotc0"
+path="res://.godot/imported/ice_cone.aseprite-b6f6578b9b87788aff5de1c3a3fe0b2b.res"
+
+[deps]
+
+source_file="res://assets/ui/spell_icons/ice_cone.aseprite"
+dest_files=["res://.godot/imported/ice_cone.aseprite-b6f6578b9b87788aff5de1c3a3fe0b2b.res"]
+
+[params]
+

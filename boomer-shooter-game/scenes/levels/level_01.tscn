@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://1eh3mc3w2bsd"]
 
 [ext_resource type="PackedScene" uid="uid://dwsr0dkuq0pjr" path="res://scenes/enemies/enemy.tscn" id="1_m802k"]
+[ext_resource type="Script" uid="uid://cdl516odnc245" path="res://scenes/props/torch.gd" id="1_r72dd"]
 [ext_resource type="Resource" uid="uid://b5mpvj32tnd5j" path="res://resources/enemies/ranged_caster.tres" id="2_i2aat"]
 [ext_resource type="Script" uid="uid://dnwyccd1rga80" path="res://scripts/objective_switch.gd" id="3_2djvx"]
 [ext_resource type="Script" uid="uid://ny5y3mrjyvph" path="res://scripts/door.gd" id="4_uvc87"]
@@ -8,6 +9,7 @@
 [ext_resource type="Script" uid="uid://ch2xwh6v0ubn" path="res://scripts/level_exit.gd" id="5_qdh5e"]
 [ext_resource type="Texture2D" uid="uid://cvxnkrx6t5204" path="res://assets/textures/walls/wall_stone.png" id="7_1ey3t"]
 [ext_resource type="Texture2D" uid="uid://dvev7vdw8k4w1" path="res://assets/textures/floors/floor_stone.png" id="7_t0hvh"]
+[ext_resource type="PackedScene" uid="uid://cm3se2ajboggg" path="res://scenes/props/torch.tscn" id="10_ijn0p"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_uvc87"]
 size = Vector3(0.5, 0.5, 0.5)
@@ -62,6 +64,7 @@ uv1_scale = Vector3(2.5, 4, 1)
 texture_filter = 2
 
 [node name="Level01" type="Node3D" unique_id=1161356094]
+script = ExtResource("1_r72dd")
 
 [node name="MeleeEnemy" parent="." unique_id=1846793027 instance=ExtResource("1_m802k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 2)
@@ -197,18 +200,24 @@ transform = Transform3D(7, 0, 0, 0, 5, 0, 0, 0, 0.5, -6.5, 2.5, -8)
 use_collision = true
 material = SubResource("StandardMaterial3D_kfebt")
 
-[node name="StartLight" type="OmniLight3D" parent="." unique_id=1306486689]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 4)
-omni_range = 18.0
-
-[node name="CorridorLight" type="OmniLight3D" parent="." unique_id=1691680970]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -4)
-omni_range = 10.0
-
-[node name="SwitchLight" type="OmniLight3D" parent="." unique_id=306856514]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -14)
-omni_range = 18.0
-
 [node name="FillLight" type="DirectionalLight3D" parent="." unique_id=187365635]
 transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
 light_energy = 0.4
+
+[node name="StartTorchA" parent="." unique_id=1541773408 instance=ExtResource("10_ijn0p")]
+transform = Transform3D(0.8130805, 0, -0.5821514, 0, 1, 0, 0.5821514, 0, 0.8130805, -3.011531, 4.1080713, 0.096351385)
+
+[node name="SwitchTorchA" parent="." unique_id=1809439772 instance=ExtResource("10_ijn0p")]
+transform = Transform3D(0.8130805, 0, -0.5821514, 0, 1, 0, 0.5821514, 0, 0.8130805, -3.011531, 4.1080713, -8.38212)
+
+[node name="SwitchTorchB" parent="." unique_id=1399385715 instance=ExtResource("10_ijn0p")]
+transform = Transform3D(0.8130805, 0, -0.5821514, 0, 1, 0, 0.5821514, 0, 0.8130805, 3.1003153, 4.1080713, -8.38212)
+
+[node name="StartTorchB" parent="." unique_id=1723778619 instance=ExtResource("10_ijn0p")]
+transform = Transform3D(0.8130805, 0, -0.5821514, 0, 1, 0, 0.5821514, 0, 0.8130805, 3.0456703, 4.1080713, 0.096351385)
+
+[node name="CorridorTorchA" parent="." unique_id=1141344493 instance=ExtResource("10_ijn0p")]
+transform = Transform3D(0.8130805, 0, -0.5821514, 0, 1, 0, 0.5821514, 0, 0.8130805, 2.640556, 3.251737, -3.2212982)
+
+[node name="CorridorTorchB" parent="." unique_id=987551639 instance=ExtResource("10_ijn0p")]
+transform = Transform3D(0.8130805, 0, -0.5821514, 0, 1, 0, 0.5821514, 0, 0.8130805, -2.6018038, 3.251737, -3.2212982)

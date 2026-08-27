@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dcfjjw205ubj"
+path="res://.godot/imported/dropped_wand.aseprite-34f6e1cf6462b4919ebbea8b62fd3db5.res"
+
+[deps]
+
+source_file="res://assets/textures/props/dropped_wand.aseprite"
+dest_files=["res://.godot/imported/dropped_wand.aseprite-34f6e1cf6462b4919ebbea8b62fd3db5.res"]
+
+[params]
+

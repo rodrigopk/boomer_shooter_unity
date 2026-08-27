@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://b4ly81ym6v0nt"
+path="res://.godot/imported/torch.aseprite-6aedc0f8e1732a396380908df4ca84cb.res"
+
+[deps]
+
+source_file="res://assets/textures/props/torch.aseprite"
+dest_files=["res://.godot/imported/torch.aseprite-6aedc0f8e1732a396380908df4ca84cb.res"]
+
+[params]
+

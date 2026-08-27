@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cq54p2r6detle"
+path="res://.godot/imported/firebolt.aseprite-d3b8e6706e85aa1f49d60401f8b53fa4.res"
+
+[deps]
+
+source_file="res://assets/ui/spell_icons/firebolt.aseprite"
+dest_files=["res://.godot/imported/firebolt.aseprite-d3b8e6706e85aa1f49d60401f8b53fa4.res"]
+
+[params]
+

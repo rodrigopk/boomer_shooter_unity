@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dw707p8qvj7gp"
+path="res://.godot/imported/door.aseprite-1f26f61c220eb2b9d43a6ceeb4698d87.res"
+
+[deps]
+
+source_file="res://assets/textures/props/door.aseprite"
+dest_files=["res://.godot/imported/door.aseprite-1f26f61c220eb2b9d43a6ceeb4698d87.res"]
+
+[params]
+

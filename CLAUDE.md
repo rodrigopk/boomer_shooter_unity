@@ -9,10 +9,11 @@ A retro first-person "boomer shooter" inspired by **Hexen** and **The Elder Scro
 Arena** — real-time 3D combat with a deliberately low-fidelity, software-rendered look.
 Combat is **projectile- and magic-based (Hexen-style)**, not hitscan.
 
-- **Engine:** Godot 4.x
+- **Engine:** Godot 4.x (currently 4.6, GL Compatibility renderer)
 - **Language:** GDScript (statically typed)
 - **MVP target platform:** macOS only (cross-platform export comes later)
-- **Art:** programmer art / placeholders only for the MVP
+- **Art:** pixel art authored in Aseprite, forced to the DawnBringer 32 palette
+  (ADR-0027, ADR-0028); placeholders remain where no art exists yet
 
 The human is an experienced software engineer but **new to game development**. Explain
 game-specific concepts the first time they come up rather than assuming familiarity.
@@ -21,7 +22,8 @@ game-specific concepts the first time they come up rather than assuming familiar
 of docs to read first and lists every Architecture Decision Record (ADR). It
 points to `docs/GAME_DESIGN.md` (vision), `docs/ARCHITECTURE.md` (technical
 design), `docs/MVP_TIMELINE.md` (the 4-week plan), and `docs/DEV_SETUP.md`
-(macOS setup).
+(macOS setup). The repo-root `README.md` is the human-facing overview; keep it in
+sync when features, controls, setup steps or the repo layout change.
 
 ## Division of labor (most important section)
 
@@ -31,10 +33,11 @@ design), `docs/MVP_TIMELINE.md` (the 4-week plan), and `docs/DEV_SETUP.md`
 - Documentation (`docs/`, `CLAUDE.md`)
 - `project.godot` settings that are safe to edit as text
 
-**The human owns the Godot 3D editor:**
+**The human owns the Godot 3D editor and the art tools:**
 - Wiring nodes together into scenes (`.tscn`)
 - Building level geometry (CSG blockouts, etc.)
 - Visual tuning (lighting, materials, camera placement)
+- Drawing pixel art in Aseprite and importing it (Aseprite Wizard, import settings)
 
 Reason: the agent cannot reliably manipulate Godot's visual editor.
 
@@ -109,9 +112,12 @@ confirmation before implementing.
 - **One responsibility per script.** Keep files short and readable.
 - Document non-obvious game-dev concepts inline with brief comments (the human is new to
   gamedev).
-- **Use `Log.write("message")` instead of `print()`** for any diagnostic output. The
-  `Log` autoload mirrors messages to `boomer-shooter-game/logs/game.log` (gitignored,
-  debug-only) so the agent can read them directly without copy-paste.
+- **Use the `Log` autoload instead of `print()`** for any diagnostic output, with a level
+  and a category tag (ADR-0026): `Log.debug/info/warn/error("Category", "message")`.
+  `Log.write("message")` is a legacy alias (INFO, no category). The `Log` autoload
+  mirrors messages to `boomer-shooter-game/logs/game.log` (gitignored, debug-only,
+  truncated each run) and traces every `EventBus` signal, so the agent can read it
+  directly without copy-paste.
 
 ## Testing (TDD)
 
@@ -120,7 +126,8 @@ Use TDD as a core methodology whenever feasible.
 - Single-responsibility scripts should have **all of their public methods tested**.
 - **Avoid fragile tests** for things that change a lot (e.g. menu UI layout).
 - Framework: **GUT** (Godot Unit Test), run from the command line. See `docs/DEV_SETUP.md`
-  for install and run instructions.
+  for install and run instructions. From `boomer-shooter-game/`:
+  `godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit`
 
 ## How we work
 
@@ -133,21 +140,35 @@ Use TDD as a core methodology whenever feasible.
    without the human explicitly asking. Code edits can be made and tested first;
    committing is a separate, human-triggered step.
 
-**Scope discipline:** no new mechanics after Week 2 (see `docs/MVP_TIMELINE.md`).
-Weeks 3–4 assemble and tune what already works.
+**Scope discipline (post-MVP):** the 4-week MVP is complete; `docs/MVP_TIMELINE.md` is
+now the historical record. The current phase is the **art pass** — replacing placeholders
+with authored pixel art under ADR-0027/ADR-0028.
+- **New mechanics only through an approved plan** in `docs/plans/`. An art, polish or
+  bug-fix task never grows a new mechanic on the side; flag it and propose a plan instead.
+- **Keep the game shippable after every change:** tests green and the full title → play →
+  win/lose → restart loop still working.
+- **One feature or asset per plan,** small enough to finish and verify in one pass.
 
-### Presenting docs & editor tutorials (lavish-axi)
+### Presenting docs & editor tutorials (Claude artifacts)
 
-We present output through **`lavish-axi`** (see `docs/tooling/lavish-axi.md`,
-[ADR-0008](docs/adr/0008-lavish-axi-for-presented-docs-and-tutorials.md)):
+We present output as **Claude artifacts** — private claude.ai pages published with the
+`Artifact` tool, with feedback through comment threads (`ArtifactComments`). See
+`docs/tooling/claude-artifacts.md` and
+[ADR-0029](docs/adr/0029-claude-artifacts-for-presented-docs-and-tutorials.md), which
+supersedes the earlier lavish-axi workflow (ADR-0008):
 
 - **Docs for your review/decision** (plans, design specs, ADRs, comparisons, reports):
-  markdown stays canonical and committed; the agent renders an **ephemeral** HTML artifact
-  into the gitignored `.lavish/`, runs the lavish annotate/poll loop, and folds feedback
-  back into the markdown. Trivial replies stay in the terminal; fall back to markdown when
-  lavish or a browser isn't available.
-- **ADR drafts and plans MUST always be presented via lavish before implementation
-  begins.** After writing the markdown, immediately render it, open it with `lavish-axi`,
-  and poll for feedback. Do not proceed to code until the human has approved via lavish.
+  markdown stays canonical and committed; the agent renders an HTML page into the
+  gitignored `.artifacts/`, publishes it as a private artifact, shares the link, reads the
+  comment threads sent to Claude, and folds feedback back into the markdown (republishing
+  to the same URL). Trivial replies stay in the terminal; fall back to markdown when the
+  `Artifact` tool isn't available.
+- **ADR drafts and plans MUST always be presented as an artifact before implementation
+  begins.** After writing the markdown, immediately render and publish it, give the link,
+  and wait for feedback. Do not proceed to code until the human has approved.
 - **Godot-editor instructions** are authored as **committed self-contained HTML tutorials**
-  in `docs/tutorials/`, using the shared `_theme.css` (no CDN).
+  in `docs/tutorials/`, using the shared `_theme.css` (no CDN). Publish them by converting
+  with `python3 docs/tooling/artifact_page.py docs/tutorials/<name>.html` and publishing
+  the result from `.artifacts/`.
+- Never put secrets or credentials in an artifact, and never change who can see one —
+  sharing is the human's call.

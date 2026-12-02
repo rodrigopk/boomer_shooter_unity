@@ -7,6 +7,7 @@ what to read first and for every architectural decision on record.
 
 | Doc | What it covers |
 |-----|----------------|
+| [../README.md](../README.md) | Project overview, quick start, controls, repo map. |
 | [GAME_DESIGN.md](GAME_DESIGN.md) | The vision — what we're building and why. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Detailed technical design and target folder layout. |
 | [MVP_TIMELINE.md](MVP_TIMELINE.md) | The 4-week MVP plan and scope discipline. |
@@ -48,6 +49,7 @@ on every ADR create or status change.**
 | [0026](adr/0026-leveled-tagged-logging-and-event-bus-tracing.md) | Leveled & tagged logging with EventBus tracing | Accepted | 2026-06-26 |
 | [0027](adr/0027-aseprite-as-art-source-and-importer.md) | Aseprite as the art source format, imported via Aseprite Wizard | Accepted | 2026-08-07 |
 | [0028](adr/0028-pixel-art-content-standards.md) | Pixel-art content standards — palette, resolution budget, import settings | Accepted | 2026-08-07 |
+| [0029](adr/0029-claude-artifacts-for-presented-docs-and-tutorials.md) | Use Claude artifacts for presented docs and editor tutorials (supersedes ADR-0008) | Proposed | 2026-12-02 |
 
 ## Plans
 
@@ -82,10 +84,12 @@ the work it describes.
 
 | Doc | What it covers |
 |-----|----------------|
-| [tooling/lavish-axi.md](tooling/lavish-axi.md) | Presenting docs for review and authoring editor tutorials with `lavish-axi`. |
+| [tooling/claude-artifacts.md](tooling/claude-artifacts.md) | Presenting docs for review and publishing editor tutorials as Claude artifacts. |
+| [tooling/lavish-axi.md](tooling/lavish-axi.md) | *Superseded by claude-artifacts.md* — the old `lavish-axi` workflow, kept for the record. |
 | [tooling/pixel-art-tooling.md](tooling/pixel-art-tooling.md) | Pixel-art & texture tools compared, palette guidance, Godot import gotchas, glossary. |
 
 ## Tutorials
 
 Self-contained Godot-editor tutorials (committed HTML) live in
-[`tutorials/`](tutorials/). See `docs/tooling/lavish-axi.md` for how they're authored.
+[`tutorials/`](tutorials/). See `docs/tooling/claude-artifacts.md` for how they're authored
+and published.

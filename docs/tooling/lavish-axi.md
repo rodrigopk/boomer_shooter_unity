@@ -1,5 +1,10 @@
 # Tooling: Lavish-AXI
 
+> **Superseded.** Presented docs and tutorials now go through Claude artifacts — see
+> [claude-artifacts.md](claude-artifacts.md) and
+> [ADR-0029](../adr/0029-claude-artifacts-for-presented-docs-and-tutorials.md). This page
+> is kept as the record of the old workflow.
+
 `lavish-axi` is the project's presentation layer for documentation meant for human
 review and for Godot-editor tutorials. It is a local CLI that serves an agent-generated
 **self-contained HTML** file in the browser and lets the human annotate elements / text

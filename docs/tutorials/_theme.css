@@ -1,7 +1,7 @@
-/* Lavish-AXI shared theme — self-contained, no external requests.
+/* Shared house theme — self-contained, no external requests.
    Light retro "boomer shooter" vibe: parchment ground, oxblood accent,
-   monospace display. Used by committed tutorials and (inlined) by
-   ephemeral review artifacts. See docs/tooling/lavish-axi.md. */
+   monospace display. Linked by committed tutorials and inlined into
+   published Claude artifacts. See docs/tooling/claude-artifacts.md. */
 :root {
   --bg: #f4ecd8;
   --panel: #fbf6e9;

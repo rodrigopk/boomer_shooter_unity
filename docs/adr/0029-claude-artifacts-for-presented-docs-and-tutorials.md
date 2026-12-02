@@ -1,6 +1,6 @@
 # ADR-0029: Use Claude artifacts for presented docs and editor tutorials (supersedes ADR-0008)
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-02
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0008: Use lavish-axi for presented docs and editor tutorials
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0029
 - **Date:** 2026-06-04
 
 ## Context

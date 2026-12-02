@@ -28,7 +28,7 @@ on every ADR create or status change.**
 | [0005](adr/0005-godot-4x-and-statically-typed-gdscript.md) | Godot 4.x with statically-typed GDScript | Accepted | 2026-06-04 |
 | [0006](adr/0006-macos-only-mvp-target.md) | Target macOS only for the MVP | Accepted | 2026-06-04 |
 | [0007](adr/0007-gut-for-testing.md) | Use GUT for testing, run from the command line | Accepted | 2026-06-04 |
-| [0008](adr/0008-lavish-axi-for-presented-docs-and-tutorials.md) | Use lavish-axi for presented docs and editor tutorials | Accepted | 2026-06-04 |
+| [0008](adr/0008-lavish-axi-for-presented-docs-and-tutorials.md) | Use lavish-axi for presented docs and editor tutorials | Superseded by ADR-0029 | 2026-06-04 |
 | [0009](adr/0009-window-scaling-and-fullscreen-debug-windowed.md) | Window scaling + fullscreen-release / windowed-debug | Accepted | 2026-06-06 |
 | [0010](adr/0010-collision-layers-friendly-fire.md) | Collision layers for friendly-fire prevention | Accepted | 2026-06-06 |
 | [0011](adr/0011-player-hp-authority-game-state-and-health-component.md) | Player HP authority — game_state and health component | Accepted | 2026-06-06 |
@@ -49,7 +49,7 @@ on every ADR create or status change.**
 | [0026](adr/0026-leveled-tagged-logging-and-event-bus-tracing.md) | Leveled & tagged logging with EventBus tracing | Accepted | 2026-06-26 |
 | [0027](adr/0027-aseprite-as-art-source-and-importer.md) | Aseprite as the art source format, imported via Aseprite Wizard | Accepted | 2026-08-07 |
 | [0028](adr/0028-pixel-art-content-standards.md) | Pixel-art content standards — palette, resolution budget, import settings | Accepted | 2026-08-07 |
-| [0029](adr/0029-claude-artifacts-for-presented-docs-and-tutorials.md) | Use Claude artifacts for presented docs and editor tutorials (supersedes ADR-0008) | Proposed | 2026-12-02 |
+| [0029](adr/0029-claude-artifacts-for-presented-docs-and-tutorials.md) | Use Claude artifacts for presented docs and editor tutorials (supersedes ADR-0008) | Accepted | 2026-12-02 |
 
 ## Plans
 

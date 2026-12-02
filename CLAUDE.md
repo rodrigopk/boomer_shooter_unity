@@ -33,16 +33,25 @@ sync when features, controls, setup steps or the repo layout change.
 - Documentation (`docs/`, `CLAUDE.md`)
 - `project.godot` settings that are safe to edit as text
 
-**The human owns the Godot 3D editor and the art tools:**
+**The human owns Godot editor work by default and continues to own the art tools:**
 - Wiring nodes together into scenes (`.tscn`)
 - Building level geometry (CSG blockouts, etc.)
 - Visual tuning (lighting, materials, camera placement)
 - Drawing pixel art in Aseprite and importing it (Aseprite Wizard, import settings)
 
-Reason: the agent cannot reliably manipulate Godot's visual editor.
+**The agent may operate the Godot editor when the human explicitly delegates a
+specific editor task.** An instruction such as “build this room in Godot” authorizes
+the agent to create, edit, save, and playtest the scenes needed for that task.
+Delegation applies only to the requested work.
 
-**When a task requires editor work, the agent must NOT attempt it.** Instead, produce
-**clear, numbered, step-by-step instructions** for the human to follow, e.g.:
+For delegated work, prefer Godot's editor scripting APIs for node placement,
+scene wiring, and saving. Use editor or game viewport captures for visual review.
+Use OS mouse and keyboard automation when the task calls for direct UI interaction.
+Use a separate project copy when the human is actively editing. Review the saved
+scene diff, playtest the requested behavior, and report what was verified.
+
+When editor work has not been delegated, give the human **clear, numbered,
+step-by-step instructions** to follow, e.g.:
 
 > 1. In the Scene panel, right-click `Player` → *Add Child Node* → `Camera3D`.
 > 2. Select the new `Camera3D` and set its *Transform → Position → Y* to `1.6`.
@@ -134,8 +143,8 @@ Use TDD as a core methodology whenever feasible.
 1. **Propose** — the agent explains *what* it plans to change and *why* before editing,
    especially for anything outside the immediate scope of the request.
 2. **Review** — the human reviews and acknowledges.
-3. **Implement** — the agent makes the text changes; editor work is handed off as
-   numbered instructions.
+3. **Implement** — the agent makes the text changes and performs explicitly
+   delegated editor work. Other editor work is handed off as numbered instructions.
 4. **Commit only on explicit approval** — the agent must not `git commit` any changes
    without the human explicitly asking. Code edits can be made and tested first;
    committing is a separate, human-triggered step.

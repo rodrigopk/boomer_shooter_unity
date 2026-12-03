@@ -79,3 +79,15 @@ func test_non_player_body_does_not_trigger_armed_exit() -> void:
 	exit._on_body_entered(_non_player_body())
 	assert_signal_not_emitted(EventBus, "level_exit_reached",
 		"only the player should trigger the exit, not other bodies")
+
+
+func test_objective_deactivation_disarms_exit_until_reactivated() -> void:
+	var exit := _make_exit()
+	EventBus.objective_activated.emit()
+	EventBus.objective_deactivated.emit()
+	assert_false(exit.is_armed())
+	watch_signals(EventBus)
+	exit._on_body_entered(_player_body())
+	assert_signal_not_emitted(EventBus, "level_exit_reached")
+	EventBus.objective_activated.emit()
+	assert_true(exit.is_armed())

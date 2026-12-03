@@ -24,6 +24,7 @@
 [ext_resource type="Script" uid="uid://cibyybtovorp1" path="res://scenes/enemies/enemy.gd" id="22_rtasj"]
 [ext_resource type="Resource" path="res://resources/enemies/melee_chaser.tres" id="23_gdcmi"]
 [ext_resource type="Resource" uid="uid://b5mpvj32tnd5j" path="res://resources/enemies/ranged_caster.tres" id="24_7rsum"]
+[ext_resource type="SpriteFrames" path="res://assets/textures/props/gargoyle_chain.res" id="99_gargoyle"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ed8p"]
 bg_color = Color(0.32156864, 0.29411766, 0.14117648, 1)
@@ -60,12 +61,6 @@ texture_filter = 2
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_50wog"]
 albedo_texture = ExtResource("15_xomka")
 texture_filter = 2
-
-[sub_resource type="BoxMesh" id="BoxMesh_uvc87"]
-size = Vector3(0.5, 0.5, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qdh5e"]
-albedo_color = Color(1, 0.8, 0, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2djvx"]
 size = Vector3(0.8, 0.8, 0.8)
@@ -350,6 +345,7 @@ material = SubResource("StandardMaterial3D_t0hvh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
 script = ExtResource("14_4qst5")
 door_mesh = NodePath("DoorMesh")
+follows_level_objective = false
 
 [node name="DoorMesh" type="CSGBox3D" parent="InnerGate" unique_id=57950948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -368,29 +364,39 @@ use_collision = true
 size = Vector3(2.6, 3, 0.3)
 material = SubResource("StandardMaterial3D_50wog")
 
-[node name="InnerLever" type="Area3D" parent="." unique_id=469785968 node_paths=PackedStringArray("gate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 1, -3.35)
+[node name="InnerLever" type="Area3D" parent="." unique_id=469785968 node_paths=PackedStringArray("gate", "chain_sprite")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 1.35, -3.26)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("16_ubrqd")
 gate = NodePath("../InnerGate")
+chain_sprite = NodePath("Gargoyle")
 
-[node name="Mesh" type="MeshInstance3D" parent="InnerLever" unique_id=1253429315]
-mesh = SubResource("BoxMesh_uvc87")
-surface_material_override/0 = SubResource("StandardMaterial3D_qdh5e")
+[node name="Gargoyle" type="AnimatedSprite3D" parent="InnerLever"]
+position = Vector3(0, 0, -0.53)
+pixel_size = 0.0125
+double_sided = false
+texture_filter = 0
+sprite_frames = ExtResource("99_gargoyle")
+animation = &"pull_down"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InnerLever" unique_id=190459071]
 shape = SubResource("BoxShape3D_2djvx")
 
-[node name="VaultLever" type="Area3D" parent="." unique_id=1543849316]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 1, -17.35)
+[node name="VaultLever" type="Area3D" parent="." unique_id=1543849316 node_paths=PackedStringArray("chain_sprite")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 1.35, -17.26)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("17_s5g0w")
+chain_sprite = NodePath("Gargoyle")
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultLever" unique_id=310802252]
-mesh = SubResource("BoxMesh_uvc87")
-surface_material_override/0 = SubResource("StandardMaterial3D_qdh5e")
+[node name="Gargoyle" type="AnimatedSprite3D" parent="VaultLever"]
+position = Vector3(0, 0, -0.53)
+pixel_size = 0.0125
+double_sided = false
+texture_filter = 0
+sprite_frames = ExtResource("99_gargoyle")
+animation = &"pull_down"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="VaultLever" unique_id=1775159787]
 shape = SubResource("BoxShape3D_2djvx")

@@ -76,7 +76,9 @@ Both are billboard `Sprite3D` actors defined as `EnemyData` resources.
 ## Level objective
 
 A **switch / lever**: the player explores, finds and activates the `objective_switch`,
-which opens the `level_exit`. Reaching the open exit triggers the **win** state. Dying
+which opens the door and arms the `level_exit`. The player can use the switch again
+after the chain stops moving to close the door and disarm the exit. Reaching the
+open exit triggers the **win** state. Dying
 (health reaches zero) triggers the **lose** state. No inventory/key pickup in the MVP —
 the switch keeps the progression logic simple.
 

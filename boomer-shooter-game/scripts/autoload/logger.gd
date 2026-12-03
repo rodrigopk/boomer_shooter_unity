@@ -145,6 +145,8 @@ func _connect_event_bus() -> void:
 		info("Event", "wand_pickup_requested: %s" % _obj_name(wand)))
 	EventBus.objective_activated.connect(func() -> void:
 		info("Event", "objective_activated"))
+	EventBus.objective_deactivated.connect(func() -> void:
+		info("Event", "objective_deactivated"))
 	EventBus.level_exit_reached.connect(func() -> void:
 		info("Event", "level_exit_reached"))
 	EventBus.player_died.connect(func() -> void:

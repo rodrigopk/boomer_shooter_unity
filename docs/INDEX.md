@@ -79,6 +79,7 @@ the work it describes.
 | [Week 4 — Close the Loop + Polish](plans/week-4-close-the-loop-and-polish.md) | Implemented |
 | [Window Scaling and Display Mode](plans/window-scaling-and-display-mode.md) | Implemented |
 | [Wall Torches — First Animated Sprite](plans/wall-torches.md) | Implemented |
+| [Toggleable Gargoyle Switches](plans/toggle-gargoyle-switches.md) | Implemented |
 
 ## Tooling
 

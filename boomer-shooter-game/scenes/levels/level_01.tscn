@@ -10,12 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://cvxnkrx6t5204" path="res://assets/textures/walls/wall_stone.png" id="7_1ey3t"]
 [ext_resource type="Texture2D" uid="uid://dvev7vdw8k4w1" path="res://assets/textures/floors/floor_stone.png" id="7_t0hvh"]
 [ext_resource type="PackedScene" uid="uid://cm3se2ajboggg" path="res://scenes/props/torch.tscn" id="10_ijn0p"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_uvc87"]
-size = Vector3(0.5, 0.5, 0.5)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qdh5e"]
-albedo_color = Color(1, 0.8, 0, 1)
+[ext_resource type="SpriteFrames" path="res://assets/textures/props/gargoyle_chain.res" id="99_gargoyle"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2djvx"]
 size = Vector3(0.8, 0.8, 0.8)
@@ -73,15 +68,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -14)
 data = ExtResource("2_i2aat")
 
-[node name="ObjectiveSwitch" type="Area3D" parent="." unique_id=1300504717]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, -14)
+[node name="ObjectiveSwitch" type="Area3D" parent="." unique_id=1300504717 node_paths=PackedStringArray("chain_sprite")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.21, 1.35, -14)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("3_2djvx")
+chain_sprite = NodePath("Gargoyle")
 
-[node name="Mesh" type="MeshInstance3D" parent="ObjectiveSwitch" unique_id=718612043]
-mesh = SubResource("BoxMesh_uvc87")
-surface_material_override/0 = SubResource("StandardMaterial3D_qdh5e")
+[node name="Gargoyle" type="AnimatedSprite3D" parent="ObjectiveSwitch"]
+position = Vector3(0, 0, -0.53)
+pixel_size = 0.0125
+double_sided = false
+texture_filter = 0
+sprite_frames = ExtResource("99_gargoyle")
+animation = &"pull_down"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ObjectiveSwitch" unique_id=1170655051]
 shape = SubResource("BoxShape3D_2djvx")

@@ -48,3 +48,32 @@ func test_open_without_assigned_mesh_does_not_crash() -> void:
 	add_child_autofree(door)  # door_mesh left null
 	door.open()
 	assert_true(door.is_open(), "open() should succeed even when door_mesh is unassigned")
+
+
+func test_objective_deactivation_restores_door_mesh_and_collision() -> void:
+	var door := DoorScript.new()
+	var mesh := CSGBox3D.new()
+	mesh.use_collision = true
+	door.door_mesh = mesh
+	door.add_child(mesh)
+	add_child_autofree(door)
+	EventBus.objective_activated.emit()
+	assert_false(mesh.visible)
+	assert_false(mesh.use_collision)
+	EventBus.objective_deactivated.emit()
+	assert_false(door.is_open())
+	assert_true(mesh.visible)
+	assert_true(mesh.use_collision)
+
+
+func test_independent_door_ignores_level_objective() -> void:
+	var door := DoorScript.new()
+	door.follows_level_objective = false
+	add_child_autofree(door)
+	EventBus.objective_activated.emit()
+	assert_false(door.is_open())
+	door.open()
+	EventBus.objective_deactivated.emit()
+	assert_true(door.is_open())
+	door.close()
+	assert_false(door.is_open())

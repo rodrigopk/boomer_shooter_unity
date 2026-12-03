@@ -18,7 +18,8 @@ camera, and all art is hand-drawn pixel art on a single 32-colour palette.
 The 4-week MVP is complete: one mini-level that can be played from the title screen to a
 win or a loss, packaged as a macOS build. Work since then has been an **art pass**,
 replacing placeholder art with drawn pixel art (wall, floor, ceiling and door textures,
-spell icons, the wand viewmodel, dropped-wand pickups, animated wall torches).
+spell icons, the wand viewmodel, dropped-wand pickups, animated wall torches, and
+gargoyle chain switches).
 
 | Area | State |
 |------|-------|
@@ -67,6 +68,9 @@ the exit door opens → reach it to win. Die and you lose. Either way you can re
 | Interact (switches, pick up wands) | `E` |
 | Release / recapture the mouse | `Esc` |
 | Start / restart from a menu | `Enter` |
+
+Press **E** near a gargoyle switch to open its door. Once the chain stops moving,
+press **E** again to close it.
 
 Debug builds run in a window; release builds run fullscreen.
 

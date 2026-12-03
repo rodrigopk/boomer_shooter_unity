@@ -31,5 +31,6 @@ signal spell_fizzled()
 ## and equips it without touching the draw cooldown.
 signal wand_pickup_requested(wand: Wand)
 signal objective_activated()
+signal objective_deactivated()
 signal level_exit_reached()
 signal player_died()

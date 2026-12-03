@@ -188,12 +188,16 @@ split of responsibilities:
 
 - **The agent owns text:** GDScript, `.tres` resources, safe `project.godot` settings,
   tests and documentation.
-- **The human owns Godot editor work by default and continues to own the art tools.**
+- **The human owns Godot editor and Aseprite work by default.**
   When explicitly delegated a specific editor task, the agent can create, edit,
   save, and playtest the scenes it needs. The preferred workflow uses Godot editor
   scripting for scene edits and viewport captures for visual review.
+- **Delegated art work** uses Aseprite's batch CLI and Lua API to create or edit
+  assets, save editable source, and export a preview. When the request includes
+  Godot integration, the agent also wires up the export and verifies it in play mode.
 
-When editor work is left to the human, the agent writes a step-by-step HTML tutorial in
+When Godot editor or Aseprite work is left to the human, the agent writes a
+step-by-step HTML tutorial in
 [`docs/tutorials/`](docs/tutorials/) and publishes it as a private
 [Claude artifact](docs/tooling/claude-artifacts.md) for the human to follow and comment
 on. Plans and ADR drafts are reviewed the same way before any code is written.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run bot playtests headless and analyse them (ADR-0030).
 #
-#   tools/run_bot_matches.sh <batch-name> [runs=20] [profiles="novice average skilled"] [levels="level_01 arena"]
+#   tools/run_bot_matches.sh <batch-name> [runs=20] [profiles="novice average skilled"] [levels="torch_keep arena"]
 #
 # Telemetry goes to boomer-shooter-game/logs/telemetry/<batch-name>/ (gitignored), then
 # tools/analyze_telemetry.py prints the metrics for the whole batch.
@@ -11,7 +11,7 @@ set -euo pipefail
 batch="${1:?usage: run_bot_matches.sh <batch-name> [runs] [profiles] [levels]}"
 runs="${2:-20}"
 profiles="${3:-novice average skilled}"
-levels="${4:-level_01 arena}"
+levels="${4:-torch_keep arena}"
 godot="${GODOT:-godot}"
 jobs="${JOBS:-$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))}"
 timeout_s="${TIMEOUT:-240}"
@@ -24,7 +24,8 @@ mkdir -p "$out"
 
 scene_args() {
   case "$1" in
-    level_01) echo "--scene=res://scenes/main.tscn --route=res://scenes/levels/level_01_bot_route.tres" ;;
+    torch_keep) echo "--scene=res://scenes/levels/torch_keep.tscn --route=res://scenes/levels/torch_keep_bot_route.tres" ;;
+    level_01)   echo "--scene=res://scenes/levels/debug/level_01_run.tscn --route=res://scenes/levels/debug/level_01_bot_route.tres" ;;
     arena)    echo "--scene=res://scenes/levels/debug/debug_combat_arena_run.tscn --route=res://scenes/levels/debug/debug_combat_arena_bot_route.tres" ;;
     *) echo "unknown level $1" >&2; exit 1 ;;
   esac

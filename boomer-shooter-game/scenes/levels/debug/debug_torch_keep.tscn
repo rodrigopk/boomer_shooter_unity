@@ -1,28 +1,18 @@
-[gd_scene format=3 uid="uid://momblyfxb7vd"]
+[gd_scene format=3 uid="uid://4pxogj0y4buy"]
 
 [ext_resource type="PackedScene" uid="uid://cugo03kdsgnkj" path="res://scenes/player/player.tscn" id="1_pe214"]
-[ext_resource type="Script" uid="uid://bvko3bblpu12b" path="res://scenes/player/player.gd" id="2_2nf6h"]
 [ext_resource type="PackedScene" uid="uid://bn3pshri6g4g7" path="res://scenes/ui/HUD.tscn" id="3_jawrl"]
-[ext_resource type="Script" uid="uid://bhy5s510l7ise" path="res://scenes/ui/hud.gd" id="4_08jhh"]
-[ext_resource type="Script" uid="uid://hkeuhv7wy8qi" path="res://scenes/ui/crosshair.gd" id="5_47pkx"]
-[ext_resource type="Script" uid="uid://bryug0f5l4ded" path="res://scenes/ui/weapon_view.gd" id="6_k0lpp"]
-[ext_resource type="Texture2D" uid="uid://ddspotnn0unia" path="res://assets/ui/viewmodel/wand_body.png" id="7_ahvg6"]
-[ext_resource type="Texture2D" uid="uid://8xfxjipi3b3j" path="res://assets/ui/viewmodel/wand_ember.png" id="8_nsppk"]
 [ext_resource type="PackedScene" uid="uid://cnve6h0fngvpq" path="res://scenes/ui/game_over_overlay.tscn" id="9_0fxq0"]
-[ext_resource type="Script" uid="uid://tnttjmb7nm2p" path="res://scenes/ui/game_over_overlay.gd" id="10_uvvgq"]
 [ext_resource type="Environment" uid="uid://bqr8tnvfg7x2a" path="res://resources/environment/retro_environment.tres" id="11_jxawb"]
 [ext_resource type="Texture2D" uid="uid://dvev7vdw8k4w1" path="res://assets/textures/floors/floor_stone.png" id="12_y0wil"]
 [ext_resource type="Texture2D" uid="uid://cvxnkrx6t5204" path="res://assets/textures/walls/wall_stone.png" id="13_fikky"]
 [ext_resource type="Script" uid="uid://ny5y3mrjyvph" path="res://scripts/door.gd" id="14_4qst5"]
 [ext_resource type="Texture2D" uid="uid://8cd463wjk7tj" path="res://assets/textures/props/door.png" id="15_xomka"]
-[ext_resource type="Script" uid="uid://4qaya67gb8fl" path="res://scenes/levels/debug/debug_gate_lever.gd" id="16_ubrqd"]
+[ext_resource type="Script" path="res://scenes/levels/debug/debug_gate_lever.gd" id="16_ubrqd"]
 [ext_resource type="Script" uid="uid://dnwyccd1rga80" path="res://scripts/objective_switch.gd" id="17_s5g0w"]
 [ext_resource type="Script" uid="uid://ch2xwh6v0ubn" path="res://scripts/level_exit.gd" id="18_phq23"]
 [ext_resource type="PackedScene" uid="uid://cm3se2ajboggg" path="res://scenes/props/torch.tscn" id="19_hqnmy"]
-[ext_resource type="Script" uid="uid://cdl516odnc245" path="res://scenes/props/torch.gd" id="20_4gxew"]
 [ext_resource type="PackedScene" uid="uid://dwsr0dkuq0pjr" path="res://scenes/enemies/enemy.tscn" id="21_03ajl"]
-[ext_resource type="Script" uid="uid://cibyybtovorp1" path="res://scenes/enemies/enemy.gd" id="22_rtasj"]
-[ext_resource type="Resource" path="res://resources/enemies/melee_chaser.tres" id="23_gdcmi"]
 [ext_resource type="Resource" uid="uid://b5mpvj32tnd5j" path="res://resources/enemies/ranged_caster.tres" id="24_7rsum"]
 [ext_resource type="SpriteFrames" path="res://assets/textures/props/gargoyle_chain.res" id="99_gargoyle"]
 
@@ -76,129 +66,19 @@ size = Vector3(2, 3, 1)
 
 [node name="DebugTorchKeep" type="Node3D" unique_id=1498022953]
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1757035039 groups=["player"] instance=ExtResource("1_pe214")]
+[node name="Player" parent="." unique_id=1757035039 instance=ExtResource("1_pe214")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)
-collision_layer = 2
-script = ExtResource("2_2nf6h")
 
 [node name="Hud" parent="." unique_id=107280949 instance=ExtResource("3_jawrl")]
-script = ExtResource("4_08jhh")
 
-[node name="Control" parent="Hud" index="0" unique_id=792985403]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="HealthLabel" parent="Hud/Control" index="0" unique_id=762678132]
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = -56.0
-offset_right = 174.0
-offset_bottom = -12.0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.8, 0.13333334, 0.13333334, 1)
-theme_override_font_sizes/font_size = 32
-text = "100 / 100"
-
-[node name="SpellIcon" parent="Hud/Control" index="1" unique_id=924227858]
-layout_mode = 0
-offset_left = 480.0
-offset_top = 8.0
-offset_right = 528.0
-offset_bottom = 56.0
-mouse_filter = 2
-
-[node name="Crosshair" parent="Hud/Control" index="2" unique_id=2114519427]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("5_47pkx")
-
-[node name="WeaponView" parent="Hud/Control" index="3" unique_id=340399396 node_paths=PackedStringArray("player_body")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("6_k0lpp")
+[node name="WeaponView" parent="Hud/Control" parent_id_path=PackedInt32Array(107280949, 792985403) index="3" unique_id=340399396 node_paths=PackedStringArray("player_body")]
 player_body = NodePath("../../../Player")
-wand_body = ExtResource("7_ahvg6")
-wand_ember = ExtResource("8_nsppk")
 
-[node name="WandNameLabel" parent="Hud/Control" index="4" unique_id=1853267052]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -150.0
-offset_top = -23.0
-offset_right = -10.0
-offset_bottom = -56.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_font_sizes/font_size = 24
-text = "wand name"
-horizontal_alignment = 2
-
-[node name="ChargesLabel" parent="Hud/Control" index="5" unique_id=563010603]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -120.0
-offset_top = -32.0
-offset_right = -12.0
-offset_bottom = -12.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_font_sizes/font_size = 32
-text = "50"
-horizontal_alignment = 2
-
-[node name="BagCooldownBar" parent="Hud/Control" index="6" unique_id=654380033]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -150.0
-offset_top = -98.0
-offset_right = -10.0
-offset_bottom = -85.0
-grow_horizontal = 0
-grow_vertical = 0
+[node name="BagCooldownBar" parent="Hud/Control" parent_id_path=PackedInt32Array(107280949, 792985403) index="6" unique_id=654380033]
 theme_override_styles/background = SubResource("StyleBoxFlat_4ed8p")
 theme_override_styles/fill = SubResource("StyleBoxFlat_rnyu1")
-step = 1.0
-show_percentage = false
 
-[node name="GameOverOverlay" type="CanvasLayer" parent="." unique_id=48313561 instance=ExtResource("9_0fxq0")]
-process_mode = 3
-script = ExtResource("10_uvvgq")
+[node name="GameOverOverlay" parent="." unique_id=48313561 instance=ExtResource("9_0fxq0")]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2113417194]
 environment = ExtResource("11_jxawb")
@@ -372,8 +252,8 @@ script = ExtResource("16_ubrqd")
 gate = NodePath("../InnerGate")
 chain_sprite = NodePath("Gargoyle")
 
-[node name="Gargoyle" type="AnimatedSprite3D" parent="InnerLever"]
-position = Vector3(0, 0, -0.53)
+[node name="Gargoyle" type="AnimatedSprite3D" parent="InnerLever" unique_id=879439573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.53)
 pixel_size = 0.0125
 double_sided = false
 texture_filter = 0
@@ -390,8 +270,8 @@ collision_mask = 2
 script = ExtResource("17_s5g0w")
 chain_sprite = NodePath("Gargoyle")
 
-[node name="Gargoyle" type="AnimatedSprite3D" parent="VaultLever"]
-position = Vector3(0, 0, -0.53)
+[node name="Gargoyle" type="AnimatedSprite3D" parent="VaultLever" unique_id=103872128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.53)
 pixel_size = 0.0125
 double_sided = false
 texture_filter = 0
@@ -414,65 +294,39 @@ surface_material_override/0 = SubResource("StandardMaterial3D_1ey3t")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LevelExit" unique_id=27268984]
 shape = SubResource("BoxShape3D_t0hvh")
 
-[node name="GuardhallWestTorch" type="Node3D" parent="." unique_id=1541773408 node_paths=PackedStringArray("light", "flame_sprite") instance=ExtResource("19_hqnmy")]
+[node name="GuardhallWestTorch" parent="." unique_id=1541773408 instance=ExtResource("19_hqnmy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 2.5, -3.55)
-script = ExtResource("20_4gxew")
-light = NodePath("Light")
-flame_sprite = NodePath("FlameSprite")
 base_energy = 1.0
 
-[node name="GuardhallEastTorch" type="Node3D" parent="." unique_id=484742067 node_paths=PackedStringArray("light", "flame_sprite") instance=ExtResource("19_hqnmy")]
+[node name="GuardhallEastTorch" parent="." unique_id=484742067 instance=ExtResource("19_hqnmy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 2.5, -3.55)
-script = ExtResource("20_4gxew")
-light = NodePath("Light")
-flame_sprite = NodePath("FlameSprite")
 base_energy = 1.0
 
-[node name="ReliquaryWestTorch" type="Node3D" parent="." unique_id=641365257 node_paths=PackedStringArray("light", "flame_sprite") instance=ExtResource("19_hqnmy")]
+[node name="ReliquaryWestTorch" parent="." unique_id=641365257 instance=ExtResource("19_hqnmy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 2.5, -17.55)
-script = ExtResource("20_4gxew")
-light = NodePath("Light")
-flame_sprite = NodePath("FlameSprite")
 base_energy = 1.0
 
-[node name="ReliquaryEastTorch" type="Node3D" parent="." unique_id=1863663923 node_paths=PackedStringArray("light", "flame_sprite") instance=ExtResource("19_hqnmy")]
+[node name="ReliquaryEastTorch" parent="." unique_id=1863663923 instance=ExtResource("19_hqnmy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 2.5, -17.55)
-script = ExtResource("20_4gxew")
-light = NodePath("Light")
-flame_sprite = NodePath("FlameSprite")
 base_energy = 1.0
 
-[node name="VaultWestTorch" type="Node3D" parent="." unique_id=72270411 node_paths=PackedStringArray("light", "flame_sprite") instance=ExtResource("19_hqnmy")]
+[node name="VaultWestTorch" parent="." unique_id=72270411 instance=ExtResource("19_hqnmy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 2.5, -24.55)
-script = ExtResource("20_4gxew")
-light = NodePath("Light")
-flame_sprite = NodePath("FlameSprite")
 base_energy = 1.0
 
-[node name="VaultEastTorch" type="Node3D" parent="." unique_id=1541065675 node_paths=PackedStringArray("light", "flame_sprite") instance=ExtResource("19_hqnmy")]
+[node name="VaultEastTorch" parent="." unique_id=1541065675 instance=ExtResource("19_hqnmy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 2.5, -24.55)
-script = ExtResource("20_4gxew")
-light = NodePath("Light")
-flame_sprite = NodePath("FlameSprite")
 base_energy = 1.0
 
-[node name="GuardhallChaser" type="CharacterBody3D" parent="." unique_id=1846793027 instance=ExtResource("21_03ajl")]
+[node name="GuardhallChaser" parent="." unique_id=1846793027 instance=ExtResource("21_03ajl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1, -0.6)
-collision_layer = 4
-script = ExtResource("22_rtasj")
-data = ExtResource("23_gdcmi")
 
-[node name="ReliquaryCaster" type="CharacterBody3D" parent="." unique_id=1437523294 instance=ExtResource("21_03ajl")]
+[node name="ReliquaryCaster" parent="." unique_id=1437523294 instance=ExtResource("21_03ajl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1, -14)
-collision_layer = 4
-script = ExtResource("22_rtasj")
 data = ExtResource("24_7rsum")
 
-[node name="ReliquaryGuard" type="CharacterBody3D" parent="." unique_id=439306306 instance=ExtResource("21_03ajl")]
+[node name="ReliquaryGuard" parent="." unique_id=439306306 instance=ExtResource("21_03ajl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1, -10.5)
-collision_layer = 4
-script = ExtResource("22_rtasj")
-data = ExtResource("23_gdcmi")
 
 [node name="Cover" type="Node3D" parent="." unique_id=1212353963]
 

@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dki7ufw55mjiu"]
 
-[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemydata"]
+[ext_resource type="Script" uid="uid://dy0evoojybknu" path="res://scripts/data/enemy_data.gd" id="1_enemydata"]
 
 [resource]
 script = ExtResource("1_enemydata")
 display_name = "Melee Chaser"
-faction = 1
 max_health = 55
 move_speed = 5.5
 damage = 12
@@ -13,10 +12,6 @@ detection_range = 15.0
 strafe_distance = 3.5
 strafe_speed = 4.5
 orbit_flip_interval = 1.5
-patrol_axis_max_length = 10.0
-patrol_pause_time = 2.0
-idle_time = 3.0
-socialize_time = 3.0
 orbit_time_min = 0.6
 orbit_time_max = 1.4
 attack_windup = 0.5
@@ -26,3 +21,7 @@ melee_range = 1.6
 attack_recover_time = 0.6
 melee_cooldown = 1.0
 max_simultaneous_attackers = 1
+patrol_axis_max_length = 10.0
+patrol_pause_time = 2.0
+idle_time = 3.0
+socialize_time = 3.0

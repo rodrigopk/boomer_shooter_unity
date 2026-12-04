@@ -25,6 +25,8 @@ const HEAR_RADIUS: float = 3.0
 const ARRIVE_RADIUS: float = 0.8
 ## Interact points need the player inside a small trigger box, so get closer.
 const INTERACT_ARRIVE_RADIUS: float = 0.35
+## How far from an interact point to look for the switch it operates.
+const INTERACT_SEARCH_RADIUS: float = 2.5
 ## Seconds an enemy stays noticed after it was last seen.
 const FORGET_TIME: float = 3.0
 
@@ -348,7 +350,7 @@ func _navigate(delta: float) -> Vector2:
 	flat.y = 0.0
 	var arrive: float = INTERACT_ARRIVE_RADIUS if route != null and route.interact_at.has(_wp_index) else ARRIVE_RADIUS
 	if route != null and _wp_index < route.points.size() and flat.length() <= arrive:
-		if route.interact_at.has(_wp_index) and not _objective_done:
+		if route.interact_at.has(_wp_index) and not _interaction_done(dest):
 			_interact_wait -= delta
 			if _interact_wait <= 0.0:
 				# Press once, then give the switch time to respond before retrying.
@@ -386,6 +388,32 @@ func _avoid_ledges(move: Vector2) -> Vector2:
 func _floor_ahead(dir: Vector3) -> bool:
 	var probe: Vector3 = player.global_position + dir * 1.2 + Vector3(0.0, 0.5, 0.0)
 	return not _clear(probe, probe + Vector3(0.0, -2.5, 0.0))
+
+
+## True once the switch at an interact point is on. Uses the nearest ObjectiveSwitch
+## (gate levers included) so levels with several levers advance lever by lever; falls
+## back to the level objective signal when no switch is near the point.
+func _interaction_done(point: Vector3) -> bool:
+	var switches: Array[Node] = get_tree().root.find_children("*", "ObjectiveSwitch", true, false)
+	var sw: Node = nearest_switch(switches, point, INTERACT_SEARCH_RADIUS)
+	if sw == null:
+		return _objective_done
+	return sw.is_activated()
+
+
+## The switch in `switches` nearest to `point` within `radius` (horizontal), or null.
+static func nearest_switch(switches: Array[Node], point: Vector3, radius: float) -> Node:
+	var best: Node = null
+	var best_dist: float = radius
+	for node in switches:
+		var sw := node as Node3D
+		if sw == null:
+			continue
+		var d: Vector2 = Vector2(sw.global_position.x - point.x, sw.global_position.z - point.z)
+		if d.length() <= best_dist:
+			best_dist = d.length()
+			best = sw
+	return best
 
 
 ## If the bot has barely moved for a while despite trying to, side-step randomly.

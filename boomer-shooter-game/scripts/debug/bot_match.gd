@@ -4,7 +4,7 @@ extends Node
 ##
 ##   godot --headless --fixed-fps 60 --path boomer-shooter-game \
 ##     res://scenes/debug/bot_match.tscn -- --bot \
-##     --scene=res://scenes/main.tscn --route=res://scenes/levels/level_01_bot_route.tres \
+##     --scene=res://scenes/levels/torch_keep.tscn --route=res://scenes/levels/torch_keep_bot_route.tres \
 ##     --profile=average --seed=7 --timeout=240
 ##
 ## It instances the play scene, attaches a BotPilot to its Player, records the run with
@@ -24,7 +24,7 @@ func _ready() -> void:
 	# Keep running when the game-over overlay pauses the tree, so we can still quit.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var args: Dictionary = parse_args(OS.get_cmdline_user_args())
-	_scene_path = args.get("scene", "res://scenes/main.tscn")
+	_scene_path = args.get("scene", "res://scenes/levels/torch_keep.tscn")
 	_timeout = float(args.get("timeout", "240"))
 	var seed_value: int = int(args.get("seed", "1"))
 	var profile_name: String = args.get("profile", "average")

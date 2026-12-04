@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BotRoute" load_steps=2 format=3]
+
+; Bot playtest route through Torch Keep (ADR-0030): Guardhall → inner-gate lever
+; (interact) → through the inner gate → Reliquary, between the pillars → vault lever
+; (interact, the level objective) → through the vault gate → exit.
+
+[ext_resource type="Script" path="res://scripts/debug/bot_route.gd" id="1_br"]
+
+[resource]
+script = ExtResource("1_br")
+points = PackedVector3Array(0, 0, 1, -3.7, 0, -3, 0, 0, -2.5, 0, 0, -6, 0, 0, -13, 3.7, 0, -17, 0, 0, -16.5, 0, 0, -20, 0, 0, -23.5)
+interact_at = PackedInt32Array(1, 5)
+win_by_clearing_enemies = false

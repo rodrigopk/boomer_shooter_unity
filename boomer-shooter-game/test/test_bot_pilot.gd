@@ -68,8 +68,23 @@ const BotMatchScript = preload("res://scripts/debug/bot_match.gd")
 
 func test_parse_args_key_values_and_flags() -> void:
 	var out: Dictionary = BotMatchScript.parse_args(PackedStringArray(
-		["--bot", "--scene=res://scenes/main.tscn", "--seed=7", "positional"]))
+		["--bot", "--scene=res://scenes/levels/torch_keep.tscn", "--seed=7", "positional"]))
 	assert_eq(out["bot"], "true")
-	assert_eq(out["scene"], "res://scenes/main.tscn")
+	assert_eq(out["scene"], "res://scenes/levels/torch_keep.tscn")
 	assert_eq(out["seed"], "7")
 	assert_false(out.has("positional"))
+
+
+# ── interact points wait for their own switch ─────────────────────────────────
+
+func test_nearest_switch_picks_closest_within_radius() -> void:
+	var a := ObjectiveSwitch.new()
+	var b := ObjectiveSwitch.new()
+	add_child_autofree(a)
+	add_child_autofree(b)
+	a.global_position = Vector3(-3.7, 1.35, -3.3)
+	b.global_position = Vector3(3.7, 1.35, -17.3)
+	var switches: Array[Node] = [a, b]
+	assert_eq(BotPilot.nearest_switch(switches, Vector3(-3.7, 0, -3.0), 2.5), a)
+	assert_eq(BotPilot.nearest_switch(switches, Vector3(3.7, 0, -17.0), 2.5), b)
+	assert_null(BotPilot.nearest_switch(switches, Vector3(0, 0, 6), 2.5), "none nearby")

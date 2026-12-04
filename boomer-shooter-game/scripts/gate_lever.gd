@@ -1,5 +1,7 @@
 extends ObjectiveSwitch
-## Opens the first debug gate without broadcasting the final objective.
+## A lever that opens/closes its own gate (a Door) without broadcasting the level
+## objective — e.g. Torch Keep's inner gate. Same interaction and gargoyle animation as
+## the ObjectiveSwitch it extends.
 
 @export var gate: Door
 

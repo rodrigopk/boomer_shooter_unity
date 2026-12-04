@@ -5,8 +5,10 @@ extends Area3D
 ## the sibling of Projectile.spawn: a static factory owns "how a cone enters the world".
 ##
 ## Damage is applied per tick to every body that is both inside a broad-phase sphere
-## (radius = range) AND within the forward cone half-angle — the angle test is the pure,
-## unit-testable in_cone() below. Damage resolution reuses the centralized Health lookup
+## (radius = range) AND has any part of its body within the forward cone — sampled
+## feet-to-head along its collision shape (body_sample_points + in_cone_any), so a cone
+## that visibly passes through a body hits it even when it misses the body's centre
+## (the player's cone is tilted 18° down from the aim; plans/ice-cone-hit-test-fix.md). Damage resolution reuses the centralized Health lookup
 ## (ADR-0018) and the collision layers from ADR-0010, identical to projectiles.
 ##
 ## Two lifecycles:
@@ -104,7 +106,7 @@ func _physics_process(delta: float) -> void:
 ## caster (persistent beam) or by _physics_process (self-expiring burst).
 func apply_damage_tick() -> void:
 	for body in get_overlapping_bodies():
-		if not in_cone(global_position, _forward, body.global_position, _range, _half_angle):
+		if not in_cone_any(global_position, _forward, body_sample_points(body), _range, _half_angle):
 			continue
 		var health: Health = Health.of(body)
 		if health != null:
@@ -125,6 +127,42 @@ static func in_cone(origin: Vector3, forward: Vector3, point: Vector3,
 		return true  # a body sitting on the muzzle counts as inside
 	var cos_to_point: float = forward.normalized().dot(to_point / dist)
 	return cos_to_point >= cos(half_angle)
+
+
+## True when any of `points` is inside the cone (see in_cone). Pure.
+static func in_cone_any(origin: Vector3, forward: Vector3, points: Array[Vector3],
+		range_m: float, half_angle: float) -> bool:
+	for p in points:
+		if in_cone(origin, forward, p, range_m, half_angle):
+			return true
+	return false
+
+
+## Points along a body's vertical axis — feet, waist, centre, chest, head — taken from
+## its "CollisionShape3D" child's height (capsule, cylinder, box, sphere). A body
+## without such a child is just its origin.
+static func body_sample_points(body: Node3D) -> Array[Vector3]:
+	var shape_node := body.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if shape_node == null or shape_node.shape == null:
+		return [body.global_position] as Array[Vector3]
+	var half_height: float = _shape_height(shape_node.shape) * 0.5
+	var centre: Vector3 = shape_node.global_position
+	var points: Array[Vector3] = []
+	for k in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		points.append(centre + Vector3.UP * half_height * k)
+	return points
+
+
+static func _shape_height(shape: Shape3D) -> float:
+	if shape is CapsuleShape3D:
+		return (shape as CapsuleShape3D).height
+	if shape is CylinderShape3D:
+		return (shape as CylinderShape3D).height
+	if shape is BoxShape3D:
+		return (shape as BoxShape3D).size.y
+	if shape is SphereShape3D:
+		return (shape as SphereShape3D).radius * 2.0
+	return 0.0
 
 
 ## Radius of the cone's far (wide) end — used to size the visual mesh. Pure.

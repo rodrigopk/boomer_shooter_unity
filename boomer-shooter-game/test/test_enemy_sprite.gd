@@ -52,3 +52,10 @@ func test_melee_chaser_resource_uses_orc_sprite() -> void:
 	assert_not_null(d.sprite_texture, "melee chaser has a sprite")
 	if d.sprite_texture != null:
 		assert_eq(d.sprite_texture.resource_path, "res://assets/textures/enemies/orc_chaser.png")
+
+
+func test_ranged_caster_resource_displays_its_sprite() -> void:
+	var d: EnemyData = load("res://resources/enemies/ranged_caster.tres")
+	var texture := _sprite_of(_make_enemy(d)).texture
+	assert_eq(texture.resource_path, "res://assets/textures/enemies/ranged_caster.png")
+	assert_eq(texture.get_size(), Vector2(128, 128))

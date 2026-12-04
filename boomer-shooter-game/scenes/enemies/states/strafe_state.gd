@@ -3,13 +3,16 @@ extends State
 
 ## Melee behaviour: orbit the player (circle-strafe) to dodge projectiles instead
 ## of beelining. Periodically reverses orbit direction so it is less predictable.
-## Contact damage is unchanged — it still lands via the enemy's Hitbox.
+## After a random orbit_time_min..max it commits to an attack (MeleeAttackState),
+## when the enemy is tuned for one (lunge_speed > 0).
 
 # Untyped on purpose: typing this as Enemy would create a class_name cycle
 # (Enemy references the state classes and vice-versa). Duck-typed at runtime.
 var enemy
 var _orbit_sign: int = 1
 var _flip_accum: float = 0.0
+var _orbit_accum: float = 0.0
+var _orbit_time: float = 0.0
 
 
 ## Horizontal velocity tangent to the circle around the player (perpendicular to
@@ -28,6 +31,9 @@ static func tangential_velocity(from: Vector3, player_pos: Vector3, orbit_sign: 
 
 func enter() -> void:
 	_flip_accum = 0.0
+	_orbit_accum = 0.0
+	var d = enemy.data
+	_orbit_time = randf_range(d.orbit_time_min, maxf(d.orbit_time_max, d.orbit_time_min)) if d != null else 0.0
 
 
 func physics_update(delta: float) -> void:
@@ -43,6 +49,13 @@ func physics_update(delta: float) -> void:
 	if distance > enemy.data.detection_range or distance > enemy.data.strafe_distance * 1.3:
 		machine.transition_to("chase")
 		return
+
+	# Orbited long enough — go in for the attack.
+	if enemy.data.lunge_speed > 0.0:
+		_orbit_accum += delta
+		if _orbit_accum >= _orbit_time and enemy.melee_ready() and enemy.attack_slot_free(target):
+			machine.transition_to("attack")
+			return
 
 	# Flip orbit direction on an interval to make the strafing harder to lead.
 	if enemy.data.orbit_flip_interval > 0.0:

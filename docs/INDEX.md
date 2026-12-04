@@ -50,6 +50,7 @@ on every ADR create or status change.**
 | [0027](adr/0027-aseprite-as-art-source-and-importer.md) | Aseprite as the art source format, imported via Aseprite Wizard | Accepted | 2026-08-07 |
 | [0028](adr/0028-pixel-art-content-standards.md) | Pixel-art content standards — palette, resolution budget, import settings | Accepted | 2026-08-07 |
 | [0029](adr/0029-claude-artifacts-for-presented-docs-and-tutorials.md) | Use Claude artifacts for presented docs and editor tutorials (supersedes ADR-0008) | Accepted | 2026-12-02 |
+| [0030](adr/0030-combat-telemetry-and-bot-playtests.md) | Combat telemetry and bot playtests for measuring difficulty | Accepted | 2026-12-03 |
 
 ## Plans
 
@@ -80,6 +81,8 @@ the work it describes.
 | [Window Scaling and Display Mode](plans/window-scaling-and-display-mode.md) | Implemented |
 | [Wall Torches — First Animated Sprite](plans/wall-torches.md) | Implemented |
 | [Toggleable Gargoyle Switches](plans/toggle-gargoyle-switches.md) | Implemented |
+| [Combat Telemetry, Bot Playtests & Enemy Combat AI](plans/enemy-combat-ai-and-telemetry.md) | Implemented |
+| [Ice Cone Hit-Test Fix](plans/ice-cone-hit-test-fix.md) | Implemented |
 
 ## Tooling
 

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BotProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/debug/bot_profile.gd" id="1_bp"]
+
+[resource]
+script = ExtResource("1_bp")
+display_name = "Skilled"
+reaction_time = 0.18
+aim_error_deg = 1.5
+aim_noise_interval = 0.3
+turn_rate_deg = 480.0
+fire_tolerance_deg = 3.0
+clicks_per_second = 8.0
+fov_deg = 100.0
+view_range = 26.0
+strafe_while_shooting = true
+strafe_flip_min = 0.5
+strafe_flip_max = 1.4
+melee_keep_distance = 5.0
+lead_targets = true
+prioritize_melee = true

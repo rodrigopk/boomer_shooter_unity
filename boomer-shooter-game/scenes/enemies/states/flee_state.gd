@@ -17,6 +17,7 @@ const PROBE_DISTANCE: float = 2.5
 # (Enemy references the state classes and vice-versa). Duck-typed at runtime.
 var enemy
 var _cover_accum: float = 0.0
+var _flee_time: float = 0.0
 
 
 ## Horizontal velocity pointing straight away from the player at `speed`. Pure so
@@ -31,6 +32,7 @@ static func flee_velocity(from: Vector3, player_pos: Vector3, speed: float) -> V
 
 func enter() -> void:
 	_cover_accum = 0.0
+	_flee_time = 0.0
 	Log.info("Enemy", "%s fleeing for cover" % _enemy_name())
 
 
@@ -41,13 +43,19 @@ func physics_update(delta: float) -> void:
 		machine.transition_to("idle")
 		return
 
+	# Never hide for long: after flee_max_time, turn and fight again even if still seen.
+	_flee_time += delta
+	if enemy.data.flee_max_time > 0.0 and _flee_time >= enemy.data.flee_max_time:
+		machine.transition_to("reposition")
+		return
+
 	var speed: float = enemy.data.flee_speed if enemy.data.flee_speed > 0.0 else enemy.data.move_speed
-	var dir: Vector3 = _pick_direction(target.global_position)
+	var dir: Vector3 = _pick_direction(enemy.body_center(target))
 	enemy.velocity.x = dir.x * speed
 	enemy.velocity.z = dir.z * speed
 
 	# Resume attacking only after we've been safely out of sight for a beat.
-	if not enemy.has_line_of_sight_to(target.global_position):
+	if not enemy.has_line_of_sight_to(enemy.body_center(target)):
 		_cover_accum += delta
 		if _cover_accum >= enemy.data.flee_dwell_time:
 			machine.transition_to("reposition")

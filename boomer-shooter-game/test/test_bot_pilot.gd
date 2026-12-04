@@ -1,0 +1,75 @@
+extends GutTest
+
+## Tests for the bot playtester's pure aiming / steering maths (ADR-0030).
+
+const EPS := 0.001
+
+
+func test_yaw_facing_minus_z_is_zero() -> void:
+	assert_almost_eq(BotPilot.yaw_to(Vector3.ZERO, Vector3(0, 0, -5)), 0.0, EPS)
+
+
+func test_yaw_facing_plus_x_is_minus_half_pi() -> void:
+	# Godot cameras look down -Z; turning right (towards +X) is a negative yaw.
+	assert_almost_eq(BotPilot.yaw_to(Vector3.ZERO, Vector3(5, 0, 0)), -PI / 2.0, EPS)
+
+
+func test_pitch_up_to_higher_target() -> void:
+	assert_almost_eq(BotPilot.pitch_to(Vector3.ZERO, Vector3(0, 1, -1)), PI / 4.0, EPS)
+
+
+func test_step_angle_limits_turn() -> void:
+	assert_almost_eq(BotPilot.step_angle(0.0, 1.0, 0.25), 0.25, EPS)
+	assert_almost_eq(BotPilot.step_angle(0.0, -1.0, 0.25), -0.25, EPS)
+	assert_almost_eq(BotPilot.step_angle(0.0, 0.1, 0.25), 0.1, EPS, "reaches target when close")
+
+
+func test_step_angle_takes_short_way_round() -> void:
+	# From 170° to -170° is a 20° turn through 180°, not 340° the long way.
+	var out: float = BotPilot.step_angle(deg_to_rad(170.0), deg_to_rad(-170.0), deg_to_rad(5.0))
+	assert_almost_eq(rad_to_deg(out), 175.0, 0.01)
+
+
+func test_lead_position_static_target_is_unchanged() -> void:
+	var p: Vector3 = BotPilot.lead_position(Vector3(0, 0, -10), Vector3.ZERO, Vector3.ZERO, 14.0)
+	assert_almost_eq(p.distance_to(Vector3(0, 0, -10)), 0.0, EPS)
+
+
+func test_lead_position_leads_moving_target() -> void:
+	# 10 m away at 10 m/s projectile = 1 s flight; target moving +X at 3 m/s.
+	var p: Vector3 = BotPilot.lead_position(Vector3(0, 0, -10), Vector3(3, 0, 0), Vector3.ZERO, 10.0)
+	assert_almost_eq(p.x, 3.0, EPS)
+
+
+func test_world_to_local_move_forward() -> void:
+	# Facing -Z (yaw 0), moving towards -Z is "forward" = input y -1.
+	var v: Vector2 = BotPilot.world_to_input(Vector3(0, 0, -1), 0.0)
+	assert_almost_eq(v.x, 0.0, EPS)
+	assert_almost_eq(v.y, -1.0, EPS)
+
+
+func test_world_to_local_move_right_when_turned() -> void:
+	# Facing +X (yaw -PI/2): moving +Z is to the bot's right = input x +1.
+	var v: Vector2 = BotPilot.world_to_input(Vector3(0, 0, 1), -PI / 2.0)
+	assert_almost_eq(v.x, 1.0, EPS)
+	assert_almost_eq(v.y, 0.0, EPS)
+
+
+func test_in_fov() -> void:
+	assert_true(BotPilot.in_fov(Vector3.ZERO, 0.0, Vector3(1, 0, -5), 90.0))
+	assert_false(BotPilot.in_fov(Vector3.ZERO, 0.0, Vector3(0, 0, 5), 90.0), "behind")
+	assert_false(BotPilot.in_fov(Vector3.ZERO, 0.0, Vector3(5, 0, -1), 90.0), "outside 45° half-angle")
+
+
+# ── bot match runner arg parsing ─────────────────────────────────────────────
+
+const BotMatchScript = preload("res://scripts/debug/bot_match.gd")
+
+
+func test_parse_args_key_values_and_flags() -> void:
+	var out: Dictionary = BotMatchScript.parse_args(PackedStringArray(
+		["--bot", "--scene=res://scenes/main.tscn", "--seed=7", "positional"]))
+	assert_eq(out["bot"], "true")
+	assert_eq(out["scene"], "res://scenes/main.tscn")
+	assert_eq(out["seed"], "7")
+	assert_false(out.has("positional"))

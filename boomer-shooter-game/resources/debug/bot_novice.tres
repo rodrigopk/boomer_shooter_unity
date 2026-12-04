@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BotProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/debug/bot_profile.gd" id="1_bp"]
+
+[resource]
+script = ExtResource("1_bp")
+display_name = "Novice"
+reaction_time = 0.45
+aim_error_deg = 6.0
+aim_noise_interval = 0.5
+turn_rate_deg = 180.0
+fire_tolerance_deg = 5.0
+clicks_per_second = 4.0
+fov_deg = 80.0
+view_range = 18.0
+strafe_while_shooting = false
+melee_keep_distance = 2.5
+lead_targets = false
+prioritize_melee = false

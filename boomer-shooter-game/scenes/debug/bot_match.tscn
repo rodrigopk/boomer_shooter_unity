@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+; Bot playtest runner (ADR-0030). Not used in normal play — launched from the command
+; line by tools/run_bot_matches.sh. See scripts/debug/bot_match.gd for arguments.
+
+[ext_resource type="Script" path="res://scripts/debug/bot_match.gd" id="1_match"]
+
+[node name="BotMatch" type="Node"]
+script = ExtResource("1_match")

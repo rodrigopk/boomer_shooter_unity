@@ -126,6 +126,12 @@ func _connect_event_bus() -> void:
 		info("Event", "enemy_died: %s" % _node_name(enemy)))
 	EventBus.faction_engaged.connect(func(actor: Node, target: Node) -> void:
 		info("Event", "faction_engaged: %s -> %s" % [_node_name(actor), _node_name(target)]))
+	# The enemy already logs its own attacks and state changes at INFO, so these traces
+	# are DEBUG to avoid doubling every line (ADR-0030).
+	EventBus.enemy_attacked.connect(func(enemy: Node, kind: String) -> void:
+		debug("Event", "enemy_attacked: %s (%s)" % [_node_name(enemy), kind]))
+	EventBus.enemy_state_changed.connect(func(enemy: Node, from_state: String, to_state: String) -> void:
+		debug("Event", "enemy_state_changed: %s %s -> %s" % [_node_name(enemy), from_state, to_state]))
 	EventBus.player_health_changed.connect(func(current: int, max_health: int) -> void:
 		info("Event", "player_health_changed: %d/%d" % [current, max_health]))
 	EventBus.active_spell_changed.connect(func(spell: Resource) -> void:

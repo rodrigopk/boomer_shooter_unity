@@ -4,8 +4,14 @@ extends CharacterBody3D
 ## Enemy data resource. Assign melee_chaser.tres or ranged_caster.tres in the editor.
 @export var data: EnemyData
 
-## Time between melee hits in seconds.
+## Default time between melee hits in seconds, when data.melee_cooldown is 0.
 const MELEE_COOLDOWN: float = 1.0
+## Sprite tint while winding up a melee attack — the "tell" the player can react to.
+## Placeholder until there is wind-up art.
+const TELEGRAPH_TINT: Color = Color(1.0, 0.35, 0.35)
+## How far ahead (m) to check for floor before stepping; stops enemies walking off ledges.
+const LEDGE_PROBE_AHEAD: float = 0.8
+const LEDGE_PROBE_DEPTH: float = 2.0
 
 ## Collision mask for line-of-sight rays: layer 1 = world geometry (ADR-0010).
 ## Masking to world only means actors (player layer 2, enemies layer 3) never
@@ -54,6 +60,7 @@ const NON_COMBAT_STATES: Array[String] = ["idle", "patrol", "socialize"]
 
 @onready var _health: Health = $Health
 @onready var _hitbox: Area3D = $Hitbox
+@onready var _sprite: Sprite3D = get_node_or_null("Sprite3D") as Sprite3D
 
 ## Faction allegiance (ADR-0024), copied from `data` in _ready. -1 until set.
 var faction: int = -1
@@ -67,6 +74,13 @@ var _fall_speed: float = 0.0
 
 var _melee_cooldown_remaining: float = 0.0
 var _ranged_cooldown_remaining: float = 0.0
+
+## Seconds since spawn; the clock for flee gating (recent hits, flee cooldown).
+var _clock: float = 0.0
+## Times of recent hits from hostiles, for the "burst of hits" flee trigger.
+var _hit_times: Array[float] = []
+## When the last flee started (-INF = never).
+var _last_flee_at: float = -INF
 var _state_machine: StateMachine
 
 ## The actor this enemy is currently fighting (a hostile-faction node), or null
@@ -110,8 +124,8 @@ func _ready() -> void:
 ## Builds the AI state machine for this enemy's archetype (ADR-0021, ADR-0024).
 ## Every enemy starts in IdleState (non-combat) and only enters its combat states
 ## when perception or an attack acquires a hostile target. Ranged enemies
-## reposition-and-fire, fleeing to cover when hit; melee enemies chase then
-## circle-strafe.
+## reposition-and-fire, fleeing to cover when badly hurt; melee enemies chase,
+## circle-strafe, then wind up and lunge (MeleeAttackState).
 func _build_state_machine() -> void:
 	_state_machine = StateMachine.new()
 	add_child(_state_machine)
@@ -143,6 +157,9 @@ func _build_state_machine() -> void:
 		var strafe := StrafeState.new()
 		strafe.enemy = self
 		_state_machine.add_state("strafe", strafe)
+		var attack := MeleeAttackState.new()
+		attack.enemy = self
+		_state_machine.add_state("attack", attack)
 
 	# Both archetypes react to being attacked by a hostile faction (ADR-0024).
 	_health.damaged.connect(_on_attacked)
@@ -156,8 +173,7 @@ func combat_entry_state() -> String:
 
 
 func _physics_process(delta: float) -> void:
-	_melee_cooldown_remaining = maxf(_melee_cooldown_remaining - delta, 0.0)
-	_ranged_cooldown_remaining = maxf(_ranged_cooldown_remaining - delta, 0.0)
+	tick_cooldowns(delta)
 
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
@@ -166,7 +182,9 @@ func _physics_process(delta: float) -> void:
 
 	if _state_machine != null:
 		_state_machine.physics_update(delta)
+	_guard_ledge()
 	move_and_slide()
+	_contact_damage()
 
 	# Fall damage on the airborne → grounded transition (ADR-0025). source = null so a
 	# fall never reads as an attack (no false aggro); damage scales to this enemy's HP.
@@ -176,6 +194,25 @@ func _physics_process(delta: float) -> void:
 			_health.take_damage(dmg)
 		_fall_speed = 0.0
 	_was_on_floor = is_on_floor()
+
+
+## Advances attack cooldowns and the flee-gating clock. Split out of
+## _physics_process so tests can step time without a physics frame.
+func tick_cooldowns(delta: float) -> void:
+	_clock += delta
+	_melee_cooldown_remaining = maxf(_melee_cooldown_remaining - delta, 0.0)
+	_ranged_cooldown_remaining = maxf(_ranged_cooldown_remaining - delta, 0.0)
+
+
+## Stops horizontal movement that would carry us off a ledge (open arena edges, pits).
+## A real player avoids falling; enemies shouldn't strafe or flee into the void either.
+func _guard_ledge() -> void:
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	if horizontal.length() < 0.01 or not is_on_floor() or not is_inside_tree():
+		return
+	var probe: Vector3 = global_position + horizontal.normalized() * LEDGE_PROBE_AHEAD
+	if los_clear(probe, probe + Vector3.DOWN * LEDGE_PROBE_DEPTH):
+		stop_horizontal()
 
 
 # ── Helpers used by the AI states ─────────────────────────────────────────────
@@ -260,7 +297,7 @@ func find_nearest_hostile() -> Node3D:
 				"node": actor,
 				"faction": f,
 				"pos": actor.global_position,
-				"has_los": has_line_of_sight_to(actor.global_position),
+				"has_los": has_line_of_sight_to(body_center(actor)),
 				"dead": dead,
 			})
 	var index: int = select_target(faction, global_position, data.detection_range, candidates)
@@ -452,6 +489,15 @@ func ranged_cooldown_ready() -> bool:
 	return _ranged_cooldown_remaining <= 0.0
 
 
+## The middle of an actor's body: its CollisionShape3D's position when it has one, else
+## its origin. The player's origin is at its feet (capsule offset 0.9 m up), so aiming or
+## casting sight lines at global_position would target the floor (ADR-0019 convention:
+## the child name is fixed by the actor scenes).
+static func body_center(actor: Node3D) -> Vector3:
+	var shape := actor.get_node_or_null("CollisionShape3D") as Node3D
+	return shape.global_position if shape != null else actor.global_position
+
+
 ## True if no world geometry blocks the line from this enemy's "eye" to target_pos.
 func has_line_of_sight_to(target_pos: Vector3) -> bool:
 	return los_clear(global_position + Vector3(0.0, 0.8, 0.0), target_pos)
@@ -471,7 +517,9 @@ func los_clear(from: Vector3, to: Vector3) -> bool:
 func fire_at(target: Node3D) -> void:
 	# Fire from roughly chest height so projectiles don't clip the floor.
 	var from: Vector3 = global_position + Vector3(0.0, 0.8, 0.0)
-	var direction: Vector3 = (target.global_position - from).normalized()
+	var speed: float = data.spell.projectile_speed if data.spell != null else data.projectile_speed
+	var target_vel: Vector3 = (target as CharacterBody3D).velocity if target is CharacterBody3D else Vector3.ZERO
+	var direction: Vector3 = (aim_point(body_center(target), target_vel, from, speed, data.aim_lead) - from).normalized()
 	if data.spell != null:
 		# Same spells as the player, at baseline (Regular) damage — no quality, no drift.
 		_cast_spell(data.spell, from, direction)
@@ -483,7 +531,19 @@ func fire_at(target: Node3D) -> void:
 	else:
 		return
 	_ranged_cooldown_remaining = data.attack_cooldown
-	Log.info("Enemy", "%s fired at player" % data.display_name)
+	Log.info("Enemy", "%s fired at %s" % [data.display_name, target.name])
+	EventBus.enemy_attacked.emit(self, "ranged")
+
+
+## Where to aim at a target moving at `target_vel`: its position plus `lead` (0..1) of
+## the distance it covers during the projectile's flight. Horizontal velocity only, so
+## a jumping or falling target doesn't drag the aim into the floor. Pure — tested.
+static func aim_point(target_pos: Vector3, target_vel: Vector3, from: Vector3,
+		speed: float, lead: float) -> Vector3:
+	if lead <= 0.0 or speed <= 0.0:
+		return target_pos
+	var flight: float = from.distance_to(target_pos) / speed
+	return target_pos + Vector3(target_vel.x, 0.0, target_vel.z) * flight * lead
 
 
 ## Delivers a SpellData via the shared factories, picking projectile vs cone burst by
@@ -492,10 +552,14 @@ func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> void:
 	if spell.cast_type == SpellData.CastType.CONE:
 		ConeArea.spawn(from, direction, spell.cone_range, spell.cone_angle_deg,
 			spell.damage, spell.color, ENEMY_CONE_LIFETIME,
-			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.cone_tick_interval)
+			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.cone_tick_interval, self)
 	else:
+		# Spell projectile scenes are the player's (they hit enemies), so override to the
+		# enemy cast layers — otherwise the bolt spawns inside the caster and hits it.
+		# Pass self as source so the victim (and telemetry) knows who hit it (ADR-0024).
 		Projectile.spawn(spell.projectile_scene, from, direction,
-			spell.projectile_speed, spell.damage, spell.color)
+			spell.projectile_speed, spell.damage, spell.color, self,
+			ENEMY_CAST_LAYER, ENEMY_CAST_MASK)
 
 
 # ── Signal handlers ───────────────────────────────────────────────────────────
@@ -510,9 +574,40 @@ func _on_attacked(_amount: int, source: Node) -> void:
 		return
 	acquire_target(source as Node3D)
 	if data != null and data.is_ranged():
-		_state_machine.transition_to("flee")
-	elif _current_state_name in ["idle", "patrol", "socialize"]:
+		_record_hit()
+		var hp_frac: float = float(_health.current_health) / float(maxi(_health.max_health, 1))
+		if _current_state_name != "flee" and should_flee(hp_frac, data.flee_health_fraction,
+				_hit_times.size(), data.flee_hit_count, _clock - _last_flee_at, data.flee_cooldown):
+			_last_flee_at = _clock
+			_hit_times.clear()
+			_state_machine.transition_to("flee")
+		elif _current_state_name in NON_COMBAT_STATES:
+			_state_machine.transition_to("reposition")
+	elif _current_state_name in NON_COMBAT_STATES:
 		_state_machine.transition_to("chase")
+
+
+## Remembers this hit and forgets hits older than data.flee_hit_window.
+func _record_hit() -> void:
+	_hit_times.append(_clock)
+	var window: float = data.flee_hit_window
+	while not _hit_times.is_empty() and _clock - _hit_times[0] > window:
+		_hit_times.pop_front()
+
+
+## Pure flee decision for a caster that was just hit. Flees when its HP fraction is at
+## or below `flee_hp_frac`, or after `burst_hits` hits in the recent window — but never
+## sooner than `cooldown` seconds after the last flee. With no gating configured
+## (both thresholds 0) it flees on every hit, the original behaviour.
+static func should_flee(hp_frac: float, flee_hp_frac: float, recent_hits: int,
+		burst_hits: int, since_last_flee: float, cooldown: float) -> bool:
+	if since_last_flee < cooldown:
+		return false
+	if flee_hp_frac <= 0.0 and burst_hits <= 0:
+		return true
+	if flee_hp_frac > 0.0 and hp_frac <= flee_hp_frac:
+		return true
+	return burst_hits > 0 and recent_hits >= burst_hits
 
 
 ## A faction member engaged a target — if we're a friendly bystander at peace and
@@ -539,6 +634,22 @@ func _on_state_changed(from_name: String, to_name: String) -> void:
 	_current_state_name = to_name
 	var name_str: String = data.display_name if data != null else "Enemy"
 	Log.info("Enemy", "%s state: %s -> %s" % [name_str, from_name, to_name])
+	EventBus.enemy_state_changed.emit(self, from_name, to_name)
+
+
+## Name of the current AI state ("idle", "chase", ...). Read by debug telemetry.
+func current_state_name() -> String:
+	return _current_state_name
+
+
+## "ranged" or "melee" — the archetype label used by telemetry and analysis.
+func archetype() -> String:
+	return "ranged" if data != null and data.is_ranged() else "melee"
+
+
+## The Health component (for HP reads by telemetry/tests), per ADR-0018.
+func health() -> Health:
+	return _health
 
 
 func _display_name() -> String:
@@ -546,17 +657,63 @@ func _display_name() -> String:
 
 
 func _on_hitbox_body_entered(body: Node3D) -> void:
-	if not body.is_in_group("player"):
+	if body.is_in_group("player"):
+		melee_strike(body, false)
+
+
+## Body contact keeps hurting on every cooldown while the player stays pressed against
+## us — body_entered alone only fires once, on first touch.
+func _contact_damage() -> void:
+	if data == null or data.is_ranged() or _melee_cooldown_remaining > 0.0:
 		return
-	if _melee_cooldown_remaining > 0.0:
-		return
-	if data == null or data.is_ranged():
-		return
-	var player_health: Health = Health.of(body)
-	if player_health != null:
-		player_health.take_damage(data.damage, self)
-		Log.info("Enemy", "%s hit player for %d" % [data.display_name, data.damage])
-	_melee_cooldown_remaining = MELEE_COOLDOWN
+	for body in _hitbox.get_overlapping_bodies():
+		if body.is_in_group("player"):
+			melee_strike(body, false)
+			return
+
+
+## True when this enemy may start an attack on `target`: fewer than
+## data.max_simultaneous_attackers other enemies are already attacking it (ADR-0024
+## faction groups are the roster). 0 = unlimited.
+func attack_slot_free(target: Node3D) -> bool:
+	if data == null or data.max_simultaneous_attackers <= 0:
+		return true
+	var attacking: int = 0
+	for f in Factions.Faction.values():
+		for node in get_tree().get_nodes_in_group(Factions.group_name(f)):
+			if node == self or not node.has_method("current_state_name"):
+				continue
+			if node.current_state_name() == "attack" and node.get_target() == target:
+				attacking += 1
+	return attacking < data.max_simultaneous_attackers
+
+
+## True when a melee hit could land now (melee archetype and off cooldown).
+func melee_ready() -> bool:
+	return data != null and not data.is_ranged() and _melee_cooldown_remaining <= 0.0
+
+
+## Deals one melee hit to `target` if it is ready and (when `require_range`) the target
+## is within data.melee_range. Returns true when the hit landed.
+func melee_strike(target: Node3D, require_range: bool = true) -> bool:
+	if target == null or not melee_ready():
+		return false
+	if require_range and global_position.distance_to(target.global_position) > data.melee_range:
+		return false
+	var target_health: Health = Health.of(target)
+	if target_health == null:
+		return false
+	target_health.take_damage(data.damage, self)
+	_melee_cooldown_remaining = data.melee_cooldown if data.melee_cooldown > 0.0 else MELEE_COOLDOWN
+	Log.info("Enemy", "%s hit %s for %d" % [data.display_name, target.name, data.damage])
+	EventBus.enemy_attacked.emit(self, "melee")
+	return true
+
+
+## Tints the sprite while winding up an attack so the player can see it coming.
+func set_telegraph(on: bool) -> void:
+	if _sprite != null:
+		_sprite.modulate = TELEGRAPH_TINT if on else Color.WHITE
 
 
 func _on_died() -> void:

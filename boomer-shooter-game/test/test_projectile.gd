@@ -58,6 +58,24 @@ func test_spawn_returns_positioned_and_launched_projectile() -> void:
 	p.queue_free()
 
 
+func test_spawn_keeps_scene_collision_layers_by_default() -> void:
+	var scene := _make_projectile_scene()
+	var p = ProjectileScript.spawn(scene, Vector3.ZERO, Vector3(0, 0, -1), 10.0, 5)
+	assert_eq(p.collision_layer, 1, "no override keeps the scene's own layer")
+	p.queue_free()
+
+
+func test_spawn_applies_layer_and_mask_overrides() -> void:
+	# Enemies firing a player spell must use the enemy-projectile layers (ADR-0010),
+	# otherwise the bolt hits the caster itself.
+	var scene := _make_projectile_scene()
+	var p = ProjectileScript.spawn(scene, Vector3.ZERO, Vector3(0, 0, -1), 10.0, 5,
+		Color.WHITE, null, 16, 3)
+	assert_eq(p.collision_layer, 16)
+	assert_eq(p.collision_mask, 3)
+	p.queue_free()
+
+
 func test_spawn_with_null_scene_returns_null() -> void:
 	assert_null(
 		ProjectileScript.spawn(null, Vector3.ZERO, Vector3(0, 0, -1), 10.0, 5),

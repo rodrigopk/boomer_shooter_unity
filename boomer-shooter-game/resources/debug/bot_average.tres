@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BotProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/debug/bot_profile.gd" id="1_bp"]
+
+[resource]
+script = ExtResource("1_bp")
+display_name = "Average"
+reaction_time = 0.3
+aim_error_deg = 3.5
+aim_noise_interval = 0.4
+turn_rate_deg = 300.0
+fire_tolerance_deg = 4.0
+clicks_per_second = 6.0
+fov_deg = 90.0
+view_range = 22.0
+strafe_while_shooting = true
+strafe_flip_min = 0.8
+strafe_flip_max = 2.0
+melee_keep_distance = 4.0
+lead_targets = false
+prioritize_melee = false

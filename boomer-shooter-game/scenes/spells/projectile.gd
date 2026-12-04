@@ -34,8 +34,11 @@ func _ready() -> void:
 ## if the scene is missing or does not instantiate as a Projectile. The optional
 ## color tints the billboard sprite; it defaults to white so existing callers and
 ## non-sprite projectiles are unaffected. `source` is the firing actor (ADR-0024),
-## defaulting to null so older callers are unaffected.
-static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float, damage: int, color: Color = Color.WHITE, source: Node = null) -> Projectile:
+## defaulting to null so older callers are unaffected. `layer` / `mask` override the
+## scene's collision layers when >= 0 — enemies casting a player spell pass the
+## enemy-projectile layers so the bolt cannot hit enemies, itself included (ADR-0010).
+static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float, damage: int,
+		color: Color = Color.WHITE, source: Node = null, layer: int = -1, mask: int = -1) -> Projectile:
 	if scene == null:
 		return null
 	var projectile: Projectile = scene.instantiate() as Projectile
@@ -48,6 +51,10 @@ static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float,
 	tree.root.add_child(projectile)
 	projectile.global_position = from
 	projectile._source = source
+	if layer >= 0:
+		projectile.collision_layer = layer
+	if mask >= 0:
+		projectile.collision_mask = mask
 	projectile.launch(dir, speed, damage)
 	projectile.set_tint(color)
 	return projectile

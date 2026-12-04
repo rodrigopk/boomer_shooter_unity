@@ -51,6 +51,9 @@ project.godot
 - **`event_bus.gd`** — a global signal hub. Systems that don't know about each other
   communicate by emitting/connecting signals here, keeping player, enemies, and UI
   decoupled.
+- **`combat_telemetry.gd`** — debug-only recorder of enemy/player movement, AI states,
+  attacks and damage, dormant unless launched with `--telemetry` or `--bot`. Paired with
+  the bot playtester in `scripts/debug/` (ADR-0030).
 
 ## Data-driven content (`Resource` / `.tres`)
 

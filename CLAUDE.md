@@ -73,6 +73,26 @@ step-by-step instructions** to follow, e.g.:
 Keep instructions concrete, with exact menu paths, tool or node types, settings,
 and values as applicable.
 
+### Delegated animated world props
+
+- Read the game design and relevant art standards. Inspect nearby assets and any
+  reference the human supplied. For a new design, show one pose at its intended
+  game scale before spending time on the full animation.
+- Check where the prop attaches and how the player reaches it. For a wall mount,
+  align the sprite to the wall and inspect it from an angled approach. Check that
+  the interaction area is reachable from the playable side.
+- Before wiring animations, agree on what triggers each one, what changes in
+  gameplay, and how repeat input behaves during playback. A tagged return
+  animation needs a gameplay trigger if players are expected to see it.
+- Use the latest saved Aseprite file as the source when the human edits the art.
+  Check which frames and layers changed, carry those edits through the animation
+  where needed, and keep the editable source available for regeneration.
+- Reopen the saved Godot resource in a fresh process and check that every
+  animation frame has visible texture pixels. Frame counts and timing can pass
+  even when the saved atlas is empty. Run the interaction in the affected
+  scenes, capture and inspect an in-game view for placement and readability,
+  and report which checks passed or remain unverified.
+
 ## Architecture principles
 
 1. **Data-driven design.** Enemies, spells, and other tunable content are Godot

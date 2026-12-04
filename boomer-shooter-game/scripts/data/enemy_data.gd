@@ -15,6 +15,8 @@ extends Resource
 @export var sprite_texture: Texture2D
 ## Optional "attack" animation. Frame zero is the held wind-up pose (sprite_texture).
 @export var melee_attack_frames: SpriteFrames
+## Optional ranged "attack" animation. Frame zero aims, frame one releases.
+@export var ranged_attack_frames: SpriteFrames
 @export var attack_projectile: PackedScene
 
 ## The single spell this enemy casts (ADR-0023). When set it supersedes the legacy

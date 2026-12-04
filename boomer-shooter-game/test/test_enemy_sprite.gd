@@ -59,3 +59,32 @@ func test_ranged_caster_resource_displays_its_sprite() -> void:
 	var texture := _sprite_of(_make_enemy(d)).texture
 	assert_eq(texture.resource_path, "res://assets/textures/enemies/ranged_caster.png")
 	assert_eq(texture.get_size(), Vector2(128, 128))
+
+
+func test_ranged_caster_aims_then_flashes_on_release() -> void:
+	var data: EnemyData = load("res://resources/enemies/ranged_caster.tres")
+	var enemy := _make_enemy(data)
+	var target := Node3D.new()
+	add_child_autofree(target)
+	target.position.z = -5.0
+	var sprite := _sprite_of(enemy)
+	var frames := data.ranged_attack_frames
+	watch_signals(EventBus)
+
+	enemy.update_ranged_attack(target, 0.0)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 0))
+	enemy.update_ranged_attack(target, 0.10)
+	assert_signal_not_emitted(EventBus, "enemy_attacked")
+	enemy.update_ranged_attack(null, 0.0)
+	assert_eq(sprite.texture, data.sprite_texture)
+
+	enemy.update_ranged_attack(target, 0.0)
+	enemy.update_ranged_attack(target, 0.10)
+	assert_signal_not_emitted(EventBus, "enemy_attacked")
+	enemy.update_ranged_attack(target, 0.09)
+	assert_signal_emitted_with_parameters(EventBus, "enemy_attacked", [enemy, "ranged"])
+	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 1))
+	enemy.tick_cooldowns(0.07)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 2))
+	enemy.tick_cooldowns(0.11)
+	assert_eq(sprite.texture, data.sprite_texture)

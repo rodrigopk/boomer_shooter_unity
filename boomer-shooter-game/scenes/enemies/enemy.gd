@@ -77,6 +77,9 @@ var _fall_speed: float = 0.0
 
 var _melee_cooldown_remaining: float = 0.0
 var _ranged_cooldown_remaining: float = 0.0
+var _ranged_aim_target_id: int = 0
+var _ranged_aim_elapsed: float = 0.0
+var _ranged_release_elapsed: float = -1.0
 
 ## Sprite feedback state: winding up (yellow) and seconds left of the hit flash (red).
 var _telegraph_on: bool = false
@@ -239,6 +242,9 @@ func tick_cooldowns(delta: float) -> void:
 	_clock += delta
 	_melee_cooldown_remaining = maxf(_melee_cooldown_remaining - delta, 0.0)
 	_ranged_cooldown_remaining = maxf(_ranged_cooldown_remaining - delta, 0.0)
+	if _ranged_release_elapsed >= 0.0:
+		_ranged_release_elapsed += delta
+		_show_ranged_release()
 	if _hit_flash_remaining > 0.0:
 		_hit_flash_remaining = maxf(_hit_flash_remaining - delta, 0.0)
 		if _hit_flash_remaining == 0.0:
@@ -555,6 +561,45 @@ func los_clear(from: Vector3, to: Vector3) -> bool:
 	return space.intersect_ray(query).is_empty()
 
 
+## Keep aiming only while the same target remains in range and visible.
+func update_ranged_attack(target: Node3D, delta: float) -> void:
+	if target == null or not ranged_cooldown_ready():
+		cancel_ranged_aim()
+		return
+	var frames: SpriteFrames = data.ranged_attack_frames
+	if frames != null:
+		if _ranged_aim_target_id != target.get_instance_id():
+			_ranged_aim_target_id = target.get_instance_id()
+			_ranged_aim_elapsed = 0.0
+			_ranged_release_elapsed = -1.0
+			_sprite.texture = frames.get_frame_texture(&"attack", 0)
+			return
+		_ranged_aim_elapsed += delta
+		var aim_duration: float = frames.get_frame_duration(&"attack", 0) / frames.get_animation_speed(&"attack")
+		if _ranged_aim_elapsed < aim_duration:
+			return
+		cancel_ranged_aim()
+	fire_at(target)
+
+
+func cancel_ranged_aim() -> void:
+	if _ranged_aim_target_id != 0:
+		_ranged_aim_target_id = 0
+		_apply_sprite_texture()
+
+
+func _show_ranged_release() -> void:
+	var frames: SpriteFrames = data.ranged_attack_frames
+	var remaining: float = _ranged_release_elapsed * frames.get_animation_speed(&"attack")
+	for frame: int in range(1, frames.get_frame_count(&"attack")):
+		remaining -= frames.get_frame_duration(&"attack", frame)
+		if remaining < 0.0:
+			_sprite.texture = frames.get_frame_texture(&"attack", frame)
+			return
+	_ranged_release_elapsed = -1.0
+	_apply_sprite_texture()
+
+
 func fire_at(target: Node3D) -> void:
 	# Fire from roughly chest height so projectiles don't clip the floor.
 	var from: Vector3 = global_position + Vector3(0.0, 0.8, 0.0)
@@ -572,6 +617,9 @@ func fire_at(target: Node3D) -> void:
 	else:
 		return
 	_ranged_cooldown_remaining = data.attack_cooldown
+	if data.ranged_attack_frames != null:
+		_ranged_release_elapsed = 0.0
+		_show_ranged_release()
 	Log.info("Enemy", "%s fired at %s" % [data.display_name, target.name])
 	EventBus.enemy_attacked.emit(self, "ranged")
 

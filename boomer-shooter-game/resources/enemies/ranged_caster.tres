@@ -4,11 +4,13 @@
 [ext_resource type="PackedScene" uid="uid://cfbcmnyvfxw6a" path="res://scenes/spells/enemy_projectile.tscn" id="1_yjh0g"]
 [ext_resource type="Resource" uid="uid://lightning001" path="res://resources/spells/lightning.tres" id="2_spell"]
 [ext_resource type="Texture2D" path="res://assets/textures/enemies/ranged_caster.png" id="3_sprite"]
+[ext_resource type="SpriteFrames" path="res://assets/textures/enemies/ranged_caster_attack.tres" id="4_attack"]
 
 [resource]
 script = ExtResource("1_enemydata")
 display_name = "Ranged Caster"
 sprite_texture = ExtResource("3_sprite")
+ranged_attack_frames = ExtResource("4_attack")
 faction = 2
 max_health = 40
 move_speed = 2.0

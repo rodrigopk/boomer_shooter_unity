@@ -28,6 +28,10 @@ func enter() -> void:
 	_side_sign = 1 if randf() < 0.5 else -1
 
 
+func exit() -> void:
+	enemy.cancel_ranged_aim()
+
+
 func physics_update(delta: float) -> void:
 	var target: Node3D = enemy.get_target()
 	if target == null or enemy.data == null:
@@ -58,9 +62,8 @@ func physics_update(delta: float) -> void:
 	enemy.velocity.x = v.x
 	enemy.velocity.z = v.z
 
-	# Only fire with a clear shot — no wasting projectiles into walls.
-	if distance <= data.attack_range and has_los and enemy.ranged_cooldown_ready():
-		enemy.fire_at(target)
+	# Losing the clear shot also lowers a raised wand.
+	enemy.update_ranged_attack(target if distance <= data.attack_range and has_los else null, delta)
 
 
 ## Side-step velocity inside the distance band, flipping direction on an interval.

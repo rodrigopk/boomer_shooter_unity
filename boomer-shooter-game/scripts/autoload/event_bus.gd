@@ -10,6 +10,14 @@ signal enemy_died(enemy: Node)
 ## members nearby and at peace listen and rush to assist against the same target.
 signal faction_engaged(actor: Node, target: Node)
 
+## Emitted when an enemy delivers an attack (ADR-0030): kind is "ranged" for a cast
+## and "melee" for a landed melee hit. Read by debug telemetry; any system may listen.
+signal enemy_attacked(enemy: Node, kind: String)
+
+## Emitted on every enemy AI state transition (ADR-0030), e.g. "chase" -> "strafe".
+## from_state is "" for the initial state.
+signal enemy_state_changed(enemy: Node, from_state: String, to_state: String)
+
 signal player_health_changed(current: int, max_health: int)
 signal active_spell_changed(spell: Resource)
 ## Emitted once each time a spell is actually cast (projectile spawned / cone beam

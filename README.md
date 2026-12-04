@@ -43,8 +43,11 @@ the exit door opens → reach it to win. Die and you lose. Either way you can re
   - **Lightning** — rapid-fire projectile.
   - **Ice Cone** — a held cone beam that drains charges while you hold the button.
 - **Two enemy types,** drawn as billboard sprites:
-  - **Melee Chaser** — runs at its target and hits in melee range.
-  - **Ranged Caster** — keeps its distance, strafes, and throws projectiles.
+  - **Melee Chaser** — closes in, circles you, then winds up (a red flash) and lunges
+    in a straight line. Side-step or back off during the wind-up to dodge. Only one chaser lunges at you at
+    a time.
+  - **Ranged Caster** — keeps its distance, side-steps while it fires, leads moving
+    targets, and only runs for cover when badly hurt or under heavy fire.
 - **Faction-based AI.** Enemies belong to factions (goblinoid, cultist) that can be
   hostile, neutral or friendly to each other. They idle, patrol and socialize until they
   spot a hostile target, help friendly allies who are attacked, and give up the chase
@@ -112,6 +115,28 @@ In debug builds, the `Log` autoload writes leveled, category-tagged lines to
 `boomer-shooter-game/logs/game.log` (gitignored, cleared each run) and traces every
 `EventBus` signal. It's the first place to look when something misbehaves.
 
+### Combat telemetry & bot playtests
+
+To see what enemies actually do in a fight, launch with `--telemetry`:
+
+```sh
+cd boomer-shooter-game && godot --path . -- --telemetry
+```
+
+Each run writes a JSON-Lines file to `boomer-shooter-game/logs/telemetry/` (gitignored)
+with 10 Hz positions, AI states, attacks and damage. Summarise runs with
+`python3 tools/analyze_telemetry.py [dir]`.
+
+A scripted bot can also play the levels headless, far faster than real time, at three
+skill levels (novice, average, skilled), to measure difficulty:
+
+```sh
+tools/run_bot_matches.sh <batch-name> [runs=20]
+```
+
+See [ADR-0030](docs/adr/0030-combat-telemetry-and-bot-playtests.md) and
+[`docs/DEV_SETUP.md`](docs/DEV_SETUP.md#combat-telemetry--bot-playtests).
+
 ### Building for macOS
 
 Use **Project → Export… → macOS** in the editor. An ad-hoc-signed local build needs no
@@ -135,15 +160,17 @@ to the gitignored `export/` folder.
 │   ├── plans/                 implementation plans, one per feature
 │   ├── tooling/               how we use Claude artifacts, pixel-art tools
 │   └── tutorials/             step-by-step Godot-editor and Aseprite tutorials (HTML)
+├── tools/                     telemetry analysis + bot-playtest runner (debug tooling)
 └── boomer-shooter-game/       the Godot project
     ├── project.godot
     ├── addons/                GUT, Aseprite Wizard
     ├── assets/                palettes, textures, UI art (and .aseprite sources)
     ├── resources/             data: spells, enemies, environment (.tres)
-    ├── scenes/                player, enemies, spells, items, props, UI, levels
+    ├── scenes/                player, enemies, spells, items, props, UI, levels, debug
     ├── scripts/
     │   ├── autoload/          global singletons
     │   ├── components/        reusable behaviour (health, state machine, fall damage)
+    │   ├── debug/             bot playtester (debug-only, ADR-0030)
     │   └── data/              typed Resource / data classes
     └── test/                  GUT unit tests
 ```
@@ -173,6 +200,7 @@ significant choice has an ADR listed in [`docs/INDEX.md`](docs/INDEX.md). The ma
 | `EventBus` | Global signals for cross-system events |
 | `GameState` | Player health and win/lose state |
 | `AudioManager` | Sound playback (stubs for now) |
+| `CombatTelemetry` | Debug-only combat recording, dormant unless launched with `--telemetry` / `--bot` |
 
 ## Art pipeline
 

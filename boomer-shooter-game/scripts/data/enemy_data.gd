@@ -35,6 +35,9 @@ func is_ranged() -> bool:
 ## Tint for this enemy's billboard projectile (parallels SpellData.color). Applied
 ## via Projectile.set_tint at spawn; ignored by projectiles without a sprite.
 @export var projectile_color: Color = Color.WHITE
+## How much a caster leads a moving target, 0..1: 0 fires at where the target is,
+## 1 fires at where it will be when the projectile arrives (perfect lead).
+@export var aim_lead: float = 0.0
 
 # Tactical AI tuning (ADR-0021). All default to 0 so an un-tuned enemy degrades
 # gracefully — no orbiting, no fleeing — rather than misbehaving.
@@ -46,11 +49,42 @@ func is_ranged() -> bool:
 @export var strafe_speed: float = 0.0
 @export var orbit_flip_interval: float = 0.0
 
+# Melee attack cycle (plans/enemy-combat-ai-and-telemetry.md). After orbiting for a
+# random orbit_time_min..max seconds the chaser commits to an attack: it holds still for
+# attack_windup (the readable "tell"), lunges at lunge_speed for up to lunge_max_time,
+# strikes once if the target is within melee_range, then recovers for
+# attack_recover_time. lunge_speed 0 disables the attack (orbit forever, old behaviour).
+@export var orbit_time_min: float = 0.0
+@export var orbit_time_max: float = 0.0
+@export var attack_windup: float = 0.0
+@export var lunge_speed: float = 0.0
+@export var lunge_max_time: float = 0.0
+@export var melee_range: float = 0.0
+@export var attack_recover_time: float = 0.0
+# Seconds between melee hits (lunge strikes and body contact). 0 falls back to 1.0.
+@export var melee_cooldown: float = 0.0
+# At most this many enemies may be in their attack (wind-up/lunge) on the same target
+# at once; the rest keep circling until a slot frees up. Stops a group from all
+# lunging in the same instant. 0 = unlimited.
+@export var max_simultaneous_attackers: int = 0
+
 # Ranged: when shot, the caster flees at flee_speed until it has broken
 # line-of-sight for flee_dwell_time seconds, then resumes attacking.
 # flee_speed falls back to move_speed when left at 0.
 @export var flee_speed: float = 0.0
 @export var flee_dwell_time: float = 0.0
+
+# Flee gating (plans/enemy-combat-ai-and-telemetry.md). A caster only flees when its
+# HP fraction is at or below flee_health_fraction, or it took flee_hit_count hits within
+# flee_hit_window seconds — and at most once per flee_cooldown seconds. Each flee lasts
+# at most flee_max_time. With all of these at 0 it flees on every hit (old behaviour).
+# While in its distance band it side-steps at strafe_speed, flipping every
+# orbit_flip_interval (the melee strafe fields, reused).
+@export var flee_health_fraction: float = 0.0
+@export var flee_hit_count: int = 0
+@export var flee_hit_window: float = 0.0
+@export var flee_cooldown: float = 0.0
+@export var flee_max_time: float = 0.0
 
 # Non-combat life (ADR-0024). All default to 0 so an un-tuned enemy simply idles
 # and keeps watch — no patrolling — rather than misbehaving.

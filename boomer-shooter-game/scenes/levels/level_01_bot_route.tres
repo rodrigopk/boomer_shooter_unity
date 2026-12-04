@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BotRoute" load_steps=2 format=3]
+
+; Bot playtest route through level_01 (ADR-0030): start room → corridor → switch
+; (interact) → through the opened door → exit.
+
+[ext_resource type="Script" path="res://scripts/debug/bot_route.gd" id="1_br"]
+
+[resource]
+script = ExtResource("1_br")
+points = PackedVector3Array(0, 1, 4, 0, 1, -1, 0, 1, -9.5, -9.3, 1, -14, 0, 1, -13, 0, 1, -19)
+interact_at = PackedInt32Array(3)
+win_by_clearing_enemies = false

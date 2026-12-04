@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BotRoute" load_steps=2 format=3]
+
+; Bot playtest "route" for the open combat arena (ADR-0030): no waypoints — the bot
+; hunts the enemies, and the run is won when all six are dead.
+
+[ext_resource type="Script" path="res://scripts/debug/bot_route.gd" id="1_br"]
+
+[resource]
+script = ExtResource("1_br")
+win_by_clearing_enemies = true

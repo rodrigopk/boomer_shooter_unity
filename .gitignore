@@ -22,5 +22,8 @@ export/
 *.p12
 *.mobileprovision
 
+# === Python bytecode (tools/) ===
+__pycache__/
+
 # === Rendered pages for Claude artifacts (docs/tooling/claude-artifacts.md) ===
 .artifacts/

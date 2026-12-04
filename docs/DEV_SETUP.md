@@ -145,6 +145,43 @@ godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
 Test scripts live in `/test` and target the public methods of single-responsibility
 scripts (e.g. `health.gd`). Avoid fragile tests for volatile UI.
 
+### Combat telemetry & bot playtests
+
+Debug tooling for measuring enemy behaviour and difficulty
+([ADR-0030](adr/0030-combat-telemetry-and-bot-playtests.md)). Both need a debug build
+(running from the editor or the CLI) and do nothing in normal play.
+
+**Record a playthrough you play yourself:**
+
+```sh
+godot --path . -- --telemetry
+```
+
+Each level run becomes one file in `logs/telemetry/`. Analyse it from the repo root:
+
+```sh
+python3 tools/analyze_telemetry.py boomer-shooter-game/logs/telemetry
+```
+
+**Let the bot play.** One match:
+
+```sh
+godot --headless --fixed-fps 60 res://scenes/debug/bot_match.tscn -- --bot \
+  --scene=res://scenes/main.tscn --route=res://scenes/levels/level_01_bot_route.tres \
+  --profile=average --seed=1
+```
+
+A batch (every profile × level × seed, in parallel, then analysed), from the repo root:
+
+```sh
+tools/run_bot_matches.sh my-batch 20                    # all profiles, level_01 + arena
+tools/run_bot_matches.sh quick 10 average level_01      # one profile, one level
+```
+
+Bot skill lives in `resources/debug/bot_{novice,average,skilled}.tres`; each level the bot
+plays needs a `BotRoute` resource (e.g. `scenes/levels/level_01_bot_route.tres`). The
+analyser's Python tests run with `python3 -m unittest tools/test_analyze_telemetry.py`.
+
 > **Alternative considered — gdUnit4.** Richer tooling (mocking, scene testing,
 > JUnit/HTML reports, an official GitHub Action). We chose **GUT** because it has a much
 > larger corpus of public examples, which makes agent-written tests more reliable. If we

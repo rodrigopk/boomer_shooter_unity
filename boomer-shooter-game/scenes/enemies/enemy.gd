@@ -8,7 +8,10 @@ extends CharacterBody3D
 const MELEE_COOLDOWN: float = 1.0
 ## Sprite tint while winding up a melee attack — the "tell" the player can react to.
 ## Placeholder until there is wind-up art.
-const TELEGRAPH_TINT: Color = Color(1.0, 0.35, 0.35)
+const TELEGRAPH_TINT: Color = Color(1.0, 0.9, 0.25)
+## Brief red flash whenever the enemy takes damage, so a hit reads instantly.
+const HIT_TINT: Color = Color(1.0, 0.3, 0.3)
+const HIT_FLASH_TIME: float = 0.15
 ## How far ahead (m) to check for floor before stepping; stops enemies walking off ledges.
 const LEDGE_PROBE_AHEAD: float = 0.8
 const LEDGE_PROBE_DEPTH: float = 2.0
@@ -75,6 +78,10 @@ var _fall_speed: float = 0.0
 var _melee_cooldown_remaining: float = 0.0
 var _ranged_cooldown_remaining: float = 0.0
 
+## Sprite feedback state: winding up (yellow) and seconds left of the hit flash (red).
+var _telegraph_on: bool = false
+var _hit_flash_remaining: float = 0.0
+
 ## Seconds since spawn; the clock for flee gating (recent hits, flee cooldown).
 var _clock: float = 0.0
 ## Times of recent hits from hostiles, for the "burst of hits" flee trigger.
@@ -114,6 +121,7 @@ func _ready() -> void:
 	# candidate (ADR-0024).
 	add_to_group(Factions.group_name(faction))
 	_health.died.connect(_on_died)
+	_health.damaged.connect(_on_damaged_flash)
 	_hitbox.body_entered.connect(_on_hitbox_body_entered)
 	# Friendly allies rush to assist when one of us engages (ADR-0024).
 	EventBus.faction_engaged.connect(_on_faction_engaged)
@@ -202,6 +210,10 @@ func tick_cooldowns(delta: float) -> void:
 	_clock += delta
 	_melee_cooldown_remaining = maxf(_melee_cooldown_remaining - delta, 0.0)
 	_ranged_cooldown_remaining = maxf(_ranged_cooldown_remaining - delta, 0.0)
+	if _hit_flash_remaining > 0.0:
+		_hit_flash_remaining = maxf(_hit_flash_remaining - delta, 0.0)
+		if _hit_flash_remaining == 0.0:
+			_apply_tint()
 
 
 ## Stops horizontal movement that would carry us off a ledge (open arena edges, pits).
@@ -710,10 +722,31 @@ func melee_strike(target: Node3D, require_range: bool = true) -> bool:
 	return true
 
 
-## Tints the sprite while winding up an attack so the player can see it coming.
+## Tints the sprite yellow while winding up an attack so the player can see it coming.
 func set_telegraph(on: bool) -> void:
+	_telegraph_on = on
+	_apply_tint()
+
+
+## Any damage (from anyone, falls included) flashes the sprite red for HIT_FLASH_TIME.
+func _on_damaged_flash(_amount: int, _source: Node) -> void:
+	_hit_flash_remaining = HIT_FLASH_TIME
+	_apply_tint()
+
+
+func _apply_tint() -> void:
 	if _sprite != null:
-		_sprite.modulate = TELEGRAPH_TINT if on else Color.WHITE
+		_sprite.modulate = tint_for(_hit_flash_remaining, _telegraph_on)
+
+
+## Sprite tint for the current feedback state: the hit flash wins over the wind-up
+## tell, which wins over the normal colour. Pure — unit-tested.
+static func tint_for(hit_flash_remaining: float, telegraph_on: bool) -> Color:
+	if hit_flash_remaining > 0.0:
+		return HIT_TINT
+	if telegraph_on:
+		return TELEGRAPH_TINT
+	return Color.WHITE
 
 
 func _on_died() -> void:

@@ -139,6 +139,25 @@ func _apply_sprite_texture() -> void:
 	_sprite.texture = data.sprite_texture
 
 
+## Updates the billboard from the start of the lunge. A negative time ends playback.
+func show_melee_swing(elapsed: float) -> void:
+	if _sprite == null or data == null or data.sprite_texture == null:
+		return
+	var frames: SpriteFrames = data.melee_attack_frames
+	var animation: StringName = &"attack"
+	if frames == null or not frames.has_animation(animation):
+		return
+	if elapsed >= 0.0:
+		var remaining: float = elapsed * frames.get_animation_speed(animation)
+		# The wind-up holds frame zero for the duration specified by the AI.
+		for frame: int in range(1, frames.get_frame_count(animation)):
+			remaining -= frames.get_frame_duration(animation, frame)
+			if remaining < 0.0:
+				_sprite.texture = frames.get_frame_texture(animation, frame)
+				return
+	_sprite.texture = data.sprite_texture
+
+
 ## Builds the AI state machine for this enemy's archetype (ADR-0021, ADR-0024).
 ## Every enemy starts in IdleState (non-combat) and only enters its combat states
 ## when perception or an attack acquires a hostile target. Ranged enemies

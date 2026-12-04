@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dy0evoojybknu" path="res://scripts/data/enemy_data.gd" id="1_enemydata"]
 [ext_resource type="Texture2D" uid="uid://cf8r8hqscnmja" path="res://assets/textures/enemies/orc_chaser.png" id="2_orcsprite"]
+[ext_resource type="SpriteFrames" path="res://assets/textures/enemies/orc_chaser_attack.tres" id="3_attack"]
 
 [resource]
 script = ExtResource("1_enemydata")
@@ -11,6 +12,7 @@ move_speed = 5.5
 damage = 12
 detection_range = 15.0
 sprite_texture = ExtResource("2_orcsprite")
+melee_attack_frames = ExtResource("3_attack")
 strafe_distance = 3.5
 strafe_speed = 4.5
 orbit_flip_interval = 1.5

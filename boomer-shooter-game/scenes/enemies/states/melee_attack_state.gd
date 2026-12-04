@@ -20,6 +20,7 @@ enum Phase { WINDUP, LUNGE, RECOVER }
 var enemy
 var _phase: Phase = Phase.WINDUP
 var _phase_time: float = 0.0
+var _swing_time: float = 0.0
 var _lunge_dir: Vector3 = Vector3.ZERO
 
 
@@ -30,6 +31,7 @@ func enter() -> void:
 
 func exit() -> void:
 	enemy.set_telegraph(false)
+	enemy.show_melee_swing(-1.0)
 
 
 func physics_update(delta: float) -> void:
@@ -38,6 +40,9 @@ func physics_update(delta: float) -> void:
 		machine.transition_to("idle")
 		return
 	_phase_time += delta
+	if _phase != Phase.WINDUP:
+		_swing_time += delta
+		enemy.show_melee_swing(_swing_time)
 	var data = enemy.data
 	match _phase:
 		Phase.WINDUP:
@@ -47,6 +52,8 @@ func physics_update(delta: float) -> void:
 				to_target.y = 0.0
 				_lunge_dir = to_target.normalized()
 				_set_phase(Phase.LUNGE)
+				_swing_time = 0.0
+				enemy.show_melee_swing(_swing_time)
 		Phase.LUNGE:
 			if enemy.melee_strike(target):
 				_set_phase(Phase.RECOVER)

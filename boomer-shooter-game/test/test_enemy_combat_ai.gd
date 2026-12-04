@@ -211,6 +211,34 @@ func test_attack_winds_up_then_lunges_then_strikes() -> void:
 	assert_eq(e.current_state_name(), "strafe", "recovers back to orbiting")
 
 
+func test_orc_slash_plays_through_recovery_and_resets_when_interrupted() -> void:
+	var d: EnemyData = load("res://resources/enemies/melee_chaser.tres").duplicate()
+	d.patrol_axis_max_length = 0.0
+	var e := _make_enemy(d)
+	var player := _make_actor(F.PLAYER)
+	player.global_position = Vector3(0, 0, -1.0)
+	var sprite: Sprite3D = e.get_node("Sprite3D")
+	var frames: SpriteFrames = d.melee_attack_frames
+	e.acquire_target(player)
+	e._state_machine.transition_to("attack")
+	assert_eq(sprite.texture, d.sprite_texture, "wind-up holds the existing pose")
+	_step(e, d.attack_windup, d.attack_windup)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 1), "lunge starts the swing")
+	_step(e, 0.02, 0.02)
+	assert_eq(Health.of(player).current_health, 88, "close targets still take damage immediately")
+	_step(e, 0.10)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 3), "follow-through plays during recovery")
+	_step(e, 0.15)
+	assert_eq(sprite.texture, d.sprite_texture, "the swing ends before recovery finishes")
+	e._state_machine.transition_to("idle")
+	e.acquire_target(player)
+	e._state_machine.transition_to("attack")
+	_step(e, d.attack_windup, d.attack_windup)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 1), "the next attack restarts the swing")
+	e._state_machine.transition_to("idle")
+	assert_eq(sprite.texture, d.sprite_texture, "leaving the attack clears the swing")
+
+
 func test_attack_whiffs_if_target_dodges() -> void:
 	var e := _make_enemy(_melee_data())
 	var player := _make_actor(F.PLAYER)

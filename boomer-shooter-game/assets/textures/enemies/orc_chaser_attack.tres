@@ -1,0 +1,39 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/orc_chaser_attack.png" id="1_qdebi"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u8c68"]
+atlas = ExtResource("1_qdebi")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e5dwt"]
+atlas = ExtResource("1_qdebi")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vew2k"]
+atlas = ExtResource("1_qdebi")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8u7x3"]
+atlas = ExtResource("1_qdebi")
+region = Rect2(384, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 10.0,
+"texture": SubResource("AtlasTexture_u8c68")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e5dwt")
+}, {
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_vew2k")
+}, {
+"duration": 2.8,
+"texture": SubResource("AtlasTexture_8u7x3")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 20.0
+}]

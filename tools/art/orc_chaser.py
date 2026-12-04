@@ -13,8 +13,7 @@ Regenerate the asset (from the repo root):
         --save-as boomer-shooter-game/assets/textures/enemies/orc_chaser.aseprite
 
 The .aseprite file is the editable source; hand edits there win over this
-script (re-running it overwrites them). Future walk/attack/death frames can
-reuse the part list below with moved limbs.
+script (re-running it overwrites them). Pass a pose name after the output path to render a draft attack frame.
 """
 import math, os, struct, sys, zlib
 
@@ -100,28 +99,68 @@ def union(*fs):
     return lambda x, y: any(f(x, y) for f in fs)
 
 # ---- the figure ----------------------------------------------------------
-# Axe haft runs lower-left -> upper-right across the body.
-HA, HB = (30, 118), (110, 34)
+# The chop swings toward the camera. The haft projects shorter as it points
+# forward, and the camera sees the top of the head and the edge below it.
+POSES = {
+    # Haft ends, left and right elbows, and upper-body displacement.
+    "ready": ((30, 118), (110, 34), (37, 84), (99, 74), (0, 0)),
+    "raise": ((55, 61), (67, 11), (35, 52), (92, 45), (0, 0)),
+    "strike": ((54, 51), (69, 69), (36, 70), (90, 68), (0, 6)),
+    "follow_through": ((53, 63), (66, 103), (36, 83), (89, 81), (0, 13)),
+}
+pose = sys.argv[2] if len(sys.argv) > 2 else "ready"
+HA, HB, LE, RE, lean = POSES[pose]
 def on_haft(t):
     return (HA[0] + (HB[0] - HA[0]) * t, HA[1] + (HB[1] - HA[1]) * t)
-LF, RF = on_haft(0.29), on_haft(0.74)  # fists
+# In the forward poses, draw the hands close together along the projected
+# shaft. Their slight lateral offset lets both grips read at game scale.
+LF, RF = on_haft(0.29), on_haft(0.74)
+if pose in ("strike", "follow_through"):
+    LF = (LF[0] - 3, LF[1])
+    RF = (RF[0] + 3, RF[1])
 
 hd = (HB[0] - HA[0], HB[1] - HA[1]); hl = math.hypot(*hd)
 U = (hd[0] / hl, hd[1] / hl)          # along haft
-V = (U[1] * -1, U[0])                 # perpendicular (up-left side)
-def blade_shape(x, y):
+def shift(shape, dx, dy):
+    return lambda x, y: shape(x - dx, y - dy)
+
+
+def blade_coordinates(x, y):
     dx, dy = x - HB[0], y - HB[1]
-    u = dx * U[0] + dy * U[1]
-    v = -(dx * V[0] + dy * V[1])      # positive = down-right side of the haft
+    return dx * U[0] + dy * U[1] + 7, dx * U[1] - dy * U[0]
+
+
+def blade_shape(x, y):
+    u, v = blade_coordinates(x, y)
     if v < 1.5 or v > 21:
         return False
     half = 4 + v * 0.6                # flares outward
-    return -half - 7 <= u <= half - 7 and v <= 21 - (u + 7) ** 2 / 45.0
+    return abs(u) <= half and v <= 21 - u ** 2 / 45.0
+
+
 def blade_back(x, y):                 # small spike on the other side
-    dx, dy = x - HB[0], y - HB[1]
-    u = dx * U[0] + dy * U[1]
-    v = dx * V[0] + dy * V[1]
-    return 1 <= v <= 8 and abs(u + 7) <= 3.6 - v * 0.42
+    u, v = blade_coordinates(x, y)
+    v = -v
+    return 1 <= v <= 8 and abs(u) <= 3.6 - v * 0.42
+
+
+def frontal_blade():
+    # In this view the broad cheeks overlap. A narrow top face catches the
+    # light, and the silhouette tapers to the cutting bit below the socket.
+    width = {"raise": 5, "strike": 8, "follow_through": 6}[pose]
+    length = 13 if pose == "strike" else 16
+    x, y = HB
+    shoulder = poly([(x - width, y), (x + width, y), (x + width, y + 5),
+                     (x + 2, y + length - 3), (x + 1, y + length),
+                     (x - 2, y + length), (x - 3, y + length - 3),
+                     (x - width, y + 7)])
+    top = poly([(x - width, y), (x - width + 1, y - 5),
+                (x + width - 1, y - 5), (x + width, y)])
+    return [
+        ("blade", "metal", 22, shoulder, True),
+        ("blade_top", "blade", 23, top, True),
+    ]
+
 
 # (name, ramp, z, shape, structural)
 parts = [
@@ -134,16 +173,17 @@ parts = [
     ("torso", "red", 4, union(ellipse(64, 80, 23, 18), ellipse(64, 72, 26, 10)), True),
     ("belt", "leather", 6, poly([(42, 88), (86, 88), (86, 94), (42, 94)]), True),
     ("buckle", "metal", 7, poly([(60, 87), (68, 87), (68, 95), (60, 95)]), True),
-    ("arm_l_up", "skin", 8, capsule(43, 68, 37, 84, 7, 6), True),
-    ("arm_l_lo", "skin", 9, capsule(37, 84, LF[0], LF[1], 6, 5.5), True),
-    ("bracer_l", "leather", 10, capsule(41, 88, 46, 92, 5.5), True),
-    ("haft", "wood", 11, capsule(HA[0], HA[1], RF[0], RF[1], 2.2), True),
+    ("arm_l_up", "skin", 8, capsule(43 + lean[0], 68 + lean[1], *LE, 7, 6), True),
+    ("arm_l_lo", "skin", 9, capsule(*LE, *LF, 6, 5.5), True),
+    ("bracer_l", "leather", 10, capsule(*(LE[i] + (LF[i] - LE[i]) * 0.3 for i in range(2)),
+                                        *(LE[i] + (LF[i] - LE[i]) * 0.7 for i in range(2)), 5.5)
+     if pose != "ready" else capsule(41, 88, 46, 92, 5.5), True),
+    ("haft", "wood", 11 if pose == "ready" else 19, capsule(*HA, *on_haft(0.74), 2.2), True),
     # upper haft + blade sit in front of the ear/head so the axe is ready to strike
-    ("haft_top", "wood", 19, capsule(RF[0], RF[1], HB[0] + U[0] * 3, HB[1] + U[1] * 3, 2.2), True),
-    ("blade", "blade", 20, union(blade_shape, blade_back), True),
-    ("fist_l", "skin", 13, ellipse(LF[0], LF[1], 6, 5.5), True),
-    ("arm_r_up", "skin", 8, capsule(85, 68, 99, 74, 7, 6), True),
-    ("arm_r_lo", "skin", 9, capsule(99, 74, RF[0], RF[1], 5.5, 5), True),
+    ("haft_top", "wood", 19, capsule(*on_haft(0.74), HB[0] + U[0] * 3, HB[1] + U[1] * 3, 2.2), True),
+    ("fist_l", "skin", 13 if pose == "ready" else 21, ellipse(LF[0], LF[1], 6, 5.5), True),
+    ("arm_r_up", "skin", 8, capsule(85 + lean[0], 68 + lean[1], *RE, 7, 6), True),
+    ("arm_r_lo", "skin", 9, capsule(*RE, *RF, 5.5, 5), True),
     ("pauldron", "metal", 12, lambda x, y: ellipse(43, 68, 10, 7)(x, y) and y <= 70, True),
     ("fist_r", "skin", 21, ellipse(RF[0], RF[1], 6, 5.5), True),
     ("ear_l", "skin", 14, poly([(48, 42), (31, 33), (40, 48), (49, 50)]), True),
@@ -156,8 +196,15 @@ parts = [
                                   poly([(43, 34), (85, 34), (85, 39), (43, 39)])), True),
 ]
 
+if pose == "ready":
+    parts.append(("blade", "blade", 20, union(blade_shape, blade_back), True))
+else:
+    parts.extend(frontal_blade())
+
 zbuf = [[None] * W for _ in range(H)]
 for name, ramp, z, shape, structural in parts:
+    if name in ("torso", "pauldron") or 14 <= z <= 18:
+        shape = shift(shape, *lean)
     for y in range(H):
         for x in range(W):
             if shape(x + 0.5, y + 0.5):
@@ -205,6 +252,11 @@ for y in range(H):
                 break
 
 def put(x, y, c):
+    if pose != "ready" and y < 70:
+        x += lean[0]
+        y += lean[1]
+        if zbuf[y][x][2] > 18:
+            return
     img[y][x] = C[c]
 
 # ---- face details --------------------------------------------------------

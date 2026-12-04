@@ -47,7 +47,7 @@ reach it to win. Die and you lose. Either way you can restart.
   - **Ice Cone** — a held cone beam that drains charges while you hold the button.
 - **Two enemy types,** drawn as billboard sprites:
   - **Melee Chaser** — a horned, axe-wielding orc. Closes in, circles you, then winds up (it tints yellow) and lunges
-    in a straight line. Side-step or back off during the wind-up to dodge. Only one chaser lunges at you at
+    in a straight line with a downward axe chop. Side-step or back off during the wind-up to dodge. Only one chaser lunges at you at
     a time.
   - **Ranged Caster** — keeps its distance, side-steps while it fires, leads moving
     targets, and only runs for cover when badly hurt or under heavy fire.

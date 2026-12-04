@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="BotRoute" load_steps=2 format=3]
 
-; Bot playtest route through level_01 (ADR-0030): start room → corridor → switch
+; Bot playtest route through the original level_01 (ADR-0030; now a debug level): start room → corridor → switch
 ; (interact) → through the opened door → exit.
 
 [ext_resource type="Script" path="res://scripts/debug/bot_route.gd" id="1_br"]

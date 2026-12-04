@@ -1,10 +1,10 @@
 extends Control
 
 ## Title screen — the project's boot scene (ADR-0015). Shows the cursor and waits
-## for the player to start; Start loads the gameplay scene (main.tscn). The
+## for the player to start; Start loads the gameplay scene (Torch Keep). The
 ## human-built scene wires a Start button's `pressed` signal to `_start_game`.
 
-const GAME_SCENE := "res://scenes/main.tscn"
+const GAME_SCENE := "res://scenes/levels/torch_keep.tscn"
 
 
 func _ready() -> void:

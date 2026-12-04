@@ -15,8 +15,10 @@ camera, and all art is hand-drawn pixel art on a single 32-colour palette.
 
 ## Status
 
-The 4-week MVP is complete: one mini-level that can be played from the title screen to a
-win or a loss, packaged as a macOS build. Work since then has been an **art pass**,
+The 4-week MVP is complete: a level that can be played from the title screen to a win or
+a loss, packaged as a macOS build. The playable level is now **Torch Keep** (a guardhall,
+a pillared reliquary and an exit vault); the original MVP mini-level (`level_01`) is kept
+as a debug level. Work since then has been an **art pass**,
 replacing placeholder art with drawn pixel art (wall, floor, ceiling and door textures,
 spell icons, the wand viewmodel, dropped-wand pickups, animated wall torches, and
 gargoyle chain switches).
@@ -31,8 +33,9 @@ gargoyle chain switches).
 
 ## Features
 
-**Core loop:** move → cast spells → fight enemies → find and flip the objective switch →
-the exit door opens → reach it to win. Die and you lose. Either way you can restart.
+**Core loop:** move → cast spells → fight enemies → pull the levers (Torch Keep's inner
+lever opens the gate to the reliquary; the vault lever is the objective) → the exit opens →
+reach it to win. Die and you lose. Either way you can restart.
 
 - **Wand & bag-of-holding weapons.** You don't carry a fixed spellbook. Your bag draws a
   random wand (on a 30-second cooldown). Each wand holds one spell, a quality tier

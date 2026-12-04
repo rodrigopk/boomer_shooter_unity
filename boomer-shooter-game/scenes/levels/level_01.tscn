@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://1eh3mc3w2bsd"]
+[gd_scene format=3 uid="uid://dh22mhe57fnnc"]
 
 [ext_resource type="PackedScene" uid="uid://dwsr0dkuq0pjr" path="res://scenes/enemies/enemy.tscn" id="1_m802k"]
 [ext_resource type="Script" uid="uid://cdl516odnc245" path="res://scenes/props/torch.gd" id="1_r72dd"]
@@ -75,8 +75,8 @@ collision_mask = 2
 script = ExtResource("3_2djvx")
 chain_sprite = NodePath("Gargoyle")
 
-[node name="Gargoyle" type="AnimatedSprite3D" parent="ObjectiveSwitch"]
-position = Vector3(0, 0, -0.53)
+[node name="Gargoyle" type="AnimatedSprite3D" parent="ObjectiveSwitch" unique_id=1987920438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.53)
 pixel_size = 0.0125
 double_sided = false
 texture_filter = 0

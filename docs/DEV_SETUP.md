@@ -167,19 +167,21 @@ python3 tools/analyze_telemetry.py boomer-shooter-game/logs/telemetry
 
 ```sh
 godot --headless --fixed-fps 60 res://scenes/debug/bot_match.tscn -- --bot \
-  --scene=res://scenes/main.tscn --route=res://scenes/levels/level_01_bot_route.tres \
+  --scene=res://scenes/levels/torch_keep.tscn --route=res://scenes/levels/torch_keep_bot_route.tres \
   --profile=average --seed=1
 ```
 
 A batch (every profile × level × seed, in parallel, then analysed), from the repo root:
 
 ```sh
-tools/run_bot_matches.sh my-batch 20                    # all profiles, level_01 + arena
-tools/run_bot_matches.sh quick 10 average level_01      # one profile, one level
+tools/run_bot_matches.sh my-batch 20                    # all profiles, torch_keep + arena
+tools/run_bot_matches.sh quick 10 average torch_keep    # one profile, one level
+tools/run_bot_matches.sh old 10 average level_01        # the original MVP level (debug)
 ```
 
 Bot skill lives in `resources/debug/bot_{novice,average,skilled}.tres`; each level the bot
-plays needs a `BotRoute` resource (e.g. `scenes/levels/level_01_bot_route.tres`). The
+plays needs a `BotRoute` resource (e.g. `scenes/levels/torch_keep_bot_route.tres`); an
+interact point waits for the nearest lever there to switch on. The
 analyser's Python tests run with `python3 -m unittest tools/test_analyze_telemetry.py`.
 
 > **Alternative considered — gdUnit4.** Richer tooling (mocking, scene testing,

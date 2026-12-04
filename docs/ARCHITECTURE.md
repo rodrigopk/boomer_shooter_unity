@@ -10,7 +10,6 @@ Create directories as the project grows; this is the target layout.
 ```
 project.godot
 /scenes
-  main.tscn              # entry point, loads level + HUD
   /player
     player.tscn          # CharacterBody3D + Camera3D
     player.gd
@@ -21,7 +20,10 @@ project.godot
     projectile.tscn      # Area3D that flies + deals damage
     projectile.gd
   /levels
-    level_01.tscn        # the mini-level (built by hand in editor)
+    torch_keep.tscn      # the playable level the title screen starts (self-contained:
+                         #   Player + HUD + overlay + environment + level geometry)
+    /debug               # test levels and F6 runners (combat arena, platforming,
+                         #   level_01 — the original MVP mini-level)
   /ui
     hud.tscn / hud.gd
 /scripts

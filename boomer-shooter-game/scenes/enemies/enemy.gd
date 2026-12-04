@@ -117,6 +117,7 @@ func _ready() -> void:
 		_health.max_health = data.max_health
 		_health.current_health = data.max_health
 		faction = data.faction
+	_apply_sprite_texture()
 	# Join the faction group so other actors' perception can enumerate us as a
 	# candidate (ADR-0024).
 	add_to_group(Factions.group_name(faction))
@@ -127,6 +128,15 @@ func _ready() -> void:
 	EventBus.faction_engaged.connect(_on_faction_engaged)
 	_probe_patrol_axis()
 	_build_state_machine()
+
+
+## Shows this enemy type's art. Every enemy type shares enemy.tscn, so the
+## per-type billboard lives in EnemyData.sprite_texture rather than on the
+## scene's Sprite3D; a type without one keeps the scene's placeholder.
+func _apply_sprite_texture() -> void:
+	if data == null or data.sprite_texture == null or _sprite == null:
+		return
+	_sprite.texture = data.sprite_texture
 
 
 ## Builds the AI state machine for this enemy's archetype (ADR-0021, ADR-0024).

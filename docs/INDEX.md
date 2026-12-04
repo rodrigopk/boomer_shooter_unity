@@ -71,6 +71,7 @@ the work it describes.
 | [Faction-Based Enemy Behaviour](plans/faction-based-enemy-behaviour.md) | Implemented |
 | [Spell-Indicator Crosshair + Smarter Enemy AI](plans/crosshair-and-smarter-enemy-ai.md) | Implemented |
 | [Lavish-AXI Adoption for Presented Docs & Editor Tutorials](plans/lavish-axi-adoption.md) | Implemented |
+| [Orc Chaser Sprite — First Authored Enemy Art](plans/orc-chaser-sprite.md) | Implemented |
 | [Projectile Color + Billboard Sprite](plans/projectile-color-and-billboard.md) | Accepted |
 | [Refactor — Decouple Fragile Bindings & Remove Duplication](plans/refactor-decouple-and-dedupe.md) | Accepted |
 | [Wand Viewmodel + Numeric HUD](plans/wand-viewmodel-and-numeric-hud.md) | Accepted |

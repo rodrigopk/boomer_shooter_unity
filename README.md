@@ -20,8 +20,8 @@ a loss, packaged as a macOS build. The playable level is now **Torch Keep** (a g
 a pillared reliquary and an exit vault); the original MVP mini-level (`level_01`) is kept
 as a debug level. Work since then has been an **art pass**,
 replacing placeholder art with drawn pixel art (wall, floor, ceiling and door textures,
-spell icons, the wand viewmodel, dropped-wand pickups, animated wall torches, and
-gargoyle chain switches).
+spell icons, the wand viewmodel, dropped-wand pickups, animated wall torches,
+gargoyle chain switches, and the orc Melee Chaser).
 
 | Area | State |
 |------|-------|
@@ -46,7 +46,7 @@ reach it to win. Die and you lose. Either way you can restart.
   - **Lightning** — rapid-fire projectile.
   - **Ice Cone** — a held cone beam that drains charges while you hold the button.
 - **Two enemy types,** drawn as billboard sprites:
-  - **Melee Chaser** — closes in, circles you, then winds up (a red flash) and lunges
+  - **Melee Chaser** — a horned, axe-wielding orc. Closes in, circles you, then winds up (it tints yellow) and lunges
     in a straight line. Side-step or back off during the wind-up to dodge. Only one chaser lunges at you at
     a time.
   - **Ranged Caster** — keeps its distance, side-steps while it fires, leads moving
@@ -163,7 +163,7 @@ to the gitignored `export/` folder.
 │   ├── plans/                 implementation plans, one per feature
 │   ├── tooling/               how we use Claude artifacts, pixel-art tools
 │   └── tutorials/             step-by-step Godot-editor and Aseprite tutorials (HTML)
-├── tools/                     telemetry analysis + bot-playtest runner (debug tooling)
+├── tools/                     telemetry analysis, bot-playtest runner, art generators (tools/art/)
 └── boomer-shooter-game/       the Godot project
     ├── project.godot
     ├── addons/                GUT, Aseprite Wizard

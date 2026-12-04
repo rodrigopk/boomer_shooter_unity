@@ -18,6 +18,8 @@ script = ExtResource("1_6xk8f")
 data = ExtResource("2_8e3ao")
 
 [node name="Sprite3D" type="Sprite3D" parent="." unique_id=2098483654]
+offset = Vector2(0, 5)
+pixel_size = 0.0157
 billboard = 1
 texture_filter = 0
 texture = ExtResource("3_38ino")

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dki7ufw55mjiu"]
 
 [ext_resource type="Script" uid="uid://dy0evoojybknu" path="res://scripts/data/enemy_data.gd" id="1_enemydata"]
+[ext_resource type="Texture2D" uid="uid://cf8r8hqscnmja" path="res://assets/textures/enemies/orc_chaser.png" id="2_orcsprite"]
 
 [resource]
 script = ExtResource("1_enemydata")
@@ -9,6 +10,7 @@ max_health = 55
 move_speed = 5.5
 damage = 12
 detection_range = 15.0
+sprite_texture = ExtResource("2_orcsprite")
 strafe_distance = 3.5
 strafe_speed = 4.5
 orbit_flip_interval = 1.5

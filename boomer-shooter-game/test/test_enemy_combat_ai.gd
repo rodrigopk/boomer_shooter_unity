@@ -335,3 +335,38 @@ func test_lunge_direction_locks_at_start_so_sidesteps_dodge() -> void:
 	_step(e, 0.05)
 	assert_almost_eq(e.velocity.x, 0.0, 0.01, "the lunge does not home in on the new position")
 	assert_almost_eq(e.velocity.z, -9.0, 0.1)
+
+
+# ── tint feedback: yellow wind-up, red hit flash ──────────────────────────────
+
+func test_tint_priority() -> void:
+	assert_eq(Enemy.tint_for(0.0, false), Color.WHITE)
+	assert_eq(Enemy.tint_for(0.0, true), Enemy.TELEGRAPH_TINT)
+	assert_eq(Enemy.tint_for(0.1, false), Enemy.HIT_TINT)
+	assert_eq(Enemy.tint_for(0.1, true), Enemy.HIT_TINT, "a hit flash shows even mid wind-up")
+
+
+func test_wind_up_tint_is_yellow_and_hit_tint_is_red() -> void:
+	assert_gt(Enemy.TELEGRAPH_TINT.g, 0.7, "yellow: strong green")
+	assert_lt(Enemy.TELEGRAPH_TINT.b, 0.5, "yellow: little blue")
+	assert_lt(Enemy.HIT_TINT.g, 0.5, "red: little green")
+
+
+func test_hit_flashes_red_then_clears() -> void:
+	for d in [_melee_data(), _ranged_data()]:
+		var e := _make_enemy(d)
+		var player := _make_actor(F.PLAYER)
+		e.health().take_damage(1, player)
+		assert_eq(e.get_node("Sprite3D").modulate, Enemy.HIT_TINT, "%s flashes red when hit" % d.display_name)
+		e.tick_cooldowns(Enemy.HIT_FLASH_TIME + 0.01)
+		assert_eq(e.get_node("Sprite3D").modulate, Color.WHITE, "%s returns to normal" % d.display_name)
+
+
+func test_hit_during_wind_up_returns_to_yellow() -> void:
+	var e := _make_enemy(_melee_data())
+	e.set_telegraph(true)
+	assert_eq(e.get_node("Sprite3D").modulate, Enemy.TELEGRAPH_TINT)
+	e.health().take_damage(1, null)
+	assert_eq(e.get_node("Sprite3D").modulate, Enemy.HIT_TINT)
+	e.tick_cooldowns(Enemy.HIT_FLASH_TIME + 0.01)
+	assert_eq(e.get_node("Sprite3D").modulate, Enemy.TELEGRAPH_TINT, "still winding up after the flash")

@@ -7,6 +7,7 @@ const SpellCasterScript = preload("res://scenes/player/spell_caster.gd")
 const SpellDataScript = preload("res://scripts/data/spell_data.gd")
 const WandScript = preload("res://scripts/data/wand.gd")
 const WandQualityScript = preload("res://scripts/data/wand_quality.gd")
+const WeaponView = preload("res://scenes/ui/weapon_view.gd")
 const ProjectileScene = preload("res://scenes/spells/projectile.tscn")
 
 const Q = WandQualityScript.Quality
@@ -112,6 +113,32 @@ func test_drive_cone_starts_and_spends_a_charge() -> void:
 	assert_eq(wand.charges, 29, "holding fire starts the beam and spends one charge")
 	assert_signal_emitted(EventBus, "spell_cast", "beam start announces a cast")
 	_caster.drive_cone(0.0, false)  # release → frees the cone
+
+
+func test_held_cone_follows_the_drawn_wand_tip() -> void:
+	var player := CharacterBody3D.new()
+	add_child_autofree(player)
+	_caster.reparent(player)
+	var camera := Camera3D.new()
+	player.add_child(camera)
+	_caster.muzzle = camera
+
+	var wand_view: WeaponView = WeaponView.new()
+	wand_view.player_body = player
+	wand_view.position = Vector2(220, 260)
+	add_child_autofree(wand_view)
+
+	_caster.set_wand(WandScript.make(_cone_spell(), Q.REGULAR, 5))
+	_caster.drive_cone(0.0, true)
+	var initial_tip: Vector2 = wand_view.get_global_transform_with_canvas() * wand_view.tip_position()
+	var projected: Vector2 = camera.unproject_position(_caster._cone.global_position)
+	assert_almost_eq(projected, initial_tip, Vector2.ONE * 0.01, "starts at the drawn tip")
+
+	wand_view.position += Vector2(5, 14)
+	_caster.drive_cone(0.0, true)
+	projected = camera.unproject_position(_caster._cone.global_position)
+	assert_almost_eq(projected, initial_tip + Vector2(5, 14), Vector2.ONE * 0.01,
+		"the held spray tracks the tip as the wand moves")
 
 
 func test_drive_cone_spends_one_charge_per_interval() -> void:

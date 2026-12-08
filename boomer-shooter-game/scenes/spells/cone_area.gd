@@ -6,12 +6,8 @@ const SpellImpact = preload("res://scenes/spells/spell_impact.gd")
 ## A short-range area-of-effect cone, the CONE cast_type's delivery (ADR-0023). It is
 ## the sibling of Projectile.spawn: a static factory owns "how a cone enters the world".
 ##
-## Damage is applied per tick to every body that is both inside a broad-phase sphere
-## (radius = range) AND has any part of its body within the forward cone — sampled
-## feet-to-head along its collision shape (body_sample_points + in_cone_any), so a cone
-## that visibly passes through a body hits it even when it misses the body's centre
-## (the player's cone is tilted 18° down from the aim; plans/ice-cone-hit-test-fix.md). Damage resolution reuses the centralized Health lookup
-## (ADR-0018) and the collision layers from ADR-0010, identical to projectiles.
+## Each tick queries a convex cone against the full collision shapes of nearby bodies.
+## The hull and the visual share the same tip, angle and flat far end.
 ##
 ## Two lifecycles:
 ##   • lifetime <= 0 → a caller-owned persistent beam. The player's SpellCaster re-aims
@@ -23,11 +19,51 @@ const SpellImpact = preload("res://scenes/spells/spell_impact.gd")
 ## Player cast layers (ADR-0010): occupies player_projectile(4), detects world(1)+enemy(3).
 const PLAYER_LAYER: int = 8
 const PLAYER_MASK: int = 5
+const CONE_SIDES: int = 32
+const QUERY_BATCH_SIZE: int = 32
+const STREAK_COUNT: int = 96
+const FLAKE_COUNT: int = 24
+const CRYSTAL_COUNT: int = 28
+
+const SNOWFLAKE: Array[String] = [
+	"....W....",
+	"...BWB...",
+	"W...W...W",
+	".WW.W.WW.",
+	"..BWWWB..",
+	".WW.W.WW.",
+	"W...W...W",
+	"...BWB...",
+	"....W....",
+]
+const ICE_CRYSTAL: Array[String] = [
+	"....W....",
+	"...WLB...",
+	"..WLLDB..",
+	"..WLLDB..",
+	"..WLLDB..",
+	"..WLLDB..",
+	"...LDB...",
+	"....B....",
+	".........",
+]
+const ICE_COLORS: Dictionary[String, Color] = {
+	"W": Color("#ffffff"),
+	"L": Color("#cbdbfc"),
+	"B": Color("#5fcde4"),
+	"D": Color("#639bff"),
+}
+
+var _hit_query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+var _streaks: MultiMesh
+var _flakes: MultiMesh
+var _crystals: MultiMesh
+var _particle_paths: Array[Vector3] = []
+var _spray_time: float = 0.0
 
 var _damage: int = 0
 var _range: float = 0.0
 var _half_angle: float = 0.0
-var _forward: Vector3 = Vector3.FORWARD
 var _color: Color = Color.WHITE
 ## The actor casting this cone, carried through to take_damage so victims can
 ## aggro their attacker (ADR-0024). Null when unknown.
@@ -59,16 +95,11 @@ static func spawn(from: Vector3, dir: Vector3, range_m: float, angle_deg: float,
 	cone._impact_frames = impact_frames
 	cone.tick_interval = tick
 	cone._self_tick = lifetime > 0.0
+	cone.process_priority = 2
 	cone.collision_layer = layer
 	cone.collision_mask = mask
 
-	# Broad-phase detector: a sphere of radius=range; the forward/angle filter happens
-	# per-tick in in_cone(), so the sphere only needs to be generous, not cone-shaped.
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = range_m
-	shape.shape = sphere
-	cone.add_child(shape)
+	cone._build_shape(mask)
 	cone._build_visual()
 
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
@@ -84,20 +115,15 @@ static func spawn(from: Vector3, dir: Vector3, range_m: float, angle_deg: float,
 	return cone
 
 
-func _ready() -> void:
-	monitoring = true
-
-
 ## Repositions the cone at `origin` and points it along `dir`. The player caster calls
-## this every frame so the beam tracks the muzzle. Damage uses the stored `_forward`;
-## the node basis is oriented only for the visual (guarded against a degenerate up).
+## this every frame so the visuals and damage volume track the muzzle together.
 func aim(origin: Vector3, dir: Vector3) -> void:
-	_forward = dir.normalized() if dir.length() > 0.0 else Vector3.FORWARD
+	var forward: Vector3 = dir.normalized() if dir.length() > 0.0 else Vector3.FORWARD
 	global_position = origin
 	var up: Vector3 = Vector3.UP
-	if absf(_forward.dot(up)) > 0.99:
+	if absf(forward.dot(up)) > 0.99:
 		up = Vector3.RIGHT  # avoid look_at singularity when aiming near-vertical
-	look_at(origin + _forward, up)
+	look_at(origin + forward, up)
 
 
 func _physics_process(delta: float) -> void:
@@ -112,102 +138,156 @@ func _physics_process(delta: float) -> void:
 ## Applies one tick of damage to every overlapping body inside the cone. Called by the
 ## caster (persistent beam) or by _physics_process (self-expiring burst).
 func apply_damage_tick() -> void:
-	for body in get_overlapping_bodies():
-		if not in_cone_any(global_position, _forward, body_sample_points(body), _range, _half_angle):
-			continue
-		var health: Health = Health.of(body)
-		if health == null or health.is_dead() or _damage <= 0:
-			continue
-		if _impact_frames != null:
-			var sprite: Sprite3D = body.get_node_or_null("Sprite3D") as Sprite3D
-			if sprite != null:
-				var centre: Vector3 = sprite.global_position
-				centre.y += sprite.offset.y * sprite.pixel_size
-				# Keep the flakes in front of the target's billboard as seen by the caster.
-				var toward_caster: Vector3 = global_position - centre
-				toward_caster.y = 0.0
-				SpellImpact.play(self, _impact_frames, centre + toward_caster.normalized() * 0.16)
-		health.take_damage(_damage, _source, _enemy_death_frames)
-		Log.debug("ConeArea", "Tick %s for %d damage" % [body.name, _damage])
+	if _damage <= 0:
+		return
+	# A direct query uses the current aim, including the tick on the spawn frame.
+	_hit_query.transform = global_transform
+	var excluded: Array[RID] = []
+	if is_instance_valid(_source) and _source is CollisionObject3D:
+		excluded.append((_source as CollisionObject3D).get_rid())
+	_hit_query.exclude = excluded
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var hits: Array[Dictionary] = space.intersect_shape(_hit_query, QUERY_BATCH_SIZE)
+	while not hits.is_empty():
+		# A body can have several overlapping shapes. Handle it once per tick.
+		for hit: Dictionary in hits:
+			var rid: RID = hit["rid"]
+			if rid in excluded:
+				continue
+			excluded.append(rid)
+			_damage_body(hit["collider"] as Node3D)
+		if hits.size() < QUERY_BATCH_SIZE:
+			break
+		_hit_query.exclude = excluded
+		hits = space.intersect_shape(_hit_query, QUERY_BATCH_SIZE)
 
 
-## True when `point` is inside the cone: within `range_m` of `origin` and within
-## `half_angle` (radians) of `forward`. Pure — unit-testable without a physics world
-## (mirrors the pure-static pattern in projectile.gd).
-static func in_cone(origin: Vector3, forward: Vector3, point: Vector3,
-		range_m: float, half_angle: float) -> bool:
-	var to_point: Vector3 = point - origin
-	var dist: float = to_point.length()
-	if dist > range_m:
-		return false
-	if dist <= 0.0001:
-		return true  # a body sitting on the muzzle counts as inside
-	var cos_to_point: float = forward.normalized().dot(to_point / dist)
-	return cos_to_point >= cos(half_angle)
+func _damage_body(body: Node3D) -> void:
+	if not is_instance_valid(body):
+		return
+	var health: Health = Health.of(body)
+	if health == null or health.is_dead():
+		return
+	if _impact_frames != null:
+		var sprite: Sprite3D = body.get_node_or_null("Sprite3D") as Sprite3D
+		if sprite != null:
+			var centre: Vector3 = sprite.global_position
+			centre.y += sprite.offset.y * sprite.pixel_size
+			# Keep the flakes in front of the target's billboard as seen by the caster.
+			var toward_caster: Vector3 = global_position - centre
+			toward_caster.y = 0.0
+			SpellImpact.play(self, _impact_frames, centre + toward_caster.normalized() * 0.16)
+	health.take_damage(_damage, _source, _enemy_death_frames)
+	Log.debug("ConeArea", "Tick %s for %d damage" % [body.name, _damage])
 
 
-## True when any of `points` is inside the cone (see in_cone). Pure.
-static func in_cone_any(origin: Vector3, forward: Vector3, points: Array[Vector3],
-		range_m: float, half_angle: float) -> bool:
-	for p in points:
-		if in_cone(origin, forward, p, range_m, half_angle):
-			return true
-	return false
+func _build_shape(mask: int) -> void:
+	var points: PackedVector3Array = [Vector3.ZERO]
+	var radius: float = _range * tan(_half_angle)
+	for side: int in range(CONE_SIDES):
+		var angle: float = TAU * side / CONE_SIDES
+		points.append(Vector3(cos(angle) * radius, sin(angle) * radius, -_range))
+	var hull: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
+	hull.points = points
+	_hit_query.shape = hull
+	_hit_query.collision_mask = mask
 
 
-## Points along a body's vertical axis — feet, waist, centre, chest, head — taken from
-## its "CollisionShape3D" child's height (capsule, cylinder, box, sphere). A body
-## without such a child is just its origin.
-static func body_sample_points(body: Node3D) -> Array[Vector3]:
-	var shape_node := body.get_node_or_null("CollisionShape3D") as CollisionShape3D
-	if shape_node == null or shape_node.shape == null:
-		return [body.global_position] as Array[Vector3]
-	var half_height: float = _shape_height(shape_node.shape) * 0.5
-	var centre: Vector3 = shape_node.global_position
-	var points: Array[Vector3] = []
-	for k in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-		points.append(centre + Vector3.UP * half_height * k)
-	return points
-
-
-static func _shape_height(shape: Shape3D) -> float:
-	if shape is CapsuleShape3D:
-		return (shape as CapsuleShape3D).height
-	if shape is CylinderShape3D:
-		return (shape as CylinderShape3D).height
-	if shape is BoxShape3D:
-		return (shape as BoxShape3D).size.y
-	if shape is SphereShape3D:
-		return (shape as SphereShape3D).radius * 2.0
-	return 0.0
-
-
-## Radius of the cone's far (wide) end — used to size the visual mesh. Pure.
-static func bottom_radius(range_m: float, half_angle: float) -> float:
-	return range_m * tan(half_angle)
-
-
-## Builds a translucent, tinted cone mesh (programmer art). Tip at the muzzle, wide end
-## at `range`. Oriented so its height runs along the node's local -Z (forward).
 func _build_visual() -> void:
-	var vis := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 0.03           # near-point tip at the muzzle
-	mesh.bottom_radius = bottom_radius(_range, _half_angle)
+	var vis: MeshInstance3D = MeshInstance3D.new()
+	var mesh: CylinderMesh = CylinderMesh.new()
+	mesh.top_radius = 0.0
+	mesh.bottom_radius = _range * tan(_half_angle)
 	mesh.height = _range
+	mesh.radial_segments = CONE_SIDES
+	mesh.rings = 0
+	mesh.cap_bottom = false
+	mesh.cap_top = false
 	vis.mesh = mesh
-	# CylinderMesh runs along +Y with the narrow top (the tip) at +Y. Rotate +90° about X
-	# so the tip maps to -Z (the node's forward) and the wide base to +Z, then push the
-	# whole mesh forward by half its height so the tip sits at the muzzle (origin) and the
-	# wide end opens out to -Z range.
-	vis.rotation = Vector3(PI * 0.5, 0.0, 0.0)
-	vis.position = Vector3(0.0, 0.0, -_range * 0.5)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(_color.r, _color.g, _color.b, 0.35)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.emission_enabled = true
-	mat.emission = _color
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	vis.material_override = mat
+	# Rotate the narrow +Y tip toward +Z, then put that tip at the muzzle.
+	vis.rotation.x = PI * 0.5
+	vis.position.z = -_range * 0.5
+	var mist: StandardMaterial3D = StandardMaterial3D.new()
+	mist.albedo_color = Color(_color, 0.055)
+	mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	vis.material_override = mist
 	add_child(vis)
+
+	var streak_mesh: BoxMesh = BoxMesh.new()
+	streak_mesh.size = Vector3(0.022, 0.022, 1.0)
+	var frost: StandardMaterial3D = StandardMaterial3D.new()
+	frost.albedo_color = _color.lerp(Color.WHITE, 0.65)
+	frost.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	streak_mesh.material = frost
+
+	_streaks = _add_particle_mesh(streak_mesh, STREAK_COUNT)
+	_flakes = _add_particle_mesh(_frost_sprite(SNOWFLAKE), FLAKE_COUNT)
+	_crystals = _add_particle_mesh(_frost_sprite(ICE_CRYSTAL), CRYSTAL_COUNT)
+	# Give the spray its own random stream so the effect cannot alter combat rolls.
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	for index: int in range(STREAK_COUNT + FLAKE_COUNT + CRYSTAL_COUNT):
+		var angle: float = rng.randf_range(0.0, TAU)
+		var radius: float = mesh.bottom_radius * sqrt(rng.randf()) * 0.98
+		_particle_paths.append(Vector3(cos(angle) * radius, sin(angle) * radius, -_range))
+
+func _ready() -> void:
+	_process(0.0)
+
+
+func _add_particle_mesh(mesh: Mesh, count: int) -> MultiMesh:
+	var particles: MultiMesh = MultiMesh.new()
+	particles.transform_format = MultiMesh.TRANSFORM_3D
+	particles.mesh = mesh
+	particles.instance_count = count
+	var spray: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	spray.multimesh = particles
+	add_child(spray)
+	return particles
+
+
+func _frost_sprite(rows: Array[String]) -> QuadMesh:
+	# Small pixel sprites keep their silhouettes at the game's low resolution.
+	var pixels: Image = Image.create_empty(rows[0].length(), rows.size(), false, Image.FORMAT_RGBA8)
+	for y: int in range(rows.size()):
+		for x: int in range(rows[y].length()):
+			pixels.set_pixel(x, y, ICE_COLORS.get(rows[y][x], Color.TRANSPARENT))
+	var frost: StandardMaterial3D = StandardMaterial3D.new()
+	frost.albedo_texture = ImageTexture.create_from_image(pixels)
+	frost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	frost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	frost.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var quad: QuadMesh = QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.material = frost
+	return quad
+
+
+func _process(delta: float) -> void:
+	_spray_time = fposmod(_spray_time + delta, 1.0)
+	for index: int in range(STREAK_COUNT):
+		var path: Vector3 = _particle_paths[index]
+		var progress: float = fposmod(_spray_time * (3.0 + index % 3)
+			+ float(index) / STREAK_COUNT, 1.0)
+		# Grow and shrink each streak inside the cone so it fades into the spray
+		# at the muzzle and breaks up before it reaches the far edge.
+		var half_length: float = minf(0.045, minf(progress, 1.0 - progress))
+		var width: float = lerpf(0.35, 1.0, progress)
+		var basis: Basis = Basis.looking_at(path).scaled_local(
+			Vector3(width, width, 2.0 * half_length * path.length()))
+		_streaks.set_instance_transform(index, Transform3D(basis, path * progress))
+
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var billboard: Basis = global_basis.inverse() * camera.global_basis if camera else Basis.IDENTITY
+	_animate_frost(_flakes, STREAK_COUNT, billboard, 2.0, 0.026)
+	_animate_frost(_crystals, STREAK_COUNT + FLAKE_COUNT, billboard, 3.0, 0.032)
+
+
+func _animate_frost(particles: MultiMesh, first_path: int, billboard: Basis,
+		speed: float, size_m: float) -> void:
+	for index: int in range(particles.instance_count):
+		var progress: float = fposmod(_spray_time * speed + float(index) / particles.instance_count, 1.0)
+		var spin: float = TAU * (_spray_time + float(index) * 0.37)
+		var scale_m: float = size_m * minf(progress * 5.0, (1.0 - progress) * 7.0)
+		var basis: Basis = (billboard * Basis(Vector3.BACK, spin)).scaled_local(Vector3.ONE * scale_m)
+		particles.set_instance_transform(index, Transform3D(basis, _particle_paths[first_path + index] * progress))

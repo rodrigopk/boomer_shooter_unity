@@ -69,6 +69,7 @@ var _switch_tween: Tween
 
 
 func _ready() -> void:
+	add_to_group("wand_viewmodel")
 	_rest_position = position
 	EventBus.active_spell_changed.connect(_on_active_spell_changed)
 	EventBus.spell_cast.connect(_on_spell_cast)

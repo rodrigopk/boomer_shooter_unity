@@ -15,6 +15,8 @@ extends Node3D
 ## direction. Assign the player's Camera3D in the editor.
 @export var muzzle: Node3D
 
+const WeaponView = preload("res://scenes/ui/weapon_view.gd")
+
 ## Cone framing for first-person readability (ADR-0023). A cone pointing straight down
 ## the view axis is seen end-on and reads as a disc; spraying it from a lowered "wand
 ## muzzle" point and tilting it down presents its triangular side to the camera, fanning
@@ -22,6 +24,8 @@ extends Node3D
 const CONE_PITCH_DOWN: float = deg_to_rad(18.0)  # downward tilt of the spray
 const CONE_ORIGIN_DROP: float = 0.45             # spawn this far below the eye
 const CONE_ORIGIN_FORWARD: float = 0.3           # and this far ahead (out of the face)
+const CONE_ORIGIN_RIGHT: float = 0.32            # fallback when no wand HUD is present
+const WAND_TIP_DEPTH: float = 0.8               # distance in front of the camera
 
 var _wand: Wand = null
 var _cooldown_remaining: float = 0.0
@@ -33,6 +37,11 @@ var _cone_tick_accum: float = 0.0
 # so the beam doesn't jitter (Defective wands only; 0 otherwise).
 var _cone_yaw: float = 0.0
 var _cone_pitch: float = 0.0
+
+
+func _ready() -> void:
+	# Read the wand's screen position after its walk-bob and recoil update.
+	process_priority = 1
 
 
 func _process(delta: float) -> void:
@@ -174,12 +183,21 @@ func _aimed_forward(yaw: float, pitch: float) -> Vector3:
 	return drift_direction(base, yaw, pitch)
 
 
-## Spray origin for the cone: below and slightly ahead of the eye, so the player looks
-## down the cone's flank rather than into its mouth.
+## The wand is a flat HUD sprite. Project its animated tip into the 3D world
+## so the damage volume and frost spray start at the same screen pixel.
 func _cone_origin() -> Vector3:
+	var camera: Camera3D = muzzle as Camera3D
+	if camera != null:
+		for node: Node in get_tree().get_nodes_in_group("wand_viewmodel"):
+			var wand_view: WeaponView = node as WeaponView
+			if wand_view.player_body != get_parent() or not wand_view.is_visible_in_tree():
+				continue
+			var tip: Vector2 = wand_view.get_global_transform_with_canvas() * wand_view.tip_position()
+			return camera.project_position(tip, WAND_TIP_DEPTH)
 	var eye: Vector3 = muzzle.global_position if muzzle != null else global_position
-	var forward: Vector3 = -muzzle.global_basis.z if muzzle != null else -global_basis.z
-	return eye + Vector3.DOWN * CONE_ORIGIN_DROP + forward * CONE_ORIGIN_FORWARD
+	var view: Basis = muzzle.global_basis if muzzle != null else global_basis
+	return eye + Vector3.DOWN * CONE_ORIGIN_DROP - view.z * CONE_ORIGIN_FORWARD \
+		+ view.x * CONE_ORIGIN_RIGHT
 
 
 ## Spray direction: the aim, pitched downward (a negative pitch tilts down) plus the

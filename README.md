@@ -44,7 +44,7 @@ reach it to win. Die and you lose. Either way you can restart.
 - **Three spells,** all defined as data:
   - **Firebolt** — fast, cheap projectile that bursts into a small fireball on impact.
   - **Lightning** — rapid-fire projectile with a brief burst of blue arcs on impact.
-  - **Ice Cone** — a held cone beam that drains charges while you hold the button and scatters snowflakes and ice crystals when it damages enemies.
+  - **Ice Cone** — a held spray of frost streaks, snowflakes, and ice crystals from the wand tip that drains charges while you hold the button. Each tick damages enemies whose bodies overlap the spray and scatters snowflakes and ice crystals on impact.
 - **Firebolt and Lightning kills** leave a pile of ash after the enemy burns or is electrocuted.
 - **Ice Cone kills** leave a frozen statue that shatters when the player or another enemy touches it.
 - **Two enemy types,** drawn as billboard sprites:

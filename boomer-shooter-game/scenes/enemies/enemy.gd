@@ -843,7 +843,11 @@ func _spawn_death_billboard() -> void:
 	if frames.get_frame_count(animation) == 0:
 		return
 
-	var billboard: AnimatedSprite3D = AnimatedSprite3D.new()
+	var billboard: AnimatedSprite3D
+	if frames.has_animation(&"shatter") and frames.get_frame_count(&"shatter") > 0:
+		billboard = preload("res://scenes/enemies/shatterable_death_sprite.gd").new()
+	else:
+		billboard = AnimatedSprite3D.new()
 	billboard.sprite_frames = frames
 	billboard.animation = animation
 	billboard.autoplay = animation

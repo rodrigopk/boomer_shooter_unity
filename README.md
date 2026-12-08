@@ -46,6 +46,7 @@ reach it to win. Die and you lose. Either way you can restart.
   - **Lightning** — rapid-fire projectile.
   - **Ice Cone** — a held cone beam that drains charges while you hold the button.
 - **Firebolt and Lightning kills** leave a pile of ash after the enemy burns or is electrocuted.
+- **Ice Cone kills** leave a frozen statue that shatters when the player or another enemy touches it.
 - **Two enemy types,** drawn as billboard sprites:
   - **Melee Chaser** — a horned, axe-wielding orc. Closes in, circles you, then winds up (it tints yellow) and lunges
     in a straight line with a downward axe chop. Side-step or back off during the wind-up to dodge. Only one chaser lunges at you at

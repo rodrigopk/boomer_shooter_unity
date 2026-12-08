@@ -55,6 +55,85 @@ func test_lethal_lightning_replaces_enemy_with_an_ash_billboard() -> void:
 	await _assert_lethal_spell_plays_death(load("res://resources/spells/lightning.tres"))
 
 
+func test_ice_statue_waits_for_player_contact() -> void:
+	await _assert_ice_statue_shatters(2, false)
+
+
+func test_enemy_contact_during_freeze_shatters_after_freeze_finishes() -> void:
+	await _assert_ice_statue_shatters(4, true)
+
+
+func _make_contact_body(layer: int, where: Vector3, with_health: bool = true) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = layer
+	var collider := CollisionShape3D.new()
+	collider.shape = BoxShape3D.new()
+	body.add_child(collider)
+	if with_health:
+		var health := Health.new()
+		health.name = "Health"
+		body.add_child(health)
+	add_child_autofree(body)
+	body.global_position = where
+	return body
+
+
+func _assert_ice_statue_shatters(actor_layer: int, early_contact: bool) -> void:
+	var ice_cone: SpellData = load("res://resources/spells/ice_cone.tres")
+	var frames: SpriteFrames = ice_cone.enemy_death_frames
+	assert_not_null(frames)
+	if frames == null:
+		return
+	var enemy := _make_enemy(_make_data(null))
+	enemy.set_physics_process(false)
+	var origin: Vector3 = enemy.global_position
+	var level: Node = get_tree().current_scene
+	if level == null:
+		level = self
+	var previous_children: Array[Node] = level.get_children()
+	var cone: ConeArea = ConeArea.spawn(origin + Vector3.BACK * 2.0, Vector3.FORWARD,
+		ice_cone.cone_range, ice_cone.cone_angle_deg, Health.of(enemy).current_health,
+		ice_cone.color, 0.0, ConeArea.PLAYER_LAYER, ConeArea.PLAYER_MASK,
+		ice_cone.cone_tick_interval, null, frames)
+	autoqfree(cone)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if early_contact:
+		_make_contact_body(actor_layer, origin)
+		_make_contact_body(actor_layer, origin + Vector3.RIGHT * 0.2)
+	cone.apply_damage_tick()
+	cone.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_false(is_instance_valid(enemy))
+	var statue: AnimatedSprite3D = _find_new_death_billboard(level, previous_children)
+	assert_not_null(statue)
+	if statue == null:
+		return
+	autoqfree(statue)
+	assert_eq(statue.animation, &"death")
+	for clip: StringName in [&"death", &"shatter"]:
+		assert_eq(frames.get_frame_count(clip), 1 if clip == &"death" else 3)
+		for i: int in range(frames.get_frame_count(clip)):
+			var image: Image = frames.get_frame_texture(clip, i).get_image()
+			assert_eq(image.get_size(), Vector2i(128, 128))
+			assert_false(image.is_invisible())
+	if not early_contact:
+		_make_contact_body(8, origin, false)
+		var dead_actor := _make_contact_body(4, origin)
+		Health.of(dead_actor).take_damage(Health.of(dead_actor).current_health)
+		await wait_for_signal(statue.animation_finished, 1.0)
+		assert_eq(statue.animation, &"death")
+		assert_eq(statue.frame, 0)
+		assert_false(statue.is_playing())
+		# The contact body enters the trigger while still short of the visible ice.
+		_make_contact_body(actor_layer, origin + Vector3.RIGHT * 1.1)
+	await wait_for_signal(statue.animation_changed, 1.0)
+	assert_eq(statue.animation, &"shatter")
+	await wait_for_signal(statue.tree_exited, 1.5)
+	assert_false(is_instance_valid(statue))
+
+
 func _assert_lethal_spell_plays_death(spell: SpellData) -> void:
 	var frames: SpriteFrames = spell.enemy_death_frames
 	assert_not_null(frames)
@@ -81,11 +160,7 @@ func _assert_lethal_spell_plays_death(spell: SpellData) -> void:
 	await get_tree().process_frame
 	assert_false(is_instance_valid(enemy))
 
-	var remains: AnimatedSprite3D = null
-	for child: Node in level.get_children():
-		if child is AnimatedSprite3D and child not in previous_children:
-			remains = child as AnimatedSprite3D
-			break
+	var remains: AnimatedSprite3D = _find_new_death_billboard(level, previous_children)
 	assert_not_null(remains)
 	if remains == null:
 		return
@@ -101,6 +176,13 @@ func _assert_lethal_spell_plays_death(spell: SpellData) -> void:
 	await wait_for_signal(remains.animation_finished, 1.5)
 	assert_eq(remains.frame, frame_count - 1)
 	assert_false(remains.is_playing())
+
+
+func _find_new_death_billboard(level: Node, previous_children: Array[Node]) -> AnimatedSprite3D:
+	for child: Node in level.get_children():
+		if child is AnimatedSprite3D and child not in previous_children:
+			return child as AnimatedSprite3D
+	return null
 
 
 func test_nonlethal_fire_hit_does_not_animate_later_untyped_death() -> void:

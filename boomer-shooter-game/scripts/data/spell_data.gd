@@ -10,6 +10,7 @@ enum CastType { PROJECTILE, CONE }
 @export var cooldown: float = 0.0
 @export var icon: Texture2D
 ## Optional non-looping "death" animation for enemies killed by this spell.
+## A non-looping "shatter" animation enables shattering on actor contact.
 @export var enemy_death_frames: SpriteFrames
 
 ## Tint for the HUD crosshair ring, projectile/cone sprite, and HUD swatch when this

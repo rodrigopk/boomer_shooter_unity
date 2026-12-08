@@ -84,6 +84,7 @@ the work it describes.
 | [Wall Torches — First Animated Sprite](plans/wall-torches.md) | Implemented |
 | [Toggleable Gargoyle Switches](plans/toggle-gargoyle-switches.md) | Implemented |
 | [Combat Telemetry, Bot Playtests & Enemy Combat AI](plans/enemy-combat-ai-and-telemetry.md) | Implemented |
+| [Ice Cone Death and Contact Shatter](plans/ice-cone-shatter-death.md) | Implemented |
 | [Ice Cone Hit-Test Fix](plans/ice-cone-hit-test-fix.md) | Implemented |
 
 ## Tooling

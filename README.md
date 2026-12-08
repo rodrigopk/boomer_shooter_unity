@@ -43,7 +43,7 @@ reach it to win. Die and you lose. Either way you can restart.
   wand on the floor if it still has charges, and you can pick dropped wands back up.
 - **Three spells,** all defined as data:
   - **Firebolt** — fast, cheap projectile that bursts into a small fireball on impact.
-  - **Lightning** — rapid-fire projectile.
+  - **Lightning** — rapid-fire projectile with a brief burst of blue arcs on impact.
   - **Ice Cone** — a held cone beam that drains charges while you hold the button.
 - **Firebolt and Lightning kills** leave a pile of ash after the enemy burns or is electrocuted.
 - **Ice Cone kills** leave a frozen statue that shatters when the player or another enemy touches it.

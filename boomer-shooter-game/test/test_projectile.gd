@@ -150,3 +150,30 @@ func test_firebolt_impact_plays_once_and_expires() -> void:
 	assert_almost_eq(burst.global_position, Vector3(0, 1, 0.12), Vector3.ONE * 0.001)
 	await get_tree().create_timer(0.4).timeout
 	assert_false(is_instance_valid(burst), "the effect should free itself after playing")
+
+
+func test_lightning_impact_stays_in_front_of_thin_csg_wall() -> void:
+	var spell: SpellData = load("res://resources/spells/lightning.tres")
+	var wall: CSGBox3D = CSGBox3D.new()
+	wall.size = Vector3(2.0, 2.0, 0.02)
+	wall.position = Vector3(0, 1, -1)
+	wall.use_collision = true
+	add_child_autofree(wall)
+	# CSG builds its collision mesh after entering the scene tree.
+	await wait_physics_frames(3)
+	var bolt: Projectile = ProjectileScript.spawn(spell.projectile_scene,
+		Vector3(0, 1, 0), Vector3.FORWARD, spell.projectile_speed, spell.damage,
+		spell.color, null, -1, -1, spell.enemy_death_frames, spell.projectile_impact_frames)
+	var level: Node = get_tree().current_scene
+	if level == null:
+		level = bolt.get_parent()
+
+	await wait_physics_frames(5)
+
+	assert_false(is_instance_valid(bolt), "Lightning should stop at the wall")
+	var burst: AnimatedSprite3D = level.get_node_or_null("ProjectileImpact") as AnimatedSprite3D
+	assert_not_null(burst, "the wall hit should play Lightning's impact animation")
+	if burst != null:
+		assert_same(burst.sprite_frames, spell.projectile_impact_frames)
+		assert_almost_eq(burst.global_position.z, -0.87, 0.01, "burst is in front of the wall")
+		burst.queue_free()

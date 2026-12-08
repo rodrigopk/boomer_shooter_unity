@@ -3,6 +3,8 @@ extends Area3D
 
 ## Lifetime in seconds before the projectile auto-destroys (prevents leaks).
 const LIFETIME: float = 5.0
+const WORLD_LAYER: int = 1
+const IMPACT_SURFACE_OFFSET: float = 0.12
 
 ## Billboard visual, editor-wired in the scene (ADR-0019). Left empty on scenes that
 ## use a different visual (e.g. enemy_projectile.tscn keeps its mesh) — all sprite
@@ -90,16 +92,32 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _launched:
+	if not _launched or is_queued_for_deletion():
 		return
-	global_position += _direction * _speed * delta
+	var next_position: Vector3 = global_position + _direction * _speed * delta
+	if _impact_frames != null and next_position != global_position:
+		# A fast bolt can cross a wall between physics ticks. Test the whole step
+		# and place the burst in front of the surface using its outward normal.
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			global_position, next_position, collision_mask)
+		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			var hit_layer: int = PhysicsServer3D.body_get_collision_layer(hit["rid"])
+			if (hit_layer & WORLD_LAYER) != 0:
+				var point: Vector3 = hit["position"]
+				var normal: Vector3 = hit["normal"]
+				_spawn_impact(point + normal * IMPACT_SURFACE_OFFSET)
+				queue_free()
+				return
+	global_position = next_position
+
 
 func _on_body_entered(body: Node3D) -> void:
 	# Several overlap signals can arrive before a queued deletion takes effect.
 	if is_queued_for_deletion():
 		return
 	queue_free()
-	_spawn_impact()
+	_spawn_impact(global_position - _direction * IMPACT_SURFACE_OFFSET)
 	# Find a Health component on the hit body via the centralized resolver (ADR-0018).
 	var health: Health = Health.of(body)
 	if health != null:
@@ -107,7 +125,7 @@ func _on_body_entered(body: Node3D) -> void:
 		Log.info("Projectile", "Hit %s for %d damage" % [body.name, _damage])
 
 
-func _spawn_impact() -> void:
+func _spawn_impact(impact_position: Vector3) -> void:
 	const ANIMATION: StringName = &"impact"
 	if _impact_frames == null or not _impact_frames.has_animation(ANIMATION):
 		return
@@ -123,8 +141,7 @@ func _spawn_impact() -> void:
 	burst.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	burst.pixel_size = 0.025
 	burst.top_level = true
-	# Pull the billboard slightly back so the surface doesn't hide the burst.
-	burst.position = global_position - _direction * 0.12
+	burst.position = impact_position
 	burst.animation_finished.connect(burst.queue_free)
 	var level: Node = get_tree().current_scene
 	if level == null:

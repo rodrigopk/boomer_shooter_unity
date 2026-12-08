@@ -6,6 +6,8 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/textures/enemies/lightning_death.tres" id="2_death"]
 
+[ext_resource type="SpriteFrames" path="res://assets/textures/spells/lightning_impact.tres" id="3_impact"]
+
 [resource]
 script = ExtResource("1_spelldata")
 display_name = "Lightning"
@@ -16,3 +18,4 @@ enemy_death_frames = ExtResource("2_death")
 color = Color(0.3, 0.55, 1, 1)
 projectile_scene = ExtResource("1_b2j88")
 projectile_speed = 40.0
+projectile_impact_frames = ExtResource("3_impact")

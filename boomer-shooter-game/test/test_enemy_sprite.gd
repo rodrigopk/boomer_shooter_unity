@@ -47,6 +47,65 @@ func test_enemy_without_data_keeps_placeholder() -> void:
 	assert_eq(_sprite_of(e).texture, PLACEHOLDER)
 
 
+func test_lethal_firebolt_replaces_enemy_with_an_ash_billboard() -> void:
+	var firebolt: SpellData = load("res://resources/spells/firebolt.tres")
+	var frames: SpriteFrames = firebolt.enemy_death_frames
+	assert_not_null(frames)
+	if frames == null:
+		return
+	var enemy := _make_enemy(_make_data(null))
+	enemy.set_physics_process(false)
+	var health: Health = Health.of(enemy)
+	var origin: Vector3 = _sprite_of(enemy).global_position
+	var level: Node = get_tree().current_scene
+	if level == null:
+		level = self
+	var previous_children: Array[Node] = level.get_children()
+
+	health.take_damage(1)
+	assert_null(health.death_frames)
+	watch_signals(EventBus)
+	var bolt: Projectile = Projectile.spawn(firebolt.projectile_scene, origin + Vector3.BACK,
+		Vector3.FORWARD, firebolt.projectile_speed, health.current_health,
+		firebolt.color, null, -1, -1, frames)
+	autoqfree(bolt)
+	await wait_for_signal(EventBus.enemy_died, 1.0)
+	assert_signal_emit_count(EventBus, "enemy_died", 1)
+	await get_tree().process_frame
+	assert_false(is_instance_valid(enemy))
+
+	var remains: AnimatedSprite3D = null
+	for child: Node in level.get_children():
+		if child is AnimatedSprite3D and child not in previous_children:
+			remains = child as AnimatedSprite3D
+			break
+	assert_not_null(remains)
+	if remains == null:
+		return
+	autoqfree(remains)
+	assert_eq(remains.global_position, origin)
+	assert_eq(remains.sprite_frames, frames)
+	var frame_count: int = frames.get_frame_count(&"death")
+	assert_eq(frame_count, 6)
+	for i: int in range(frame_count):
+		var image: Image = frames.get_frame_texture(&"death", i).get_image()
+		assert_eq(image.get_size(), Vector2i(128, 128))
+		assert_false(image.is_invisible())
+	await wait_for_signal(remains.animation_finished, 1.5)
+	assert_eq(remains.frame, frame_count - 1)
+	assert_false(remains.is_playing())
+
+
+func test_nonlethal_fire_hit_does_not_animate_later_untyped_death() -> void:
+	var firebolt: SpellData = load("res://resources/spells/firebolt.tres")
+	var enemy := _make_enemy(_make_data(null))
+	var health: Health = Health.of(enemy)
+	health.take_damage(1, null, firebolt.enemy_death_frames)
+	health.take_damage(health.current_health)
+	assert_null(health.death_frames)
+	assert_true(enemy.is_queued_for_deletion())
+
+
 func test_melee_chaser_resource_uses_orc_sprite() -> void:
 	var d: EnemyData = load("res://resources/enemies/melee_chaser.tres")
 	assert_not_null(d.sprite_texture, "melee chaser has a sprite")

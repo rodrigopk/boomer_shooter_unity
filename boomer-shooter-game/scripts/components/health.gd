@@ -11,6 +11,8 @@ signal died
 
 @export var max_health: int = 100
 var current_health: int
+## Set only by the lethal hit, before the death signal is emitted.
+var death_frames: SpriteFrames
 var _is_dead: bool = false
 
 
@@ -28,7 +30,7 @@ func _ready() -> void:
 ## Applies damage. `source` is the actor that dealt it (passed by projectiles,
 ## cones, and melee per ADR-0024) so the victim can react to who hit it; it
 ## defaults to null, keeping every existing caller valid.
-func take_damage(amount: int, source: Node = null) -> void:
+func take_damage(amount: int, source: Node = null, enemy_death_frames: SpriteFrames = null) -> void:
 	# Guard: ignore non-positive damage
 	if amount <= 0:
 		return
@@ -39,12 +41,14 @@ func take_damage(amount: int, source: Node = null) -> void:
 
 	# Reduce health, clamped to min 0
 	current_health = max(0, current_health - amount)
+	var lethal: bool = current_health == 0
+	if lethal:
+		_is_dead = true
+		death_frames = enemy_death_frames
 	health_changed.emit(current_health, max_health)
 	damaged.emit(amount, source)
 
-	# Check for death and emit once
-	if current_health == 0:
-		_is_dead = true
+	if lethal:
 		died.emit()
 		if get_parent() != null:
 			Log.info("Health", "%s died" % get_parent().name)

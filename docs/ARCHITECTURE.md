@@ -72,6 +72,7 @@ extends Resource
 @export var display_name: String = ""
 @export var mana_cost: int = 0
 @export var damage: int = 0
+@export var enemy_death_frames: SpriteFrames # optional non-looping "death" animation
 @export var projectile_scene: PackedScene   # what to spawn when cast
 @export var projectile_speed: float = 0.0   # units/sec
 @export var cooldown: float = 0.0            # seconds between casts
@@ -124,7 +125,7 @@ other or to the UI.
 > re-implementing health, both get a `Health` child node.
 
 - **`health.gd`** — holds `max_health`/`current_health`, exposes
-  `take_damage(amount: int)` and `heal(amount: int)`, and emits signals on change and on
+  `take_damage(amount, source, enemy_death_frames)` and `heal(amount: int)`, and emits signals on change and on
   death. Attached to the player and to every enemy. Its public methods are unit-tested
   (it's a pure single-responsibility script — ideal TDD target).
 

@@ -641,14 +641,15 @@ func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> void:
 	if spell.cast_type == SpellData.CastType.CONE:
 		ConeArea.spawn(from, direction, spell.cone_range, spell.cone_angle_deg,
 			spell.damage, spell.color, ENEMY_CONE_LIFETIME,
-			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.cone_tick_interval, self)
+			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.cone_tick_interval, self,
+			spell.enemy_death_frames)
 	else:
 		# Spell projectile scenes are the player's (they hit enemies), so override to the
 		# enemy cast layers — otherwise the bolt spawns inside the caster and hits it.
 		# Pass self as source so the victim (and telemetry) knows who hit it (ADR-0024).
 		Projectile.spawn(spell.projectile_scene, from, direction,
 			spell.projectile_speed, spell.damage, spell.color, self,
-			ENEMY_CAST_LAYER, ENEMY_CAST_MASK)
+			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.enemy_death_frames)
 
 
 # ── Signal handlers ───────────────────────────────────────────────────────────
@@ -829,5 +830,33 @@ static func tint_for(hit_flash_remaining: float, telegraph_on: bool) -> Color:
 func _on_died() -> void:
 	var name_str: String = data.display_name if data != null else "Unknown"
 	Log.info("Enemy", "%s died" % name_str)
+	_spawn_death_billboard()
 	EventBus.enemy_died.emit(self)
 	queue_free()
+
+
+func _spawn_death_billboard() -> void:
+	var frames: SpriteFrames = _health.death_frames
+	var animation: StringName = &"death"
+	if _sprite == null or frames == null or not frames.has_animation(animation):
+		return
+	if frames.get_frame_count(animation) == 0:
+		return
+
+	var billboard: AnimatedSprite3D = AnimatedSprite3D.new()
+	billboard.sprite_frames = frames
+	billboard.animation = animation
+	billboard.autoplay = animation
+	billboard.pixel_size = _sprite.pixel_size
+	billboard.offset = _sprite.offset
+	billboard.texture_filter = _sprite.texture_filter
+	billboard.billboard = _sprite.billboard
+
+	# A level-owned visual can outlive the enemy without keeping its AI or collider.
+	# Defer insertion because a projectile can kill during a physics overlap callback.
+	var level: Node = get_tree().current_scene
+	if level == null:
+		level = get_parent()
+	billboard.top_level = true
+	billboard.transform = _sprite.global_transform
+	level.add_child.call_deferred(billboard)

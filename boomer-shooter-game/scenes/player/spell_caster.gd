@@ -112,7 +112,8 @@ func _fire_projectile() -> void:
 		randf_range(-drift, drift), randf_range(-drift, drift))
 	var projectile: Projectile = Projectile.spawn(
 		spell.projectile_scene, muzzle.global_position, forward,
-		spell.projectile_speed, _wand.effective_damage(), spell.color, _source_actor())
+		spell.projectile_speed, _wand.effective_damage(), spell.color, _source_actor(),
+		-1, -1, spell.enemy_death_frames)
 	if projectile == null:
 		Log.warn("SpellCaster", "Could not spawn projectile for %s" % spell.display_name)
 		return
@@ -134,7 +135,7 @@ func _start_cone() -> void:
 		_cone_origin(), _cone_direction(),
 		spell.cone_range, spell.cone_angle_deg, _wand.effective_damage(),
 		spell.color, 0.0, ConeArea.PLAYER_LAYER, ConeArea.PLAYER_MASK,
-		spell.cone_tick_interval, _source_actor())
+		spell.cone_tick_interval, _source_actor(), spell.enemy_death_frames)
 	EventBus.spell_cast.emit(spell)
 	Log.info("SpellCaster", "Cone beam started: %s" % spell.display_name)
 

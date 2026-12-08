@@ -63,8 +63,10 @@ func _body_with_health(layer: int) -> Node3D:
 
 
 func test_apply_damage_tick_damages_body_inside_cone() -> void:
+	var death_frames := SpriteFrames.new()
 	var cone: ConeArea = ConeAreaScript.spawn(Vector3.ZERO, Vector3.FORWARD,
-		6.0, 40.0, 10)
+		6.0, 40.0, 10, Color.WHITE, 0.0, ConeArea.PLAYER_LAYER, ConeArea.PLAYER_MASK,
+		0.5, null, death_frames)
 	autoqfree(cone)
 	# Enemy layer is index 3 → collision_layer bit value 4; the player cone's mask (5)
 	# detects it.
@@ -79,6 +81,10 @@ func test_apply_damage_tick_damages_body_inside_cone() -> void:
 	cone.apply_damage_tick()
 	var health: Health = Health.of(body)
 	assert_eq(health.current_health, 90, "a body inside the cone takes one tick of damage")
+	assert_null(health.death_frames)
+	health.take_damage(80)
+	cone.apply_damage_tick()
+	assert_eq(health.death_frames, death_frames, "the lethal cone tick carries its animation")
 
 
 func test_apply_damage_tick_ignores_body_outside_cone() -> void:

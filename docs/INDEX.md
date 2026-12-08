@@ -51,6 +51,7 @@ on every ADR create or status change.**
 | [0028](adr/0028-pixel-art-content-standards.md) | Pixel-art content standards — palette, resolution budget, import settings | Accepted | 2026-08-07 |
 | [0029](adr/0029-claude-artifacts-for-presented-docs-and-tutorials.md) | Use Claude artifacts for presented docs and editor tutorials (supersedes ADR-0008) | Accepted | 2026-12-02 |
 | [0030](adr/0030-combat-telemetry-and-bot-playtests.md) | Combat telemetry and bot playtests for measuring difficulty | Accepted | 2026-12-03 |
+| [0031](adr/0031-spell-driven-enemy-death-animations.md) | Spell-driven enemy death animations | Accepted | 2026-12-08 |
 
 ## Plans
 

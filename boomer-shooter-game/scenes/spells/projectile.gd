@@ -20,6 +20,7 @@ var _pulse_time: float = 0.0
 ## The actor that fired this projectile, carried through to take_damage so the
 ## victim can aggro its attacker (ADR-0024). Null when unknown.
 var _source: Node = null
+var _enemy_death_frames: SpriteFrames
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -38,7 +39,8 @@ func _ready() -> void:
 ## scene's collision layers when >= 0 — enemies casting a player spell pass the
 ## enemy-projectile layers so the bolt cannot hit enemies, itself included (ADR-0010).
 static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float, damage: int,
-		color: Color = Color.WHITE, source: Node = null, layer: int = -1, mask: int = -1) -> Projectile:
+		color: Color = Color.WHITE, source: Node = null, layer: int = -1, mask: int = -1,
+		enemy_death_frames: SpriteFrames = null) -> Projectile:
 	if scene == null:
 		return null
 	var projectile: Projectile = scene.instantiate() as Projectile
@@ -51,6 +53,7 @@ static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float,
 	tree.root.add_child(projectile)
 	projectile.global_position = from
 	projectile._source = source
+	projectile._enemy_death_frames = enemy_death_frames
 	if layer >= 0:
 		projectile.collision_layer = layer
 	if mask >= 0:
@@ -93,7 +96,7 @@ func _on_body_entered(body: Node3D) -> void:
 	# Find a Health component on the hit body via the centralized resolver (ADR-0018).
 	var health: Health = Health.of(body)
 	if health != null:
-		health.take_damage(_damage, _source)
+		health.take_damage(_damage, _source, _enemy_death_frames)
 		Log.info("Projectile", "Hit %s for %d damage" % [body.name, _damage])
 	queue_free()
 

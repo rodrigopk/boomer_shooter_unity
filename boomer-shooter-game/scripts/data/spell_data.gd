@@ -22,6 +22,8 @@ enum CastType { PROJECTILE, CONE }
 ## --- PROJECTILE cast_type ---
 @export var projectile_scene: PackedScene
 @export var projectile_speed: float = 0.0
+## Optional non-looping "impact" animation at the projectile collision point.
+@export var projectile_impact_frames: SpriteFrames
 
 ## --- CONE cast_type ---
 ## Forward reach of the cone in metres.

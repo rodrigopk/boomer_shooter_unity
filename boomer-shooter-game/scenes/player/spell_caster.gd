@@ -113,7 +113,7 @@ func _fire_projectile() -> void:
 	var projectile: Projectile = Projectile.spawn(
 		spell.projectile_scene, muzzle.global_position, forward,
 		spell.projectile_speed, _wand.effective_damage(), spell.color, _source_actor(),
-		-1, -1, spell.enemy_death_frames)
+		-1, -1, spell.enemy_death_frames, spell.projectile_impact_frames)
 	if projectile == null:
 		Log.warn("SpellCaster", "Could not spawn projectile for %s" % spell.display_name)
 		return

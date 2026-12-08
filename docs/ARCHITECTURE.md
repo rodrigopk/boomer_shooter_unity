@@ -74,6 +74,7 @@ extends Resource
 @export var damage: int = 0
 @export var enemy_death_frames: SpriteFrames # optional non-looping "death" and "shatter" animations
 @export var projectile_scene: PackedScene   # what to spawn when cast
+@export var projectile_impact_frames: SpriteFrames # optional non-looping "impact" animation
 @export var projectile_speed: float = 0.0   # units/sec
 @export var cooldown: float = 0.0            # seconds between casts
 @export var icon: Texture2D                  # for the HUD (optional in MVP)

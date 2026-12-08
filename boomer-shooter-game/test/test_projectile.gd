@@ -120,3 +120,33 @@ func test_pulse_scale_stays_within_amount_bounds() -> void:
 	for i in 20:
 		var v: float = ProjectileScript.pulse_scale(float(i) * 0.1, 8.0, amount)
 		assert_between(v, 1.0 - amount, 1.0 + amount, "pulse scale should stay within ±amount")
+
+
+func test_firebolt_impact_plays_once_and_expires() -> void:
+	var spell: SpellData = load("res://resources/spells/firebolt.tres")
+	var bolt: Projectile = ProjectileScript.spawn(spell.projectile_scene,
+		Vector3(0, 1, 0), Vector3.FORWARD, 0.0, spell.damage,
+		spell.color, null, -1, -1, spell.enemy_death_frames, spell.projectile_impact_frames)
+	var level: Node = get_tree().current_scene
+	if level == null:
+		level = bolt.get_parent()
+	var target: StaticBody3D = StaticBody3D.new()
+	var health: Health = Health.new()
+	health.name = "Health"
+	target.add_child(health)
+	add_child_autofree(target)
+
+	bolt.body_entered.emit(target)
+	bolt.body_entered.emit(target)
+	assert_eq(health.current_health, health.max_health - spell.damage)
+	await get_tree().process_frame
+
+	var burst: AnimatedSprite3D = level.get_node_or_null("ProjectileImpact") as AnimatedSprite3D
+	assert_not_null(burst, "the effect should outlive the projectile")
+	if burst == null:
+		return
+	assert_same(burst.sprite_frames, spell.projectile_impact_frames)
+	assert_true(burst.is_playing())
+	assert_almost_eq(burst.global_position, Vector3(0, 1, 0.12), Vector3.ONE * 0.001)
+	await get_tree().create_timer(0.4).timeout
+	assert_false(is_instance_valid(burst), "the effect should free itself after playing")

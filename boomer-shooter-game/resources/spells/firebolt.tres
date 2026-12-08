@@ -6,6 +6,8 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/textures/enemies/fire_death.tres" id="2_death"]
 
+[ext_resource type="SpriteFrames" path="res://resources/spells/firebolt_impact.tres" id="3_impact"]
+
 [resource]
 script = ExtResource("1_spelldata")
 display_name = "Firebolt"
@@ -16,3 +18,4 @@ enemy_death_frames = ExtResource("2_death")
 color = Color(1, 0.5, 0.1, 1)
 projectile_scene = ExtResource("1_b2j88")
 projectile_speed = 14.0
+projectile_impact_frames = ExtResource("3_impact")

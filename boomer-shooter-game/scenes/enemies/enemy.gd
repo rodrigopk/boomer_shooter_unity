@@ -649,7 +649,8 @@ func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> void:
 		# Pass self as source so the victim (and telemetry) knows who hit it (ADR-0024).
 		Projectile.spawn(spell.projectile_scene, from, direction,
 			spell.projectile_speed, spell.damage, spell.color, self,
-			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.enemy_death_frames)
+			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.enemy_death_frames,
+			spell.projectile_impact_frames)
 
 
 # ── Signal handlers ───────────────────────────────────────────────────────────

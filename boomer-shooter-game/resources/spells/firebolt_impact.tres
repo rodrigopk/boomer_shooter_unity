@@ -1,0 +1,108 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[sub_resource type="Gradient" id="Gradient_burst_1"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.35, 0.72, 1)
+colors = PackedColorArray(1.000000, 1.000000, 1.000000, 1, 0.984314, 0.949020, 0.211765, 1, 0.874510, 0.443137, 0.149020, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_burst_1"]
+gradient = SubResource("Gradient_burst_1")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.67, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_burst_2"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.41, 0.72, 1)
+colors = PackedColorArray(0.984314, 0.949020, 0.211765, 1, 0.874510, 0.443137, 0.149020, 1, 0.674510, 0.196078, 0.196078, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_burst_2"]
+gradient = SubResource("Gradient_burst_2")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.49)
+fill_to = Vector2(0.77, 0.49)
+
+[sub_resource type="Gradient" id="Gradient_burst_3"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.35, 0.66, 1)
+colors = PackedColorArray(0.984314, 0.949020, 0.211765, 1, 0.874510, 0.443137, 0.149020, 1, 0.674510, 0.196078, 0.196078, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_burst_3"]
+gradient = SubResource("Gradient_burst_3")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.47)
+fill_to = Vector2(0.87, 0.47)
+
+[sub_resource type="Gradient" id="Gradient_burst_4"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.23, 0.59, 1)
+colors = PackedColorArray(0.984314, 0.949020, 0.211765, 1, 0.874510, 0.443137, 0.149020, 1, 0.674510, 0.196078, 0.196078, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_burst_4"]
+gradient = SubResource("Gradient_burst_4")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.45)
+fill_to = Vector2(0.93, 0.45)
+
+[sub_resource type="Gradient" id="Gradient_burst_5"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.26, 0.65, 1)
+colors = PackedColorArray(0.874510, 0.443137, 0.149020, 1, 0.674510, 0.196078, 0.196078, 1, 0.400000, 0.223529, 0.192157, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_burst_5"]
+gradient = SubResource("Gradient_burst_5")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.42)
+fill_to = Vector2(0.86, 0.42)
+
+[sub_resource type="Gradient" id="Gradient_burst_6"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.34, 0.7, 1)
+colors = PackedColorArray(0.874510, 0.443137, 0.149020, 1, 0.674510, 0.196078, 0.196078, 1, 0.400000, 0.223529, 0.192157, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_burst_6"]
+gradient = SubResource("Gradient_burst_6")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.39)
+fill_to = Vector2(0.75, 0.39)
+
+[sub_resource type="Gradient" id="Gradient_burst_7"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.4, 0.74, 1)
+colors = PackedColorArray(0.674510, 0.196078, 0.196078, 1, 0.400000, 0.223529, 0.192157, 1, 0.270588, 0.156863, 0.235294, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_burst_7"]
+gradient = SubResource("Gradient_burst_7")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.37)
+fill_to = Vector2(0.63, 0.37)
+
+[resource]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": SubResource("Texture_burst_1")},
+{"duration": 1.0, "texture": SubResource("Texture_burst_2")},
+{"duration": 1.0, "texture": SubResource("Texture_burst_3")},
+{"duration": 1.0, "texture": SubResource("Texture_burst_4")},
+{"duration": 1.0, "texture": SubResource("Texture_burst_5")},
+{"duration": 1.0, "texture": SubResource("Texture_burst_6")},
+{"duration": 1.0, "texture": SubResource("Texture_burst_7")}
+],
+"loop": false,
+"name": &"impact",
+"speed": 24.0
+}]

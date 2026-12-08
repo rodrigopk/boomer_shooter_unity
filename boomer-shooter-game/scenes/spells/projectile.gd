@@ -21,6 +21,7 @@ var _pulse_time: float = 0.0
 ## victim can aggro its attacker (ADR-0024). Null when unknown.
 var _source: Node = null
 var _enemy_death_frames: SpriteFrames
+var _impact_frames: SpriteFrames
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -40,7 +41,7 @@ func _ready() -> void:
 ## enemy-projectile layers so the bolt cannot hit enemies, itself included (ADR-0010).
 static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float, damage: int,
 		color: Color = Color.WHITE, source: Node = null, layer: int = -1, mask: int = -1,
-		enemy_death_frames: SpriteFrames = null) -> Projectile:
+		enemy_death_frames: SpriteFrames = null, impact_frames: SpriteFrames = null) -> Projectile:
 	if scene == null:
 		return null
 	var projectile: Projectile = scene.instantiate() as Projectile
@@ -54,6 +55,7 @@ static func spawn(scene: PackedScene, from: Vector3, dir: Vector3, speed: float,
 	projectile.global_position = from
 	projectile._source = source
 	projectile._enemy_death_frames = enemy_death_frames
+	projectile._impact_frames = impact_frames
 	if layer >= 0:
 		projectile.collision_layer = layer
 	if mask >= 0:
@@ -93,12 +95,41 @@ func _physics_process(delta: float) -> void:
 	global_position += _direction * _speed * delta
 
 func _on_body_entered(body: Node3D) -> void:
+	# Several overlap signals can arrive before a queued deletion takes effect.
+	if is_queued_for_deletion():
+		return
+	queue_free()
+	_spawn_impact()
 	# Find a Health component on the hit body via the centralized resolver (ADR-0018).
 	var health: Health = Health.of(body)
 	if health != null:
 		health.take_damage(_damage, _source, _enemy_death_frames)
 		Log.info("Projectile", "Hit %s for %d damage" % [body.name, _damage])
-	queue_free()
+
+
+func _spawn_impact() -> void:
+	const ANIMATION: StringName = &"impact"
+	if _impact_frames == null or not _impact_frames.has_animation(ANIMATION):
+		return
+	if _impact_frames.get_frame_count(ANIMATION) == 0 or _impact_frames.get_animation_loop(ANIMATION):
+		return
+
+	var burst: AnimatedSprite3D = AnimatedSprite3D.new()
+	burst.name = "ProjectileImpact"
+	burst.sprite_frames = _impact_frames
+	burst.animation = ANIMATION
+	burst.autoplay = ANIMATION
+	burst.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	burst.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	burst.pixel_size = 0.025
+	burst.top_level = true
+	# Pull the billboard slightly back so the surface doesn't hide the burst.
+	burst.position = global_position - _direction * 0.12
+	burst.animation_finished.connect(burst.queue_free)
+	var level: Node = get_tree().current_scene
+	if level == null:
+		level = get_parent()
+	level.add_child.call_deferred(burst)
 
 
 ## Builds a soft round glow: a white core fading to a transparent edge. White so the

@@ -5,6 +5,8 @@
 
 [ext_resource type="SpriteFrames" path="res://assets/textures/enemies/ice_cone_death.tres" id="2_death"]
 
+[ext_resource type="SpriteFrames" path="res://assets/textures/spells/ice_cone_impact.tres" id="3_impact"]
+
 [resource]
 script = ExtResource("1_spelldata")
 display_name = "Ice Cone"
@@ -15,3 +17,4 @@ color = Color(0.6, 0.85, 1, 1)
 cast_type = 1
 cone_range = 6.0
 cone_angle_deg = 40.0
+cone_impact_frames = ExtResource("3_impact")

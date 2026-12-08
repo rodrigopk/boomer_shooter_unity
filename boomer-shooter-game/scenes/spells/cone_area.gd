@@ -1,6 +1,8 @@
 class_name ConeArea
 extends Area3D
 
+const SpellImpact = preload("res://scenes/spells/spell_impact.gd")
+
 ## A short-range area-of-effect cone, the CONE cast_type's delivery (ADR-0023). It is
 ## the sibling of Projectile.spawn: a static factory owns "how a cone enters the world".
 ##
@@ -31,6 +33,7 @@ var _color: Color = Color.WHITE
 ## aggro their attacker (ADR-0024). Null when unknown.
 var _source: Node = null
 var _enemy_death_frames: SpriteFrames
+var _impact_frames: SpriteFrames
 
 ## Seconds between self-driven damage ticks (burst mode only).
 var tick_interval: float = 0.5
@@ -45,7 +48,7 @@ static func spawn(from: Vector3, dir: Vector3, range_m: float, angle_deg: float,
 		damage: int, color: Color = Color.WHITE, lifetime: float = 0.0,
 		layer: int = PLAYER_LAYER, mask: int = PLAYER_MASK,
 		tick: float = 0.5, source: Node = null,
-		enemy_death_frames: SpriteFrames = null) -> ConeArea:
+		enemy_death_frames: SpriteFrames = null, impact_frames: SpriteFrames = null) -> ConeArea:
 	var cone := ConeArea.new()
 	cone._range = range_m
 	cone._half_angle = deg_to_rad(angle_deg) * 0.5
@@ -53,6 +56,7 @@ static func spawn(from: Vector3, dir: Vector3, range_m: float, angle_deg: float,
 	cone._color = color
 	cone._source = source
 	cone._enemy_death_frames = enemy_death_frames
+	cone._impact_frames = impact_frames
 	cone.tick_interval = tick
 	cone._self_tick = lifetime > 0.0
 	cone.collision_layer = layer
@@ -112,9 +116,19 @@ func apply_damage_tick() -> void:
 		if not in_cone_any(global_position, _forward, body_sample_points(body), _range, _half_angle):
 			continue
 		var health: Health = Health.of(body)
-		if health != null:
-			health.take_damage(_damage, _source, _enemy_death_frames)
-			Log.debug("ConeArea", "Tick %s for %d damage" % [body.name, _damage])
+		if health == null or health.is_dead() or _damage <= 0:
+			continue
+		if _impact_frames != null:
+			var sprite: Sprite3D = body.get_node_or_null("Sprite3D") as Sprite3D
+			if sprite != null:
+				var centre: Vector3 = sprite.global_position
+				centre.y += sprite.offset.y * sprite.pixel_size
+				# Keep the flakes in front of the target's billboard as seen by the caster.
+				var toward_caster: Vector3 = global_position - centre
+				toward_caster.y = 0.0
+				SpellImpact.play(self, _impact_frames, centre + toward_caster.normalized() * 0.16)
+		health.take_damage(_damage, _source, _enemy_death_frames)
+		Log.debug("ConeArea", "Tick %s for %d damage" % [body.name, _damage])
 
 
 ## True when `point` is inside the cone: within `range_m` of `origin` and within

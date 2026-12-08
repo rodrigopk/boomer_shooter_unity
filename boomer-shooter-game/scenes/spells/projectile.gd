@@ -1,6 +1,8 @@
 class_name Projectile
 extends Area3D
 
+const SpellImpact = preload("res://scenes/spells/spell_impact.gd")
+
 ## Lifetime in seconds before the projectile auto-destroys (prevents leaks).
 const LIFETIME: float = 5.0
 const WORLD_LAYER: int = 1
@@ -106,7 +108,7 @@ func _physics_process(delta: float) -> void:
 			if (hit_layer & WORLD_LAYER) != 0:
 				var point: Vector3 = hit["position"]
 				var normal: Vector3 = hit["normal"]
-				_spawn_impact(point + normal * IMPACT_SURFACE_OFFSET)
+				SpellImpact.play(self, _impact_frames, point + normal * IMPACT_SURFACE_OFFSET)
 				queue_free()
 				return
 	global_position = next_position
@@ -117,36 +119,12 @@ func _on_body_entered(body: Node3D) -> void:
 	if is_queued_for_deletion():
 		return
 	queue_free()
-	_spawn_impact(global_position - _direction * IMPACT_SURFACE_OFFSET)
+	SpellImpact.play(self, _impact_frames, global_position - _direction * IMPACT_SURFACE_OFFSET)
 	# Find a Health component on the hit body via the centralized resolver (ADR-0018).
 	var health: Health = Health.of(body)
 	if health != null:
 		health.take_damage(_damage, _source, _enemy_death_frames)
 		Log.info("Projectile", "Hit %s for %d damage" % [body.name, _damage])
-
-
-func _spawn_impact(impact_position: Vector3) -> void:
-	const ANIMATION: StringName = &"impact"
-	if _impact_frames == null or not _impact_frames.has_animation(ANIMATION):
-		return
-	if _impact_frames.get_frame_count(ANIMATION) == 0 or _impact_frames.get_animation_loop(ANIMATION):
-		return
-
-	var burst: AnimatedSprite3D = AnimatedSprite3D.new()
-	burst.name = "ProjectileImpact"
-	burst.sprite_frames = _impact_frames
-	burst.animation = ANIMATION
-	burst.autoplay = ANIMATION
-	burst.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	burst.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	burst.pixel_size = 0.025
-	burst.top_level = true
-	burst.position = impact_position
-	burst.animation_finished.connect(burst.queue_free)
-	var level: Node = get_tree().current_scene
-	if level == null:
-		level = get_parent()
-	level.add_child.call_deferred(burst)
 
 
 ## Builds a soft round glow: a white core fading to a transparent edge. White so the

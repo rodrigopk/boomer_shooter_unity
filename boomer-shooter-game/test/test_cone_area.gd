@@ -190,3 +190,45 @@ func test_player_framed_cone_hits_enemy_it_visibly_covers() -> void:
 		"the old centre-point test misses (the bug)")
 	assert_true(ConeAreaScript.in_cone_any(origin, dir, ConeAreaScript.body_sample_points(enemy), 6.0, half),
 		"the whole-body test hits")
+
+
+func test_ice_cone_plays_impact_at_sprite_on_lethal_tick() -> void:
+	var spell: SpellData = load("res://resources/spells/ice_cone.tres")
+	var cone: ConeArea = ConeAreaScript.spawn(Vector3.ZERO, Vector3.FORWARD,
+		spell.cone_range, spell.cone_angle_deg, spell.damage, spell.color, 0.0,
+		ConeArea.PLAYER_LAYER, ConeArea.PLAYER_MASK, spell.cone_tick_interval,
+		null, spell.enemy_death_frames, spell.cone_impact_frames)
+	autoqfree(cone)
+	var level: Node = get_tree().current_scene
+	if level == null:
+		level = cone.get_parent()
+
+	var body: Node3D = _body_with_health(4)
+	var sprite: Sprite3D = Sprite3D.new()
+	sprite.name = "Sprite3D"
+	sprite.position.y = 0.35
+	body.add_child(sprite)
+	add_child_autofree(body)
+	body.global_position = Vector3(0, 0, -3)
+	var health: Health = Health.of(body)
+	health.take_damage(health.max_health - spell.damage)
+	await wait_physics_frames(2)
+
+	cone.apply_damage_tick()
+	cone.apply_damage_tick()
+	assert_true(health.is_dead())
+	assert_same(health.death_frames, spell.enemy_death_frames)
+	await get_tree().process_frame
+
+	var impacts: Array[Node] = level.get_children().filter(func(child: Node) -> bool:
+		return child is AnimatedSprite3D and child.sprite_frames == spell.cone_impact_frames)
+	assert_eq(impacts.size(), 1, "the lethal tick plays a burst once")
+	if impacts.size() != 1:
+		for impact in impacts:
+			impact.queue_free()
+		return
+	var burst: AnimatedSprite3D = impacts[0] as AnimatedSprite3D
+	assert_almost_eq(burst.global_position, Vector3(0, 0.35, -2.84), Vector3.ONE * 0.001)
+	assert_true(burst.is_playing())
+	await get_tree().create_timer(0.4).timeout
+	assert_false(is_instance_valid(burst), "the burst releases itself after playback")

@@ -642,7 +642,7 @@ func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> void:
 		ConeArea.spawn(from, direction, spell.cone_range, spell.cone_angle_deg,
 			spell.damage, spell.color, ENEMY_CONE_LIFETIME,
 			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.cone_tick_interval, self,
-			spell.enemy_death_frames)
+			spell.enemy_death_frames, spell.cone_impact_frames)
 	else:
 		# Spell projectile scenes are the player's (they hit enemies), so override to the
 		# enemy cast layers — otherwise the bolt spawns inside the caster and hits it.

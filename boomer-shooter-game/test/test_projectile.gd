@@ -141,7 +141,7 @@ func test_firebolt_impact_plays_once_and_expires() -> void:
 	assert_eq(health.current_health, health.max_health - spell.damage)
 	await get_tree().process_frame
 
-	var burst: AnimatedSprite3D = level.get_node_or_null("ProjectileImpact") as AnimatedSprite3D
+	var burst: AnimatedSprite3D = level.get_node_or_null("SpellImpact") as AnimatedSprite3D
 	assert_not_null(burst, "the effect should outlive the projectile")
 	if burst == null:
 		return
@@ -171,7 +171,7 @@ func test_lightning_impact_stays_in_front_of_thin_csg_wall() -> void:
 	await wait_physics_frames(5)
 
 	assert_false(is_instance_valid(bolt), "Lightning should stop at the wall")
-	var burst: AnimatedSprite3D = level.get_node_or_null("ProjectileImpact") as AnimatedSprite3D
+	var burst: AnimatedSprite3D = level.get_node_or_null("SpellImpact") as AnimatedSprite3D
 	assert_not_null(burst, "the wall hit should play Lightning's impact animation")
 	if burst != null:
 		assert_same(burst.sprite_frames, spell.projectile_impact_frames)

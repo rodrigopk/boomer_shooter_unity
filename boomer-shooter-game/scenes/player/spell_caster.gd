@@ -135,7 +135,8 @@ func _start_cone() -> void:
 		_cone_origin(), _cone_direction(),
 		spell.cone_range, spell.cone_angle_deg, _wand.effective_damage(),
 		spell.color, 0.0, ConeArea.PLAYER_LAYER, ConeArea.PLAYER_MASK,
-		spell.cone_tick_interval, _source_actor(), spell.enemy_death_frames)
+		spell.cone_tick_interval, _source_actor(), spell.enemy_death_frames,
+		spell.cone_impact_frames)
 	EventBus.spell_cast.emit(spell)
 	Log.info("SpellCaster", "Cone beam started: %s" % spell.display_name)
 

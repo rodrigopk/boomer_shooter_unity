@@ -48,8 +48,15 @@ func test_enemy_without_data_keeps_placeholder() -> void:
 
 
 func test_lethal_firebolt_replaces_enemy_with_an_ash_billboard() -> void:
-	var firebolt: SpellData = load("res://resources/spells/firebolt.tres")
-	var frames: SpriteFrames = firebolt.enemy_death_frames
+	await _assert_lethal_spell_plays_death(load("res://resources/spells/firebolt.tres"))
+
+
+func test_lethal_lightning_replaces_enemy_with_an_ash_billboard() -> void:
+	await _assert_lethal_spell_plays_death(load("res://resources/spells/lightning.tres"))
+
+
+func _assert_lethal_spell_plays_death(spell: SpellData) -> void:
+	var frames: SpriteFrames = spell.enemy_death_frames
 	assert_not_null(frames)
 	if frames == null:
 		return
@@ -65,9 +72,9 @@ func test_lethal_firebolt_replaces_enemy_with_an_ash_billboard() -> void:
 	health.take_damage(1)
 	assert_null(health.death_frames)
 	watch_signals(EventBus)
-	var bolt: Projectile = Projectile.spawn(firebolt.projectile_scene, origin + Vector3.BACK,
-		Vector3.FORWARD, firebolt.projectile_speed, health.current_health,
-		firebolt.color, null, -1, -1, frames)
+	var bolt: Projectile = Projectile.spawn(spell.projectile_scene, origin + Vector3.BACK,
+		Vector3.FORWARD, spell.projectile_speed, health.current_health,
+		spell.color, null, -1, -1, frames)
 	autoqfree(bolt)
 	await wait_for_signal(EventBus.enemy_died, 1.0)
 	assert_signal_emit_count(EventBus, "enemy_died", 1)

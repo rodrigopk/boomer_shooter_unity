@@ -4,12 +4,15 @@
 [ext_resource type="PackedScene" uid="uid://c6evl5dxu0ip2" path="res://scenes/spells/projectile.tscn" id="1_b2j88"]
 [ext_resource type="Script" uid="uid://c4rfh4p7imqg4" path="res://scripts/data/spell_data.gd" id="1_spelldata"]
 
+[ext_resource type="SpriteFrames" path="res://assets/textures/enemies/lightning_death.tres" id="2_death"]
+
 [resource]
 script = ExtResource("1_spelldata")
 display_name = "Lightning"
 damage = 10
 cooldown = 0.15
 icon = ExtResource("1_82p3d")
+enemy_death_frames = ExtResource("2_death")
 color = Color(0.3, 0.55, 1, 1)
 projectile_scene = ExtResource("1_b2j88")
 projectile_speed = 40.0

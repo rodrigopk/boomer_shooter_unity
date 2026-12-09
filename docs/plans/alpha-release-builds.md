@@ -1,6 +1,6 @@
 # Plan: Alpha Release Builds — macOS + Linux via Script and CI
 
-- **Status:** Accepted
+- **Status:** Implemented
 - **Type:** Tooling / release engineering (no gameplay change)
 - **Related ADRs:** [ADR-0032](../adr/0032-alpha-release-builds-headless-export-and-github-releases.md)
   (this decision; supersedes [ADR-0006](../adr/0006-macos-only-mvp-target.md)),
@@ -156,7 +156,14 @@ Implemented on 2026-12-09.
   Godot binary, unknown target, `SKIP_TESTS` in CI, and a deliberately failing test.
   Each stops the build with a clear message.
 - **Lint:** `actionlint` and `shellcheck` are clean.
-- **Not yet verified:** a CI run on GitHub (needs the workflow pushed first).
+- **CI:** a manual run on `main` built both platforms in about 1 minute (317/317 tests)
+  and uploaded the archives as a workflow artifact. The first run downloaded the templates
+  and saved the cache. Pushing the tag `v0.1.0-alpha` then restored the cache, built
+  in 47 s, and published the
+  [0.1.0-alpha pre-release](https://github.com/rodrigopk/boomer_shooter_unity/releases/tag/v0.1.0-alpha).
+  The downloaded assets match `SHA256SUMS`.
+- **Gotcha:** pushing a workflow file needs a GitHub token with the `workflow` scope
+  (`gh auth refresh -h github.com -s workflow`).
 - **Spotted, not fixed:** `scenes/levels/debug/debug_torch_keep.tscn` is a stale
   leftover (it references the moved `debug_gate_lever.gd`). Nothing loads it, but
   `all_resources` exports still pack it and log a missing-script error during export.

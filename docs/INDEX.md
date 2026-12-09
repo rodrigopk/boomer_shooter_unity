@@ -87,7 +87,7 @@ the work it describes.
 | [Combat Telemetry, Bot Playtests & Enemy Combat AI](plans/enemy-combat-ai-and-telemetry.md) | Implemented |
 | [Ice Cone Death and Contact Shatter](plans/ice-cone-shatter-death.md) | Implemented |
 | [Ice Cone Hit-Test Fix](plans/ice-cone-hit-test-fix.md) | Implemented |
-| [Alpha Release Builds — macOS + Linux via Script and CI](plans/alpha-release-builds.md) | Accepted |
+| [Alpha Release Builds — macOS + Linux via Script and CI](plans/alpha-release-builds.md) | Implemented |
 
 ## Tooling
 

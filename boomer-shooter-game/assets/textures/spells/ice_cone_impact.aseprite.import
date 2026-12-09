@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://b1bout5jy74jo"
+path="res://.godot/imported/ice_cone_impact.aseprite-a200ba4a4f893a39a3390430c93f4a63.res"
+
+[deps]
+
+source_file="res://assets/textures/spells/ice_cone_impact.aseprite"
+dest_files=["res://.godot/imported/ice_cone_impact.aseprite-a200ba4a4f893a39a3390430c93f4a63.res"]
+
+[params]
+

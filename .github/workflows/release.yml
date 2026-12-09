@@ -1,0 +1,68 @@
+# Release builds (ADR-0032, docs/plans/alpha-release-builds.md).
+#
+# - Push a tag "v<version>" (matching application/config/version in project.godot):
+#   builds macOS + Linux and publishes a GitHub pre-release with the archives.
+# - Run manually (Actions tab → Release builds → Run workflow): builds and uploads the
+#   archives as a workflow artifact only. Nothing is published.
+#
+# All the real work is in tools/build.sh, so any failure here reproduces locally.
+name: Release builds
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the release on tag builds
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # Export templates are a ~1.2 GB download; cache the extracted files (~270 MB)
+      # plus the Godot binary, keyed by the pinned engine version.
+      - name: Cache Godot and export templates
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/opt/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ runner.os }}-${{ hashFiles('tools/godot-version.txt') }}
+
+      - name: Install Godot
+        run: echo "GODOT=$(tools/install_godot.sh)" >> "$GITHUB_ENV"
+
+      - name: Build (import, test, export, package)
+        run: tools/build.sh all
+
+      - name: Read version
+        id: version
+        run: echo "version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' boomer-shooter-game/project.godot)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifact (manual runs)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: boomer-shooter-${{ steps.version.outputs.version }}
+          path: export/${{ steps.version.outputs.version }}/
+          retention-days: 14
+
+      - name: Publish pre-release (tag pushes)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sed "s/{{VERSION}}/$VERSION/g" docs/release/RELEASE_NOTES_TEMPLATE.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" export/"$VERSION"/* \
+            --prerelease \
+            --title "Boomer Shooter $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"

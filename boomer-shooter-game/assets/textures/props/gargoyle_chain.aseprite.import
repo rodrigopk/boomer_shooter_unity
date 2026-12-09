@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://wasvf0v3oggd"
+path="res://.godot/imported/gargoyle_chain.aseprite-eebb8a5267781404a100d08afc705075.res"
+
+[deps]
+
+source_file="res://assets/textures/props/gargoyle_chain.aseprite"
+dest_files=["res://.godot/imported/gargoyle_chain.aseprite-eebb8a5267781404a100d08afc705075.res"]
+
+[params]
+

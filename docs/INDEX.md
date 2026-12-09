@@ -26,7 +26,7 @@ on every ADR create or status change.**
 | [0003](adr/0003-retro-rendering-via-project-settings.md) | Retro look via project settings, not per-object shaders | Accepted | 2026-06-04 |
 | [0004](adr/0004-data-driven-content-via-resources.md) | Data-driven content via typed `Resource` files | Accepted | 2026-06-04 |
 | [0005](adr/0005-godot-4x-and-statically-typed-gdscript.md) | Godot 4.x with statically-typed GDScript | Accepted | 2026-06-04 |
-| [0006](adr/0006-macos-only-mvp-target.md) | Target macOS only for the MVP | Accepted | 2026-06-04 |
+| [0006](adr/0006-macos-only-mvp-target.md) | Target macOS only for the MVP | Superseded by ADR-0032 | 2026-06-04 |
 | [0007](adr/0007-gut-for-testing.md) | Use GUT for testing, run from the command line | Accepted | 2026-06-04 |
 | [0008](adr/0008-lavish-axi-for-presented-docs-and-tutorials.md) | Use lavish-axi for presented docs and editor tutorials | Superseded by ADR-0029 | 2026-06-04 |
 | [0009](adr/0009-window-scaling-and-fullscreen-debug-windowed.md) | Window scaling + fullscreen-release / windowed-debug | Accepted | 2026-06-06 |
@@ -52,6 +52,7 @@ on every ADR create or status change.**
 | [0029](adr/0029-claude-artifacts-for-presented-docs-and-tutorials.md) | Use Claude artifacts for presented docs and editor tutorials (supersedes ADR-0008) | Accepted | 2026-12-02 |
 | [0030](adr/0030-combat-telemetry-and-bot-playtests.md) | Combat telemetry and bot playtests for measuring difficulty | Accepted | 2026-12-03 |
 | [0031](adr/0031-spell-driven-enemy-death-animations.md) | Spell-driven enemy death animations | Accepted | 2026-12-08 |
+| [0032](adr/0032-alpha-release-builds-headless-export-and-github-releases.md) | Alpha release builds — headless export, build script, GitHub Releases (supersedes ADR-0006) | Accepted | 2026-12-08 |
 
 ## Plans
 
@@ -86,6 +87,7 @@ the work it describes.
 | [Combat Telemetry, Bot Playtests & Enemy Combat AI](plans/enemy-combat-ai-and-telemetry.md) | Implemented |
 | [Ice Cone Death and Contact Shatter](plans/ice-cone-shatter-death.md) | Implemented |
 | [Ice Cone Hit-Test Fix](plans/ice-cone-hit-test-fix.md) | Implemented |
+| [Alpha Release Builds — macOS + Linux via Script and CI](plans/alpha-release-builds.md) | Accepted |
 
 ## Tooling
 

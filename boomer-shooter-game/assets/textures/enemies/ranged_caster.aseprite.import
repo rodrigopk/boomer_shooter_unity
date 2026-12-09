@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://b3cblqe0xkc01"
+path="res://.godot/imported/ranged_caster.aseprite-ebb8c5625da9aae820ae774f86f3d9c8.res"
+
+[deps]
+
+source_file="res://assets/textures/enemies/ranged_caster.aseprite"
+dest_files=["res://.godot/imported/ranged_caster.aseprite-ebb8c5625da9aae820ae774f86f3d9c8.res"]
+
+[params]
+

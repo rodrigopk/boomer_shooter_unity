@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://pa1vps3n8jp4"
+path="res://.godot/imported/lightning_impact.aseprite-88da6412550b453221b143a5569fb1f9.res"
+
+[deps]
+
+source_file="res://assets/textures/spells/lightning_impact.aseprite"
+dest_files=["res://.godot/imported/lightning_impact.aseprite-88da6412550b453221b143a5569fb1f9.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://ddf54y3pvusnj"
+path="res://.godot/imported/orc_chaser.aseprite-315ce2964336f5ea456182b02c9c3fde.res"
+
+[deps]
+
+source_file="res://assets/textures/enemies/orc_chaser.aseprite"
+dest_files=["res://.godot/imported/orc_chaser.aseprite-315ce2964336f5ea456182b02c9c3fde.res"]
+
+[params]
+

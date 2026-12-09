@@ -12,7 +12,7 @@
 .vscode/          # remove this line if you want to share godot-tools settings
 
 # === Build output (Tier A/B macOS exports, docs §6) ===
-export/
+/export/
 *.tmp
 
 # === Distribution secrets (Week 4 notarization, docs §6 Tier B) ===

@@ -1,6 +1,6 @@
 # ADR-0006: Target macOS only for the MVP
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0032
 - **Date:** 2026-06-04
 
 ## Context

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://ixo8pm2dd6fr"
+path="res://.godot/imported/fire_death.aseprite-993bd86397f08d3039d18e06184f57e0.res"
+
+[deps]
+
+source_file="res://assets/textures/enemies/fire_death.aseprite"
+dest_files=["res://.godot/imported/fire_death.aseprite-993bd86397f08d3039d18e06184f57e0.res"]
+
+[params]
+

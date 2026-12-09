@@ -16,7 +16,8 @@ camera, and all art is hand-drawn pixel art on a single 32-colour palette.
 ## Status
 
 The 4-week MVP is complete: a level that can be played from the title screen to a win or
-a loss, packaged as a macOS build. The playable level is now **Torch Keep** (a guardhall,
+a loss. The game is now in **alpha**, with macOS and Linux builds published as
+[GitHub pre-releases](https://github.com/rodrigopk/boomer_shooter_unity/releases). The playable level is now **Torch Keep** (a guardhall,
 a pillared reliquary and an exit vault); the original MVP mini-level (`level_01`) is kept
 as a debug level. Work since then has been an **art pass**,
 replacing placeholder art with drawn pixel art (wall, floor, ceiling and door textures,
@@ -25,9 +26,10 @@ gargoyle chain switches, and the orc Melee Chaser).
 
 | Area | State |
 |------|-------|
-| Target platform | macOS only for the MVP; other platforms later |
+| Version | `0.1.0-alpha` (from `application/config/version` in `project.godot`) |
+| Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
-| Tests | 245 GUT unit tests across 33 test scripts, all passing |
+| Tests | 317 GUT unit tests across 37 test scripts, all passing |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
 | Audio | Sound stubs only, through an `AudioManager` autoload |
 
@@ -81,6 +83,17 @@ Press **E** near a gargoyle switch to open its door. Once the chain stops moving
 press **E** again to close it.
 
 Debug builds run in a window; release builds run fullscreen.
+
+## Playing an alpha build
+
+Download the latest build for your platform from
+[Releases](https://github.com/rodrigopk/boomer_shooter_unity/releases):
+
+- **macOS:** unzip and open `BoomerShooterGame.app`. Alpha builds aren't notarized by
+  Apple, so macOS blocks the first launch. Allow it in **System Settings → Privacy &
+  Security → Open Anyway**, or run
+  `xattr -dr com.apple.quarantine BoomerShooterGame.app`.
+- **Linux:** extract the `.tar.gz` and run `./BoomerShooterGame.x86_64` (needs OpenGL 3.3).
 
 ## Getting started
 
@@ -142,12 +155,21 @@ tools/run_bot_matches.sh <batch-name> [runs=20]
 See [ADR-0030](docs/adr/0030-combat-telemetry-and-bot-playtests.md) and
 [`docs/DEV_SETUP.md`](docs/DEV_SETUP.md#combat-telemetry--bot-playtests).
 
-### Building for macOS
+### Building releases
 
-Use **Project → Export… → macOS** in the editor. An ad-hoc-signed local build needs no
-Apple Developer account; notarized builds for other machines do. Both tiers are covered
-in [`docs/DEV_SETUP.md`](docs/DEV_SETUP.md#6-macos-export--two-tiers). Export output goes
-to the gitignored `export/` folder.
+One script builds both platforms. It checks the Godot version, imports, runs the tests,
+exports, and packages the result into the gitignored `export/<version>/` folder:
+
+```sh
+tools/install_godot.sh        # once: export templates (+ Godot itself on Linux)
+tools/build.sh                # or: tools/build.sh macos | linux
+```
+
+To publish a release, bump `application/config/version` in `project.godot`, commit, then
+push a matching tag (`git tag v0.1.0-alpha && git push origin v0.1.0-alpha`). CI
+(`.github/workflows/release.yml`) runs the same script and creates a GitHub
+pre-release. Details, including manual editor exports and notarization, are in
+[`docs/DEV_SETUP.md`](docs/DEV_SETUP.md#6b-release-builds--script-and-ci).
 
 ## Repository layout
 
@@ -155,17 +177,19 @@ to the gitignored `export/` folder.
 .
 ├── README.md                  ← you are here
 ├── CLAUDE.md                  operating guidelines for the AI coding agent
+├── .github/workflows/         CI: release builds on version tags
 ├── docs/
 │   ├── INDEX.md               start here: doc index + every ADR and plan
 │   ├── GAME_DESIGN.md         the vision
 │   ├── ARCHITECTURE.md        technical design
 │   ├── MVP_TIMELINE.md        the 4-week MVP plan
-│   ├── DEV_SETUP.md           macOS setup, running, testing, exporting
+│   ├── DEV_SETUP.md           setup, running, testing, exporting, release builds
 │   ├── adr/                   Architecture Decision Records (append-only)
 │   ├── plans/                 implementation plans, one per feature
+│   ├── release/               release-notes template for GitHub releases
 │   ├── tooling/               how we use Claude artifacts, pixel-art tools
 │   └── tutorials/             step-by-step Godot-editor and Aseprite tutorials (HTML)
-├── tools/                     telemetry analysis, bot-playtest runner, art generators (tools/art/)
+├── tools/                     release build scripts, telemetry analysis, bot-playtest runner, art generators (tools/art/)
 └── boomer-shooter-game/       the Godot project
     ├── project.godot
     ├── addons/                GUT, Aseprite Wizard

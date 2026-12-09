@@ -1,7 +1,7 @@
 # Development Environment Setup (macOS)
 
-Everything needed to build, run, test, and export the project on macOS. The MVP targets
-**macOS only**; cross-platform export comes later.
+Everything needed to build, run, test, and export the project on macOS. Release builds
+target **macOS and Linux** (ADR-0032); they can be built from either OS, see §6b.
 
 > Steps the **agent** can do are shell commands or text edits. Steps that require the
 > **Godot editor** are written as numbered instructions for you to follow (per the
@@ -76,6 +76,9 @@ Godot-appropriate `.gitignore` covering at least:
 3. Click **Download and Install** and wait for it to finish.
 4. Re-run this whenever you upgrade Godot to a new version.
 
+Or from a terminal: `tools/install_godot.sh` installs just the macOS and Linux templates
+for the version pinned in `tools/godot-version.txt` (and, on Linux, Godot itself).
+
 ## 6. macOS export — two tiers
 
 ### Tier A — Local / dev build (Week 1 milestone)
@@ -113,6 +116,54 @@ Needed only when packaging for other people. Requires:
   ```
 
 Documented now so packaging isn't a late surprise; we'll fill in real values in Week 4.
+
+## 6b. Release builds — script and CI
+
+Release builds are made from the command line, not the editor
+([ADR-0032](adr/0032-alpha-release-builds-headless-export-and-github-releases.md)).
+One script runs the same way on your Mac, on Linux and in CI.
+
+| File | Role |
+|------|------|
+| `tools/godot-version.txt` | Pinned engine version (`4.6.3`). Bump it together with the editor. |
+| `tools/install_godot.sh` | Downloads that version's export templates (and on Linux the Godot binary), checked against Godot's SHA-512 sums. |
+| `tools/build.sh [all\|macos\|linux]` | Version check → import → GUT tests → export → package. |
+| `boomer-shooter-game/export_presets.cfg` | The `macOS` and `Linux` presets the script exports. |
+| `.github/workflows/release.yml` | CI wrapper around `build.sh`. |
+| `docs/release/RELEASE_NOTES_TEMPLATE.md` | Release notes for testers (`{{VERSION}}` is filled in by CI). |
+
+**Build locally** (from the repo root; `GODOT` defaults to `godot`):
+
+```sh
+tools/install_godot.sh
+GODOT=/Applications/Godot.app/Contents/MacOS/Godot tools/build.sh   # macOS example
+```
+
+Output, in the gitignored `export/<version>/`:
+
+- `boomer-shooter-<version>-macos.zip`: universal `.app`, ad-hoc signed (Tier A, not
+  notarized). macOS's `Info.plist` gets the numeric part of the version (`0.1.0`),
+  because Apple rejects suffixes like `-alpha`. The script fills it in for the export
+  only and restores the committed preset.
+- `boomer-shooter-<version>-linux-x86_64.tar.gz`: a single executable with the game
+  data embedded, plus a `README.txt`.
+- `SHA256SUMS`.
+
+The build stops with a clear message if the Godot version doesn't match the pin, the
+templates are missing, the import reports script errors, or any test fails.
+`SKIP_TESTS=1` skips the tests for local experiments; CI refuses it.
+
+**Publish a release:**
+
+1. Set `config/version` under `[application]` in `project.godot` (e.g. `0.2.0-alpha`)
+   and commit.
+2. Push a matching tag: `git tag v0.2.0-alpha && git push origin v0.2.0-alpha`.
+3. CI builds both platforms and creates a GitHub **pre-release** with the archives. A
+   tag that doesn't match the project version fails the build.
+
+**Try CI without publishing:** GitHub → *Actions* → *Release builds* → *Run workflow*.
+It builds the archives and attaches them to the run as a downloadable artifact (kept 14
+days). No release is created.
 
 ## 7. Running the project & tests from the CLI
 

@@ -3,7 +3,7 @@ extends State
 
 ## Melee behaviour: the chaser commits to an attack instead of orbiting forever.
 ##
-##   WINDUP  — hold still, tinted (the "tell"), for data.attack_windup seconds.
+##   WINDUP  — hold position and show the charge tell for data.attack_windup seconds.
 ##   LUNGE   — dash at the target at data.lunge_speed for up to data.lunge_max_time;
 ##             the strike lands the moment the target is within data.melee_range.
 ##   RECOVER — slow drift for data.attack_recover_time (the punish window), then back
@@ -26,6 +26,7 @@ var _lunge_dir: Vector3 = Vector3.ZERO
 
 func enter() -> void:
 	_set_phase(Phase.WINDUP)
+	enemy.set_telegraph(not enemy.show_melee_windup(0.0))
 	enemy.stop_horizontal()
 
 
@@ -52,8 +53,11 @@ func physics_update(delta: float) -> void:
 				to_target.y = 0.0
 				_lunge_dir = to_target.normalized()
 				_set_phase(Phase.LUNGE)
+				enemy.set_telegraph(false)
 				_swing_time = 0.0
 				enemy.show_melee_swing(_swing_time)
+			else:
+				enemy.show_melee_windup(_phase_time)
 		Phase.LUNGE:
 			if enemy.melee_strike(target):
 				_set_phase(Phase.RECOVER)
@@ -76,4 +80,3 @@ func physics_update(delta: float) -> void:
 func _set_phase(phase: Phase) -> void:
 	_phase = phase
 	_phase_time = 0.0
-	enemy.set_telegraph(phase == Phase.WINDUP)

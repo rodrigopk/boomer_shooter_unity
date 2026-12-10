@@ -221,7 +221,7 @@ func test_orc_slash_plays_through_recovery_and_resets_when_interrupted() -> void
 	var frames: SpriteFrames = d.melee_attack_frames
 	e.acquire_target(player)
 	e._state_machine.transition_to("attack")
-	assert_eq(sprite.texture, d.sprite_texture, "wind-up holds the existing pose")
+	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 0), "wind-up starts on entry")
 	_step(e, d.attack_windup, d.attack_windup)
 	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 1), "lunge starts the swing")
 	_step(e, 0.02, 0.02)
@@ -363,6 +363,39 @@ func test_lunge_direction_locks_at_start_so_sidesteps_dodge() -> void:
 	_step(e, 0.05)
 	assert_almost_eq(e.velocity.x, 0.0, 0.01, "the lunge does not home in on the new position")
 	assert_almost_eq(e.velocity.z, -9.0, 0.1)
+
+
+func test_orc_animates_during_charge_windup_and_resets_when_interrupted() -> void:
+	var data: EnemyData = load("res://resources/enemies/melee_chaser.tres").duplicate()
+	data.patrol_axis_max_length = 0.0
+	var orc := _make_enemy(data)
+	var player := _make_actor(F.PLAYER)
+	player.global_position = Vector3(0.0, 0.0, -4.0)
+	orc.acquire_target(player)
+	var sprite := orc.get_node("Sprite3D") as Sprite3D
+	var frames := data.melee_attack_frames
+
+	orc._state_machine.transition_to("attack")
+	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 0))
+	assert_eq(sprite.modulate, Color.WHITE)
+	_step(orc, 0.15)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 1))
+	_step(orc, 0.15)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 2))
+	orc.health().take_damage(1, player)
+	assert_eq(sprite.modulate, Enemy.HIT_TINT)
+	orc.tick_cooldowns(Enemy.HIT_FLASH_TIME + 0.01)
+	assert_eq(sprite.modulate, Color.WHITE)
+	orc._state_machine.transition_to("idle")
+	assert_eq(sprite.texture, data.sprite_texture)
+
+	orc.acquire_target(player)
+	orc._state_machine.transition_to("attack")
+	_step(orc, 0.49, 0.49)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 2))
+	assert_eq(orc.velocity, Vector3.ZERO)
+	_step(orc, 0.02, 0.02)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 1))
 
 
 # ── tint feedback: yellow wind-up, red hit flash ──────────────────────────────

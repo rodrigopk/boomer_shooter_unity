@@ -13,7 +13,7 @@ extends Resource
 @export var damage: int = 0
 @export var detection_range: float = 0.0
 @export var sprite_texture: Texture2D
-## Optional "attack" animation. Frame zero is the held wind-up pose (sprite_texture).
+## Optional melee "windup" and "attack" animations. The lunge starts on attack frame one.
 @export var melee_attack_frames: SpriteFrames
 ## Optional ranged "attack" animation. Frame zero aims, frame one releases.
 @export var ranged_attack_frames: SpriteFrames

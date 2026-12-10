@@ -104,12 +104,16 @@ def union(*fs):
 POSES = {
     # Haft ends, left and right elbows, and upper-body displacement.
     "ready": ((30, 118), (110, 34), (37, 84), (99, 74), (0, 0)),
+    "windup_start": ((37, 102), (98, 29), (34, 79), (99, 66), (0, 2)),
+    "windup_lift": ((45, 84), (83, 24), (33, 70), (98, 56), (0, 5)),
+    "windup_coil": ((55, 68), (67, 16), (35, 61), (94, 52), (0, 9)),
     "raise": ((55, 61), (67, 11), (35, 52), (92, 45), (0, 0)),
     "strike": ((54, 51), (69, 69), (36, 70), (90, 68), (0, 6)),
     "follow_through": ((53, 63), (66, 103), (36, 83), (89, 81), (0, 13)),
 }
 pose = sys.argv[2] if len(sys.argv) > 2 else "ready"
 HA, HB, LE, RE, lean = POSES[pose]
+crouch = lean[1] if pose.startswith("windup_") else 0
 def on_haft(t):
     return (HA[0] + (HB[0] - HA[0]) * t, HA[1] + (HB[1] - HA[1]) * t)
 # In the forward poses, draw the hands close together along the projected
@@ -147,7 +151,7 @@ def blade_back(x, y):                 # small spike on the other side
 def frontal_blade():
     # In this view the broad cheeks overlap. A narrow top face catches the
     # light, and the silhouette tapers to the cutting bit below the socket.
-    width = {"raise": 5, "strike": 8, "follow_through": 6}[pose]
+    width = {"windup_coil": 5, "raise": 5, "strike": 8, "follow_through": 6}[pose]
     length = 13 if pose == "strike" else 16
     x, y = HB
     shoulder = poly([(x - width, y), (x + width, y), (x + width, y + 5),
@@ -196,7 +200,7 @@ parts = [
                                   poly([(43, 34), (85, 34), (85, 39), (43, 39)])), True),
 ]
 
-if pose == "ready":
+if pose in ("ready", "windup_start", "windup_lift"):
     parts.append(("blade", "blade", 20, union(blade_shape, blade_back), True))
 else:
     parts.extend(frontal_blade())
@@ -205,6 +209,8 @@ zbuf = [[None] * W for _ in range(H)]
 for name, ramp, z, shape, structural in parts:
     if name in ("torso", "pauldron") or 14 <= z <= 18:
         shape = shift(shape, *lean)
+    if crouch and name in ("skirt", "belt", "buckle"):
+        shape = shift(shape, 0, crouch)
     for y in range(H):
         for x in range(W):
             if shape(x + 0.5, y + 0.5):
@@ -284,7 +290,8 @@ for rx in (47, 55, 64, 73, 81):          # helmet rivets on the brim
     put(rx, 36, "met_hi")
 for ry in range(25, 34):                 # helmet centre ridge
     put(64, ry, "met_hi"); put(65, ry, "met_dk")
-put(64, 90, "black"); put(64, 91, "black"); put(64, 92, "black")
+for y in range(90, 93):
+    put(64, y + crouch, "black")
 
 # ---- exterior outline ------------------------------------------------------
 out = [row[:] for row in img]

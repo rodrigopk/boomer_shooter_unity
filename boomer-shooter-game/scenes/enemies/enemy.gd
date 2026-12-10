@@ -142,23 +142,32 @@ func _apply_sprite_texture() -> void:
 	_sprite.texture = data.sprite_texture
 
 
+## Shows the current wind-up pose. Returns false if this enemy has no wind-up art.
+func show_melee_windup(elapsed: float) -> bool:
+	return _show_melee_frame(&"windup", elapsed, 0, true)
+
+
 ## Updates the billboard from the start of the lunge. A negative time ends playback.
 func show_melee_swing(elapsed: float) -> void:
+	# The original attack clip starts with a ready pose. The lunge starts on frame one.
+	if elapsed < 0.0 or not _show_melee_frame(&"attack", elapsed, 1, false):
+		_apply_sprite_texture()
+
+
+func _show_melee_frame(animation: StringName, elapsed: float, first_frame: int, hold_last: bool) -> bool:
 	if _sprite == null or data == null or data.sprite_texture == null:
-		return
+		return false
 	var frames: SpriteFrames = data.melee_attack_frames
-	var animation: StringName = &"attack"
 	if frames == null or not frames.has_animation(animation):
-		return
-	if elapsed >= 0.0:
-		var remaining: float = elapsed * frames.get_animation_speed(animation)
-		# The wind-up holds frame zero for the duration specified by the AI.
-		for frame: int in range(1, frames.get_frame_count(animation)):
-			remaining -= frames.get_frame_duration(animation, frame)
-			if remaining < 0.0:
-				_sprite.texture = frames.get_frame_texture(animation, frame)
-				return
-	_sprite.texture = data.sprite_texture
+		return false
+	var last_frame: int = frames.get_frame_count(animation) - 1
+	var remaining: float = elapsed * frames.get_animation_speed(animation)
+	for frame: int in range(first_frame, last_frame + 1):
+		remaining -= frames.get_frame_duration(animation, frame)
+		if remaining < 0.0 or (hold_last and frame == last_frame):
+			_sprite.texture = frames.get_frame_texture(animation, frame)
+			return true
+	return false
 
 
 ## Builds the AI state machine for this enemy's archetype (ADR-0021, ADR-0024).
@@ -801,7 +810,7 @@ func melee_strike(target: Node3D, require_range: bool = true) -> bool:
 	return true
 
 
-## Tints the sprite yellow while winding up an attack so the player can see it coming.
+## Fallback warning for melee enemies without a wind-up animation.
 func set_telegraph(on: bool) -> void:
 	_telegraph_on = on
 	_apply_tint()

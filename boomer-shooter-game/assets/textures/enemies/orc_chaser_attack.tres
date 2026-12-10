@@ -18,6 +18,18 @@ region = Rect2(256, 0, 128, 128)
 atlas = ExtResource("1_qdebi")
 region = Rect2(384, 0, 128, 128)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_windup_0"]
+atlas = ExtResource("1_qdebi")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_windup_1"]
+atlas = ExtResource("1_qdebi")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_windup_2"]
+atlas = ExtResource("1_qdebi")
+region = Rect2(768, 0, 128, 128)
+
 [resource]
 animations = [{
 "frames": [{
@@ -35,5 +47,19 @@ animations = [{
 }],
 "loop": false,
 "name": &"attack",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 2.4,
+"texture": SubResource("AtlasTexture_windup_0")
+}, {
+"duration": 3.2,
+"texture": SubResource("AtlasTexture_windup_1")
+}, {
+"duration": 4.4,
+"texture": SubResource("AtlasTexture_windup_2")
+}],
+"loop": false,
+"name": &"windup",
 "speed": 20.0
 }]

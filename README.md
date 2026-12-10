@@ -18,8 +18,8 @@ camera, and all art is hand-drawn pixel art on a single 32-colour palette.
 The 4-week MVP is complete: a level that can be played from the title screen to a win or
 a loss. The game is now in **alpha**, with macOS and Linux builds published as
 [GitHub pre-releases](https://github.com/rodrigopk/boomer_shooter_unity/releases). The playable level is now **Torch Keep** (a guardhall,
-a pillared reliquary and an exit vault); the original MVP mini-level (`level_01`) is kept
-as a debug level. Work since then has been an **art pass**,
+a pillared reliquary and a vault with a spiral stairway down to the exit). The original
+MVP mini-level (`level_01`) is kept as a debug level. Work since then has been an **art pass**,
 replacing placeholder art with drawn pixel art (wall, floor, ceiling and door textures,
 spell icons, the wand viewmodel, dropped-wand pickups, animated wall torches,
 gargoyle chain switches, and the orc Melee Chaser).
@@ -36,8 +36,8 @@ gargoyle chain switches, and the orc Melee Chaser).
 ## Features
 
 **Core loop:** move → cast spells → fight enemies → pull the levers (Torch Keep's inner
-lever opens the gate to the reliquary; the vault lever is the objective) → the exit opens →
-reach it to win. Die and you lose. Either way you can restart.
+lever opens the gate to the reliquary; the vault lever opens the way to the stairway) →
+walk down to the exit chamber to win. Die and you lose. Either way you can restart.
 
 - **Wand & bag-of-holding weapons.** You don't carry a fixed spellbook. Your bag draws a
   random wand (on a 30-second cooldown). Each wand holds one spell, a quality tier

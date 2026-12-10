@@ -76,8 +76,15 @@ func _tint() -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		_player_in_range = true
+		EventBus.interaction_prompt_changed.emit(self, "Press [E] to pick up")
 
 
 func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		_player_in_range = false
+		EventBus.interaction_prompt_changed.emit(self, "")
+
+
+func _exit_tree() -> void:
+	if _player_in_range:
+		EventBus.interaction_prompt_changed.emit(self, "")

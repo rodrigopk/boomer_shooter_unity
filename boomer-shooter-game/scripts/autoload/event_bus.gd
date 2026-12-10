@@ -38,6 +38,8 @@ signal spell_fizzled()
 ## A dropped wand the player is standing on was picked up (interact). The bag listens
 ## and equips it without touching the draw cooldown.
 signal wand_pickup_requested(wand: Wand)
+## An empty prompt clears this source's interaction hint.
+signal interaction_prompt_changed(source: Node, prompt: String)
 signal objective_activated()
 signal objective_deactivated()
 signal level_exit_reached()

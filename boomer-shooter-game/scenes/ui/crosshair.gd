@@ -15,10 +15,40 @@ extends Control
 @export var dot_radius: float = 1.5
 
 var _color: Color = Color.WHITE
+var _interaction_prompts: Dictionary[Node, String] = {}
+var _interaction_label: Label
 
 
 func _ready() -> void:
 	EventBus.active_spell_changed.connect(_on_active_spell_changed)
+	_interaction_label = Label.new()
+	_interaction_label.name = &"InteractionPrompt"
+	_interaction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_interaction_label.mouse_filter = MOUSE_FILTER_IGNORE
+	_interaction_label.z_index = 1
+	_interaction_label.add_theme_font_size_override("font_size", 12)
+	_interaction_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_interaction_label.add_theme_constant_override("outline_size", 3)
+	_interaction_label.hide()
+	add_child(_interaction_label)
+	_interaction_label.set_anchors_and_offsets_preset(PRESET_CENTER)
+	_interaction_label.offset_left = -100.0
+	_interaction_label.offset_right = 100.0
+	_interaction_label.offset_top = ring_radius + ring_width + 5.0
+	_interaction_label.offset_bottom = _interaction_label.offset_top + _interaction_label.get_minimum_size().y
+	EventBus.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
+
+
+func _on_interaction_prompt_changed(source: Node, prompt: String) -> void:
+	_interaction_prompts.erase(source)
+	if not prompt.is_empty():
+		_interaction_prompts[source] = prompt
+	if _interaction_prompts.is_empty():
+		_interaction_label.hide()
+		return
+	# Dictionaries preserve insertion order, so the newest prompt takes priority.
+	_interaction_label.text = _interaction_prompts.values().back()
+	_interaction_label.show()
 
 
 ## The color the ring is currently drawn with. Exposed for tests/HUD.

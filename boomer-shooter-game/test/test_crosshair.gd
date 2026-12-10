@@ -34,3 +34,28 @@ func test_null_spell_keeps_previous_color() -> void:
 	EventBus.active_spell_changed.emit(spell)
 	EventBus.active_spell_changed.emit(null)
 	assert_eq(crosshair.current_color(), Color.BLUE, "a null spell should be ignored, keeping the last color")
+
+
+func test_interaction_prompt_tracks_overlapping_ranges_and_pickup_removal() -> void:
+	var crosshair: Control = _make_crosshair()
+	var label: Label = crosshair.get_node("InteractionPrompt")
+	var player := Node3D.new()
+	player.add_to_group("player")
+	add_child_autofree(player)
+	var lever := ObjectiveSwitch.new()
+	add_child_autofree(lever)
+	var pickup := DroppedWand.new()
+	add_child_autofree(pickup)
+
+	assert_false(label.visible)
+	lever._on_body_entered(player)
+	assert_true(label.visible)
+	assert_eq(label.text, "Press [E] to pull")
+	pickup._on_body_entered(player)
+	assert_eq(label.text, "Press [E] to pick up")
+	pickup.pick_up()
+	await wait_process_frames(2)
+	assert_true(label.visible)
+	assert_eq(label.text, "Press [E] to pull")
+	lever._on_body_exited(player)
+	assert_false(label.visible)

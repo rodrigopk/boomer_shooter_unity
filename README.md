@@ -29,9 +29,9 @@ gargoyle chain switches, and the orc Melee Chaser).
 | Version | `0.1.0-alpha` (from `application/config/version` in `project.godot`) |
 | Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
-| Tests | 317 GUT unit tests across 37 test scripts, all passing |
+| Tests | 321 GUT unit tests across 37 test scripts, all passing |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
-| Audio | Sound stubs only, through an `AudioManager` autoload |
+| Audio | Firebolt, Lightning, and Ice Cone cast sounds for player and enemy casters |
 
 ## Features
 
@@ -229,7 +229,7 @@ significant choice has an ADR listed in [`docs/INDEX.md`](docs/INDEX.md). The ma
 | `DisplayManager` | Window scaling; fullscreen in release, windowed in debug |
 | `EventBus` | Global signals for cross-system events |
 | `GameState` | Player health and win/lose state |
-| `AudioManager` | Sound playback (stubs for now) |
+| `AudioManager` | Spell cast playback and sound stubs for other gameplay events |
 | `CombatTelemetry` | Debug-only combat recording, dormant unless launched with `--telemetry` / `--bot` |
 
 ## Art pipeline

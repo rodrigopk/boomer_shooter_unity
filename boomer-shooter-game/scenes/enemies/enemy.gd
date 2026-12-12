@@ -617,7 +617,8 @@ func fire_at(target: Node3D) -> void:
 	var direction: Vector3 = (aim_point(body_center(target), target_vel, from, speed, data.aim_lead) - from).normalized()
 	if data.spell != null:
 		# Same spells as the player, at baseline (Regular) damage — no quality, no drift.
-		_cast_spell(data.spell, from, direction)
+		if not _cast_spell(data.spell, from, direction):
+			return
 	elif data.attack_projectile != null:
 		# Legacy projectile path for enemies defined before the spell field (ADR-0023).
 		if Projectile.spawn(data.attack_projectile, from, direction,
@@ -646,20 +647,17 @@ static func aim_point(target_pos: Vector3, target_vel: Vector3, from: Vector3,
 
 ## Delivers a SpellData via the shared factories, picking projectile vs cone burst by
 ## cast_type. Enemy casts use the enemy collision layers (ADR-0010) and baseline damage.
-func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> void:
+func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> bool:
 	if spell.cast_type == SpellData.CastType.CONE:
-		ConeArea.spawn(from, direction, spell.cone_range, spell.cone_angle_deg,
+		return ConeArea.spawn(from, direction, spell.cone_range, spell.cone_angle_deg,
 			spell.damage, spell.color, ENEMY_CONE_LIFETIME,
 			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.cone_tick_interval, self,
-			spell.enemy_death_frames, spell.cone_impact_frames)
-	else:
-		# Spell projectile scenes are the player's (they hit enemies), so override to the
-		# enemy cast layers — otherwise the bolt spawns inside the caster and hits it.
-		# Pass self as source so the victim (and telemetry) knows who hit it (ADR-0024).
-		Projectile.spawn(spell.projectile_scene, from, direction,
-			spell.projectile_speed, spell.damage, spell.color, self,
-			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.enemy_death_frames,
-			spell.projectile_impact_frames)
+			spell.enemy_death_frames, spell.cone_impact_frames) != null
+	# Override the player projectile's collision layers for enemy casts (ADR-0010).
+	return Projectile.spawn(spell.projectile_scene, from, direction,
+		spell.projectile_speed, spell.damage, spell.color, self,
+		ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.enemy_death_frames,
+		spell.projectile_impact_frames) != null
 
 
 # ── Signal handlers ───────────────────────────────────────────────────────────

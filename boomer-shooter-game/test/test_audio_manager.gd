@@ -5,6 +5,30 @@ extends GutTest
 ## the signal→cue mapping without a real audio device.
 
 const AudioManagerScript = preload("res://scripts/autoload/audio_manager.gd")
+const FIREBOLT = preload("res://resources/spells/firebolt.tres")
+const LIGHTNING = preload("res://resources/spells/lightning.tres")
+const ICE_CONE = preload("res://resources/spells/ice_cone.tres")
+
+
+func test_player_cast_starts_audio_for_each_spell() -> void:
+	for spell: SpellData in [FIREBOLT, LIGHTNING, ICE_CONE]:
+		var manager := AudioManagerScript.new()
+		add_child(manager)
+		EventBus.spell_cast.emit(spell)
+		assert_true(manager._cast_players[spell.resource_path].playing, spell.display_name)
+		manager.free()
+
+
+func test_enemy_cast_starts_audio_only_for_ranged_attack() -> void:
+	var manager := AudioManagerScript.new()
+	add_child_autofree(manager)
+	var enemy: Enemy = autofree(Enemy.new())
+	enemy.data = EnemyData.new()
+	enemy.data.spell = ICE_CONE
+	EventBus.enemy_attacked.emit(enemy, "melee")
+	assert_false(manager._cast_players[ICE_CONE.resource_path].playing)
+	EventBus.enemy_attacked.emit(enemy, "ranged")
+	assert_true(manager._cast_players[ICE_CONE.resource_path].playing)
 
 
 # Build a spy-able AudioManager. Not added to the tree (so _ready is not called

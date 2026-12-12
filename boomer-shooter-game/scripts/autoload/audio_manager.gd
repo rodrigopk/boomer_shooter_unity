@@ -1,22 +1,30 @@
 extends Node
 
-## Global audio manager (ADR-0016). Subscribes to existing EventBus signals and
-## plays a short SFX cue per game event. Cues are placeholder/silent stubs for the
-## MVP — the hook points are real; assigning AudioStreams later upgrades this to
-## audible feedback with no structural change. Reacting to the bus (rather than
-## being called by each emitter) keeps audio decoupled per ADR-0002.
+## Plays sound effects in response to gameplay events (ADR-0016).
+
+const CAST_SOUNDS: Dictionary[String, AudioStream] = {
+	"res://resources/spells/firebolt.tres": preload("res://assets/audio/spells/fire_projectile.mp3"),
+	"res://resources/spells/lightning.tres": preload("res://assets/audio/spells/spark.mp3"),
+	"res://resources/spells/ice_cone.tres": preload("res://assets/audio/spells/ice_cone.mp3"),
+}
 
 # Last player health value we observed, so we can play a "hit" cue only when
 # health actually drops. -1 means "not yet seen" (seeded on the first change).
 var _last_health: int = -1
 
-var _player: AudioStreamPlayer
+var _cast_players: Dictionary[String, AudioStreamPlayer] = {}
 
 
 func _ready() -> void:
-	_player = AudioStreamPlayer.new()
-	add_child(_player)
+	for spell_path: String in CAST_SOUNDS:
+		var player := AudioStreamPlayer.new()
+		player.stream = CAST_SOUNDS[spell_path]
+		player.max_polyphony = 8
+		add_child(player)
+		_cast_players[spell_path] = player
 
+	EventBus.spell_cast.connect(_play_spell)
+	EventBus.enemy_attacked.connect(_on_enemy_attacked)
 	EventBus.enemy_died.connect(_on_enemy_died)
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.objective_activated.connect(_on_objective_activated)
@@ -24,6 +32,20 @@ func _ready() -> void:
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 
 	Log.info("AudioManager", "Initialised")
+
+
+func _on_enemy_attacked(enemy: Node, kind: String) -> void:
+	var caster := enemy as Enemy
+	if kind == "ranged" and caster != null and caster.data != null:
+		_play_spell(caster.data.spell)
+
+
+func _play_spell(spell: Resource) -> void:
+	if spell == null:
+		return
+	var player: AudioStreamPlayer = _cast_players.get(spell.resource_path)
+	if player != null:
+		player.play()
 
 
 func _on_enemy_died(_enemy: Node) -> void:
@@ -53,8 +75,6 @@ func _on_player_health_changed(current: int, max_health: int) -> void:
 	_last_health = current
 
 
-## Plays the cue's stub stream if one is assigned. For the MVP no streams are
-## assigned (ADR-0016), so this logs the cue and is otherwise a silent no-op.
-## To add real audio later, map `cue` → an AudioStream and play it on `_player`.
+## Logs gameplay cues that are awaiting sound assets.
 func _play(cue: String) -> void:
 	Log.info("AudioManager", "cue: %s" % cue)

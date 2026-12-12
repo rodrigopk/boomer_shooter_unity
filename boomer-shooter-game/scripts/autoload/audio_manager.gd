@@ -9,6 +9,7 @@ const CAST_SOUNDS: Dictionary[String, AudioStream] = {
 	"res://resources/spells/ice_cone.tres": preload("res://assets/audio/spells/ice_cone.mp3"),
 }
 const FIREBOLT_IMPACT: AudioStream = preload("res://assets/audio/spells/flames.mp3")
+const FIRE_DEATH: AudioStream = preload("res://assets/audio/enemies/dying_in_flames_3.wav")
 const MELEE_SWING: AudioStream = preload("res://assets/audio/enemies/swing.mp3")
 const MELEE_IMPACT: AudioStream = preload("res://assets/audio/enemies/crush.mp3")
 const PLAYER_HURT: AudioStream = preload("res://assets/audio/player/eh.mp3")
@@ -19,6 +20,7 @@ var _last_health: int = -1
 
 var _cast_players: Dictionary[String, AudioStreamPlayer] = {}
 var _firebolt_impact_player: AudioStreamPlayer
+var _fire_death_player: AudioStreamPlayer
 var _melee_impact_player: AudioStreamPlayer
 var _hurt_player: AudioStreamPlayer
 
@@ -27,6 +29,7 @@ func _ready() -> void:
 	for spell_path: String in CAST_SOUNDS:
 		_cast_players[spell_path] = _add_sound_player(CAST_SOUNDS[spell_path])
 	_firebolt_impact_player = _add_sound_player(FIREBOLT_IMPACT)
+	_fire_death_player = _add_sound_player(FIRE_DEATH)
 	var melee_player := _add_sound_player(MELEE_SWING)
 	_melee_impact_player = _add_sound_player(MELEE_IMPACT)
 	_hurt_player = _add_sound_player(PLAYER_HURT)
@@ -64,9 +67,16 @@ func _on_enemy_melee_hit(target: Node3D) -> void:
 		_melee_impact_player.play()
 
 
-func _on_spell_projectile_hit(spell: SpellData, _target: Node3D) -> void:
-	if spell.resource_path == FIREBOLT_PATH:
-		_firebolt_impact_player.play()
+func _on_spell_projectile_hit(spell: SpellData, target: Node3D) -> void:
+	if spell.resource_path != FIREBOLT_PATH:
+		return
+	_firebolt_impact_player.play()
+	if target is Enemy:
+		var health: Health = Health.of(target)
+		if health != null and health.is_dead():
+			# The enemy's death handler queued the autoplay billboard earlier in this hit.
+			# Start audio in the same deferred batch as the billboard's insertion.
+			_fire_death_player.play.call_deferred()
 
 
 func _play_spell(spell: Resource) -> void:

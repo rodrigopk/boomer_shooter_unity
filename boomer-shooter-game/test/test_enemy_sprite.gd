@@ -48,11 +48,11 @@ func test_enemy_without_data_keeps_placeholder() -> void:
 
 
 func test_lethal_firebolt_replaces_enemy_with_an_ash_billboard() -> void:
-	await _assert_lethal_spell_plays_death(load("res://resources/spells/firebolt.tres"))
+	await _assert_lethal_spell_plays_death(load("res://resources/spells/firebolt.tres"), true)
 
 
 func test_lethal_lightning_replaces_enemy_with_an_ash_billboard() -> void:
-	await _assert_lethal_spell_plays_death(load("res://resources/spells/lightning.tres"))
+	await _assert_lethal_spell_plays_death(load("res://resources/spells/lightning.tres"), false)
 
 
 func test_ice_statue_waits_for_player_contact() -> void:
@@ -134,7 +134,7 @@ func _assert_ice_statue_shatters(actor_layer: int, early_contact: bool) -> void:
 	assert_false(is_instance_valid(statue))
 
 
-func _assert_lethal_spell_plays_death(spell: SpellData) -> void:
+func _assert_lethal_spell_plays_death(spell: SpellData, expect_fire_audio: bool) -> void:
 	var frames: SpriteFrames = spell.enemy_death_frames
 	assert_not_null(frames)
 	if frames == null:
@@ -151,14 +151,17 @@ func _assert_lethal_spell_plays_death(spell: SpellData) -> void:
 	health.take_damage(1)
 	assert_null(health.death_frames)
 	watch_signals(EventBus)
+	var death_audio: AudioStreamPlayer = AudioManager._fire_death_player
+	death_audio.stop()
 	var bolt: Projectile = Projectile.spawn(spell.projectile_scene, origin + Vector3.BACK,
 		Vector3.FORWARD, spell.projectile_speed, health.current_health,
-		spell.color, null, -1, -1, frames)
+		spell.color, null, -1, -1, frames, null, spell)
 	autoqfree(bolt)
 	await wait_for_signal(EventBus.enemy_died, 1.0)
 	assert_signal_emit_count(EventBus, "enemy_died", 1)
 	await get_tree().process_frame
 	assert_false(is_instance_valid(enemy))
+	assert_eq(death_audio.playing, expect_fire_audio, "only Firebolt plays the fire death cue")
 
 	var remains: AnimatedSprite3D = _find_new_death_billboard(level, previous_children)
 	assert_not_null(remains)
@@ -169,6 +172,12 @@ func _assert_lethal_spell_plays_death(spell: SpellData) -> void:
 	assert_eq(remains.sprite_frames, frames)
 	var frame_count: int = frames.get_frame_count(&"death")
 	assert_eq(frame_count, 6)
+	if expect_fire_audio:
+		var animation_length: float = 0.0
+		for i: int in range(frame_count):
+			animation_length += frames.get_frame_duration(&"death", i)
+		animation_length /= frames.get_animation_speed(&"death")
+		assert_almost_eq(death_audio.stream.get_length(), animation_length, 0.001)
 	for i: int in range(frame_count):
 		var image: Image = frames.get_frame_texture(&"death", i).get_image()
 		assert_eq(image.get_size(), Vector2i(128, 128))

@@ -17,6 +17,9 @@ signal enemy_attacked(enemy: Node, kind: String)
 ## Emitted when a melee lunge begins, before checking whether it hits.
 signal enemy_melee_swung
 
+## Emitted when an enemy's melee strike reduces a target's health.
+signal enemy_melee_hit(target: Node3D)
+
 ## Emitted on every enemy AI state transition (ADR-0030), e.g. "chase" -> "strafe".
 ## from_state is "" for the initial state.
 signal enemy_state_changed(enemy: Node, from_state: String, to_state: String)
@@ -27,6 +30,9 @@ signal active_spell_changed(spell: Resource)
 ## started). Discrete event for cast feedback (e.g. the wand viewmodel's recoil +
 ## flash) — see ADR-0022.
 signal spell_cast(spell: Resource)
+
+## Emitted when a spell projectile reduces a target's health.
+signal spell_projectile_hit(spell: SpellData, target: Node3D)
 
 ## --- Wand / bag-of-holding (ADR-0023) ---
 ## The held wand was swapped (drawn, picked up, or discarded). Carries the new wand,

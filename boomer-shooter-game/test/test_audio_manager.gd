@@ -36,6 +36,7 @@ func test_enemy_cast_starts_audio_only_for_ranged_attack() -> void:
 func _make_manager() -> Object:
 	var am: Object = partial_double(AudioManagerScript).new()
 	autofree(am)
+	stub(am, "_play").to_do_nothing()
 	am._ready()
 	return am
 
@@ -90,9 +91,14 @@ func test_no_cue_when_health_unchanged() -> void:
 	assert_eq(get_call_count(am, "_play"), 0, "an unchanged health value should not play a cue")
 
 
-func test_first_health_change_seeds_from_max_and_plays_on_damage() -> void:
-	# With no prior value, the player is assumed to have started at full health,
-	# so the first change being a drop still plays a hit cue.
-	var am: Object = _make_manager()
+func test_hurt_sound_overlaps_other_cues_and_plays_after_restart() -> void:
+	var manager := AudioManagerScript.new()
+	add_child_autofree(manager)
+	EventBus.spell_cast.emit(FIREBOLT)
+	EventBus.player_health_changed.emit(0, 100)
+	assert_true(manager._hurt_player.playing, "lethal damage plays the hurt sound")
+	assert_true(manager._cast_players[FIREBOLT.resource_path].playing, "the cast keeps playing")
+	EventBus.player_died.emit()
+	manager._hurt_player.stop()
 	EventBus.player_health_changed.emit(70, 100)
-	assert_called(am, "_play", ["player_hit"])
+	assert_true(manager._hurt_player.playing, "the next run starts from full health")

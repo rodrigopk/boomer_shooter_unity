@@ -132,6 +132,8 @@ func _connect_event_bus() -> void:
 		debug("Event", "enemy_attacked: %s (%s)" % [_node_name(enemy), kind]))
 	EventBus.enemy_melee_swung.connect(func() -> void:
 		debug("Event", "enemy_melee_swung"))
+	EventBus.enemy_melee_hit.connect(func(target: Node3D) -> void:
+		debug("Event", "enemy_melee_hit: %s" % _node_name(target)))
 	EventBus.enemy_state_changed.connect(func(enemy: Node, from_state: String, to_state: String) -> void:
 		debug("Event", "enemy_state_changed: %s %s -> %s" % [_node_name(enemy), from_state, to_state]))
 	EventBus.player_health_changed.connect(func(current: int, max_health: int) -> void:
@@ -140,6 +142,8 @@ func _connect_event_bus() -> void:
 		info("Event", "active_spell_changed: %s" % _obj_name(spell)))
 	EventBus.spell_cast.connect(func(spell: Resource) -> void:
 		info("Event", "spell_cast: %s" % _obj_name(spell)))
+	EventBus.spell_projectile_hit.connect(func(spell: SpellData, target: Node3D) -> void:
+		debug("Event", "spell_projectile_hit: %s -> %s" % [spell.display_name, _node_name(target)]))
 	EventBus.held_wand_changed.connect(func(wand: Wand) -> void:
 		info("Event", "held_wand_changed: %s" % _obj_name(wand)))
 	EventBus.wand_charges_changed.connect(func(charges: int) -> void:

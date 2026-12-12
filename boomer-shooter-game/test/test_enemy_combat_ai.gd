@@ -179,6 +179,20 @@ func test_melee_strike_out_of_range_misses() -> void:
 	assert_eq(Health.of(player).current_health, 100)
 
 
+func test_melee_impact_plays_when_a_strike_damages_an_enemy() -> void:
+	var chaser := _make_enemy(_melee_data())
+	var target := _make_enemy(_ranged_data())
+	var impact: AudioStreamPlayer = AudioManager._melee_impact_player
+	impact.stop()
+	target.global_position = Vector3(0, 0, -3.0)
+	assert_false(chaser.melee_strike(target))
+	assert_false(impact.playing, "a missed strike has no impact sound")
+	target.global_position = Vector3(0, 0, -1.0)
+	assert_true(chaser.melee_strike(target))
+	assert_eq(Health.of(target).current_health, 18)
+	assert_true(impact.playing, "a strike that damages an enemy plays the impact")
+
+
 # ── strafe → attack → lunge ───────────────────────────────────────────────────
 
 func test_strafe_hands_off_to_attack_after_orbit_time() -> void:

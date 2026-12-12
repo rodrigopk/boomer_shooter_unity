@@ -124,9 +124,11 @@ func test_pulse_scale_stays_within_amount_bounds() -> void:
 
 func test_firebolt_impact_plays_once_and_expires() -> void:
 	var spell: SpellData = load("res://resources/spells/firebolt.tres")
+	var impact_audio: AudioStreamPlayer = AudioManager._firebolt_impact_player
+	impact_audio.stop()
 	var bolt: Projectile = ProjectileScript.spawn(spell.projectile_scene,
 		Vector3(0, 1, 0), Vector3.FORWARD, 0.0, spell.damage,
-		spell.color, null, -1, -1, spell.enemy_death_frames, spell.projectile_impact_frames)
+		spell.color, null, -1, -1, spell.enemy_death_frames, spell.projectile_impact_frames, spell)
 	var level: Node = get_tree().current_scene
 	if level == null:
 		level = bolt.get_parent()
@@ -136,9 +138,13 @@ func test_firebolt_impact_plays_once_and_expires() -> void:
 	target.add_child(health)
 	add_child_autofree(target)
 
+	watch_signals(EventBus)
+	assert_false(impact_audio.playing, "launching the spell does not play its hit sound")
 	bolt.body_entered.emit(target)
 	bolt.body_entered.emit(target)
 	assert_eq(health.current_health, health.max_health - spell.damage)
+	assert_signal_emit_count(EventBus, "spell_projectile_hit", 1)
+	assert_true(impact_audio.playing, "Firebolt damage plays the flames sound")
 	await get_tree().process_frame
 
 	var burst: AnimatedSprite3D = level.get_node_or_null("SpellImpact") as AnimatedSprite3D

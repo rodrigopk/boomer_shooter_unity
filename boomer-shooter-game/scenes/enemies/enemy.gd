@@ -657,7 +657,7 @@ func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> bool:
 	return Projectile.spawn(spell.projectile_scene, from, direction,
 		spell.projectile_speed, spell.damage, spell.color, self,
 		ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.enemy_death_frames,
-		spell.projectile_impact_frames) != null
+		spell.projectile_impact_frames, spell) != null
 
 
 # ── Signal handlers ───────────────────────────────────────────────────────────
@@ -801,7 +801,10 @@ func melee_strike(target: Node3D, require_range: bool = true) -> bool:
 	var target_health: Health = Health.of(target)
 	if target_health == null:
 		return false
+	var previous_health: int = target_health.current_health
 	target_health.take_damage(data.damage, self)
+	if target_health.current_health < previous_health:
+		EventBus.enemy_melee_hit.emit(target)
 	_melee_cooldown_remaining = data.melee_cooldown if data.melee_cooldown > 0.0 else MELEE_COOLDOWN
 	Log.info("Enemy", "%s hit %s for %d" % [data.display_name, target.name, data.damage])
 	EventBus.enemy_attacked.emit(self, "melee")

@@ -32,11 +32,16 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	_touched = true
 	if not is_playing():
-		play(SHATTER)
+		_start_shatter()
 
 
 func _on_animation_finished() -> void:
 	if animation == SHATTER:
 		queue_free()
 	elif _touched:
-		play(SHATTER)
+		_start_shatter()
+
+
+func _start_shatter() -> void:
+	play(SHATTER)
+	EventBus.frozen_enemy_shattered.emit()

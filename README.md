@@ -31,7 +31,7 @@ gargoyle chain switches, and the orc Melee Chaser).
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
 | Tests | 322 GUT unit tests across 37 test scripts, all passing |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
-| Audio | Spell casts, Firebolt hits and enemy fire deaths, Melee Chaser swings and impacts on enemies, and player damage |
+| Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, and player damage |
 
 ## Features
 

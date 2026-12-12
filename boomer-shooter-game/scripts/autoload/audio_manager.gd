@@ -10,6 +10,7 @@ const CAST_SOUNDS: Dictionary[String, AudioStream] = {
 }
 const FIREBOLT_IMPACT: AudioStream = preload("res://assets/audio/spells/flames.mp3")
 const FIRE_DEATH: AudioStream = preload("res://assets/audio/enemies/dying_in_flames_3.wav")
+const ICE_BREAKING: AudioStream = preload("res://assets/audio/enemies/ice_breaking.mp3")
 const MELEE_SWING: AudioStream = preload("res://assets/audio/enemies/swing.mp3")
 const MELEE_IMPACT: AudioStream = preload("res://assets/audio/enemies/crush.mp3")
 const PLAYER_HURT: AudioStream = preload("res://assets/audio/player/eh.mp3")
@@ -21,6 +22,7 @@ var _last_health: int = -1
 var _cast_players: Dictionary[String, AudioStreamPlayer] = {}
 var _firebolt_impact_player: AudioStreamPlayer
 var _fire_death_player: AudioStreamPlayer
+var _ice_breaking_player: AudioStreamPlayer
 var _melee_impact_player: AudioStreamPlayer
 var _hurt_player: AudioStreamPlayer
 
@@ -30,6 +32,7 @@ func _ready() -> void:
 		_cast_players[spell_path] = _add_sound_player(CAST_SOUNDS[spell_path])
 	_firebolt_impact_player = _add_sound_player(FIREBOLT_IMPACT)
 	_fire_death_player = _add_sound_player(FIRE_DEATH)
+	_ice_breaking_player = _add_sound_player(ICE_BREAKING)
 	var melee_player := _add_sound_player(MELEE_SWING)
 	_melee_impact_player = _add_sound_player(MELEE_IMPACT)
 	_hurt_player = _add_sound_player(PLAYER_HURT)
@@ -40,6 +43,7 @@ func _ready() -> void:
 	EventBus.enemy_melee_swung.connect(melee_player.play.bind(0.0))
 	EventBus.enemy_melee_hit.connect(_on_enemy_melee_hit)
 	EventBus.enemy_died.connect(_on_enemy_died)
+	EventBus.frozen_enemy_shattered.connect(_ice_breaking_player.play.bind(0.0))
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.objective_activated.connect(_on_objective_activated)
 	EventBus.level_exit_reached.connect(_on_level_exit_reached)

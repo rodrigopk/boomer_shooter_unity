@@ -79,6 +79,9 @@ func _make_contact_body(layer: int, where: Vector3, with_health: bool = true) ->
 
 
 func _assert_ice_statue_shatters(actor_layer: int, early_contact: bool) -> void:
+	watch_signals(EventBus)
+	var shatter_audio: AudioStreamPlayer = AudioManager._ice_breaking_player
+	shatter_audio.stop()
 	var ice_cone: SpellData = load("res://resources/spells/ice_cone.tres")
 	var frames: SpriteFrames = ice_cone.enemy_death_frames
 	assert_not_null(frames)
@@ -112,6 +115,8 @@ func _assert_ice_statue_shatters(actor_layer: int, early_contact: bool) -> void:
 		return
 	autoqfree(statue)
 	assert_eq(statue.animation, &"death")
+	assert_signal_not_emitted(EventBus, "frozen_enemy_shattered")
+	assert_false(shatter_audio.playing, "freezing alone does not play the shatter sound")
 	for clip: StringName in [&"death", &"shatter"]:
 		assert_eq(frames.get_frame_count(clip), 1 if clip == &"death" else 3)
 		for i: int in range(frames.get_frame_count(clip)):
@@ -130,8 +135,11 @@ func _assert_ice_statue_shatters(actor_layer: int, early_contact: bool) -> void:
 		_make_contact_body(actor_layer, origin + Vector3.RIGHT * 1.1)
 	await wait_for_signal(statue.animation_changed, 1.0)
 	assert_eq(statue.animation, &"shatter")
+	await get_tree().process_frame
+	assert_true(shatter_audio.playing, "contact plays the shatter sound")
 	await wait_for_signal(statue.tree_exited, 1.5)
 	assert_false(is_instance_valid(statue))
+	assert_signal_emit_count(EventBus, "frozen_enemy_shattered", 1)
 
 
 func _assert_lethal_spell_plays_death(spell: SpellData, expect_fire_audio: bool) -> void:

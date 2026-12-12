@@ -124,6 +124,8 @@ func _emit(level: Level, category: String, message: String) -> void:
 func _connect_event_bus() -> void:
 	EventBus.enemy_died.connect(func(enemy: Node) -> void:
 		info("Event", "enemy_died: %s" % _node_name(enemy)))
+	EventBus.frozen_enemy_shattered.connect(func() -> void:
+		debug("Event", "frozen_enemy_shattered"))
 	EventBus.faction_engaged.connect(func(actor: Node, target: Node) -> void:
 		info("Event", "faction_engaged: %s -> %s" % [_node_name(actor), _node_name(target)]))
 	# The enemy already logs its own attacks and state changes at INFO, so these traces

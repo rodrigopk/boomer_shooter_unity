@@ -6,6 +6,9 @@ extends Node
 ## Emitted when an enemy's health reaches zero and it is about to free itself.
 signal enemy_died(enemy: Node)
 
+## Emitted when contact starts a frozen enemy's shatter animation.
+signal frozen_enemy_shattered
+
 ## Emitted when an actor acquires a combat target (ADR-0024). Friendly-faction
 ## members nearby and at peace listen and rush to assist against the same target.
 signal faction_engaged(actor: Node, target: Node)

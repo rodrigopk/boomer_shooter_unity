@@ -14,6 +14,9 @@ signal faction_engaged(actor: Node, target: Node)
 ## and "melee" for a landed melee hit. Read by debug telemetry; any system may listen.
 signal enemy_attacked(enemy: Node, kind: String)
 
+## Emitted when a melee lunge begins, before checking whether it hits.
+signal enemy_melee_swung
+
 ## Emitted on every enemy AI state transition (ADR-0030), e.g. "chase" -> "strafe".
 ## from_state is "" for the initial state.
 signal enemy_state_changed(enemy: Node, from_state: String, to_state: String)

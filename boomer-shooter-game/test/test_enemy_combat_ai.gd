@@ -243,9 +243,12 @@ func test_attack_whiffs_if_target_dodges() -> void:
 	var e := _make_enemy(_melee_data())
 	var player := _make_actor(F.PLAYER)
 	player.global_position = Vector3(0, 0, -6.0)
+	watch_signals(EventBus)
 	e.acquire_target(player)
 	e._state_machine.transition_to("attack")
+	assert_signal_not_emitted(EventBus, "enemy_melee_swung", "wind-up has no swing yet")
 	_step(e, 0.4 + 0.65)  # windup + whole lunge, never reaching the target
+	assert_signal_emit_count(EventBus, "enemy_melee_swung", 1, "a missed lunge still swings once")
 	assert_eq(Health.of(player).current_health, 100, "dodged lunge deals no damage")
 	_step(e, 0.6)
 	assert_ne(e.current_state_name(), "attack", "recovers and goes back to closing in")

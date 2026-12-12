@@ -31,7 +31,7 @@ gargoyle chain switches, and the orc Melee Chaser).
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
 | Tests | 321 GUT unit tests across 37 test scripts, all passing |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
-| Audio | Firebolt, Lightning, and Ice Cone cast sounds for player and enemy casters |
+| Audio | Player and enemy spell cast sounds and a Melee Chaser swing sound |
 
 ## Features
 
@@ -229,7 +229,7 @@ significant choice has an ADR listed in [`docs/INDEX.md`](docs/INDEX.md). The ma
 | `DisplayManager` | Window scaling; fullscreen in release, windowed in debug |
 | `EventBus` | Global signals for cross-system events |
 | `GameState` | Player health and win/lose state |
-| `AudioManager` | Spell cast playback and sound stubs for other gameplay events |
+| `AudioManager` | Spell cast and melee swing playback, with sound stubs for other gameplay events |
 | `CombatTelemetry` | Debug-only combat recording, dormant unless launched with `--telemetry` / `--bot` |
 
 ## Art pipeline

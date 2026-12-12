@@ -56,6 +56,7 @@ func physics_update(delta: float) -> void:
 				enemy.set_telegraph(false)
 				_swing_time = 0.0
 				enemy.show_melee_swing(_swing_time)
+				EventBus.enemy_melee_swung.emit()
 			else:
 				enemy.show_melee_windup(_phase_time)
 		Phase.LUNGE:

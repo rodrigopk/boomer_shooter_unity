@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="24_m6281"]
 [ext_resource type="Resource" path="res://resources/enemies/melee_chaser.tres" id="25_131xr"]
 [ext_resource type="Resource" path="res://resources/enemies/ranged_caster.tres" id="26_yyi8f"]
+[ext_resource type="PackedScene" path="res://scenes/items/health_potion.tscn" id="27_potion"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ed8p"]
 bg_color = Color(0.32156864, 0.29411766, 0.14117648, 1)
@@ -1809,6 +1810,9 @@ radius = 0.65
 height = 6.0
 material = SubResource("StandardMaterial3D_hwldr")
 
+[node name="HealthPotion" parent="GreatHall" unique_id=1028133014 instance=ExtResource("27_potion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, 27)
+
 [node name="Torch04" type="Node3D" parent="GreatHall" unique_id=760779347 node_paths=PackedStringArray("light", "flame_sprite") instance=ExtResource("14_lmtbt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.575, 2.1, 26)
 script = ExtResource("15_kdtj5")
@@ -2236,6 +2240,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 1.25, 57.225)
 use_collision = true
 size = Vector3(2, 3.5, 0.45)
 material = SubResource("StandardMaterial3D_48bpq")
+
+[node name="HealthPotion" parent="DrownedShrine" unique_id=1662824618 instance=ExtResource("27_potion")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 56)
+medium = true
 
 [node name="Torch17" type="Node3D" parent="DrownedShrine" unique_id=1946100706 node_paths=PackedStringArray("light", "flame_sprite") instance=ExtResource("14_lmtbt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.575, 2.1, 56)

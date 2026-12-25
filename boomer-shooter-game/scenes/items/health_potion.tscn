@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/items/health_potion.gd" id="1_potion"]
+
+[sub_resource type="SphereShape3D" id="Sphere_pickup"]
+radius = 0.55
+
+[node name="HealthPotion" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_potion")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("Sphere_pickup")
+
+[node name="Vial" type="Sprite3D" parent="."]
+pixel_size = 0.035
+billboard = 2
+texture_filter = 0

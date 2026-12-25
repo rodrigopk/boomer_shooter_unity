@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://chcs5cre7lnew"
+path="res://.godot/imported/potion_medium.aseprite-b39924a303d0dafb9d0787eff522f711.res"
+
+[deps]
+
+source_file="res://assets/textures/props/potion_medium.aseprite"
+dest_files=["res://.godot/imported/potion_medium.aseprite-b39924a303d0dafb9d0787eff522f711.res"]
+
+[params]
+

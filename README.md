@@ -41,6 +41,8 @@ gargoyle chain switches, and the orc Melee Chaser).
 Library lever opens the Cistern Gate; the Bone Chapel lever opens the Seal Gate and the
 crypt shortcut and arms the exit) → walk down the Descent Stair to the exit chamber to win. Die and you lose. Either way you can restart.
 
+**Health potions** — Walk over a red vial while injured to recover 25% (small) or 50% (medium) of maximum HP. Each vial is single-use and stays in place at full health.
+
 - **Wand & bag-of-holding weapons.** You don't carry a fixed spellbook. Your bag draws a
   random wand (on a 30-second cooldown). Each wand holds one spell, a quality tier
   (Regular, Superior or Defective) and a limited number of charges. Swapping drops the old

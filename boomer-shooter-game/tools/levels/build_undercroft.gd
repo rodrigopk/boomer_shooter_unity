@@ -18,6 +18,7 @@ const GATE_LEVER_SCRIPT: Script = preload("res://scripts/gate_lever.gd")
 const OBJECTIVE_SWITCH_SCRIPT: Script = preload("res://scripts/objective_switch.gd")
 const LOCKED_DOOR_SCRIPT: Script = preload("res://scripts/locked_door.gd")
 const GARGOYLE: SpriteFrames = preload("res://assets/textures/props/gargoyle_chain.res")
+const POTION_SCENE: PackedScene = preload("res://scenes/items/health_potion.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 const TORCH_SCENE: PackedScene = preload("res://scenes/props/torch.tscn")
 const CHASER: Resource = preload("res://resources/enemies/melee_chaser.tres")
@@ -160,6 +161,8 @@ func build() -> void:
 	_build_locked_door()
 	_build_level_exit()
 	_build_enemies()
+	_add_potion("GreatHall", Vector3(43.5, 0, 27), false)
+	_add_potion("DrownedShrine", Vector3(31, 0, 56), true)
 	_build_torches()
 	_place_player()
 	_retile(_root)
@@ -505,6 +508,13 @@ func _build_level_exit() -> void:
 	exit.name = "LevelExit"
 	_group("DescentStair").add_child(exit)
 	exit.position = DESCENT_CENTRE + offset
+
+
+func _add_potion(room: String, spot: Vector3, medium: bool) -> void:
+	var potion: Area3D = POTION_SCENE.instantiate()
+	potion.position = spot
+	potion.set("medium", medium)
+	_group(room).add_child(potion)
 
 
 func _build_enemies() -> void:

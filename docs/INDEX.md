@@ -65,6 +65,7 @@ the work it describes.
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Door Texture — First Authored 3D-Surface Art](plans/door-texture.md) | Implemented |
 | [Hinged Door Swing + Solid Doors](plans/hinged-door-swing.md) | Implemented |
+| [Health potions](plans/health-potions.md) | Implemented |
 | [Level 1 — The Undercroft (2D map draft)](plans/level-1-dungeon-entrance-map.md) | Implemented |
 | [Level 1 — The Undercroft: Build](plans/level-1-undercroft-build.md) | Implemented |
 | [Wall Texture — First Tileable 3D-Surface Art](plans/wall-texture.md) | Implemented |

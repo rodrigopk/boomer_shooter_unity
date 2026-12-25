@@ -102,3 +102,11 @@ func test_hurt_sound_overlaps_other_cues_and_plays_after_restart() -> void:
 	manager._hurt_player.stop()
 	EventBus.player_health_changed.emit(70, 100)
 	assert_true(manager._hurt_player.playing, "the next run starts from full health")
+
+
+func test_door_opening_plays_the_door_sound() -> void:
+	var manager := AudioManagerScript.new()
+	add_child_autofree(manager)
+	assert_false(manager._door_opening_player.playing)
+	EventBus.door_opened.emit(null)
+	assert_true(manager._door_opening_player.playing, "an opening door creaks")

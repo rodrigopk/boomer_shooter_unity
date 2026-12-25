@@ -176,3 +176,18 @@ func test_close_mid_swing_reverses_from_the_current_angle() -> void:
 	assert_gt(absf(_yaw_deg(door.door_mesh)), 0.5, "reverses without snapping shut")
 	await wait_seconds(0.4)
 	assert_almost_eq(_yaw_deg(door.door_mesh), 0.0, 0.01)
+
+
+# ── Door-opened event (drives the door sound via AudioManager) ────────────────
+
+func test_open_emits_door_opened_once_and_close_does_not() -> void:
+	var door := _make_door()
+	watch_signals(EventBus)
+	door.open()
+	door.open()
+	assert_signal_emit_count(EventBus, "door_opened", 1, "repeat opens stay silent")
+	assert_signal_emitted_with_parameters(EventBus, "door_opened", [door])
+	door.close()
+	assert_signal_emit_count(EventBus, "door_opened", 1, "closing does not play the opening sound")
+	door.open()
+	assert_signal_emit_count(EventBus, "door_opened", 2, "re-opening plays it again")

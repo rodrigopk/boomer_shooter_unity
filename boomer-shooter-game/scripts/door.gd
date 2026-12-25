@@ -18,8 +18,10 @@ const OPEN_ANGLE: float = PI / 2.0
 @export var hinge_side: HingeSide = HingeSide.LEFT
 ## Inward = the leaf swings toward local −Z, away from the approach side.
 @export var swing_inward: bool = true
-## Seconds for a full 0°→90° swing. 0 snaps instantly (used by tests).
-@export var swing_duration: float = 1.0
+## Seconds for a full 0°→90° swing. 0 snaps instantly (used by tests). The default
+## matches the length of the door-opening sound (~1.97 s), so the creak ends as the
+## leaf settles.
+@export var swing_duration: float = 2.0
 
 var _open: bool = false
 ## Current swing progress in radians, 0 (closed) to OPEN_ANGLE (open), always ≥ 0.
@@ -42,6 +44,7 @@ func open() -> void:
 		return
 	_open = true
 	_swing_to(OPEN_ANGLE)
+	EventBus.door_opened.emit(self)
 	Log.info("Door", "Opened")
 
 

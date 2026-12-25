@@ -27,7 +27,7 @@ future spell without impact art, can skip right over a door.
 
 - **Open:** the door leaf rotates 90° about a vertical hinge at one edge of the doorway.
   It swings *inward*, away from the side the player approaches from. It takes about
-  **1.0 s** with ease-out, like a heavy door that settles.
+  **2.0 s** with ease-out, like a heavy door that settles.
 - **Close:** the same swing in reverse.
 - **Interrupted toggle:** if open/close is called mid-swing, the leaf turns back from its
   current angle. It never jumps.
@@ -35,6 +35,9 @@ future spell without impact art, can skip right over a door.
   When open, the leaf rests against the hinge side of the doorway, so the passage stays
   clear. The hinge sits at the leaf's back corner, so the open leaf lies inside the
   doorway's width and doesn't clip into the side wall.
+- **Handle opposite the hinge.** `CSGBox3D` maps the image's right edge onto the front face's
+  −X side, which is the default hinge. So `door.png` and `door.aseprite` were mirrored
+  horizontally to put the ring handle on the swinging (+X) edge.
 - `is_open()` still flips immediately when open/close is called. Gameplay (level exit,
   levers) is unchanged.
 
@@ -48,7 +51,8 @@ that point instead of around the door's own centre.
      Door's local space).
    - `@export var swing_inward: bool = true`: swing toward local −Z, away from the
      approach side in every current level (player spawns sit at +Z).
-   - `@export var swing_duration: float = 1.0`.
+   - `@export var swing_duration: float = 2.0`. Raised from 1.0 s to match the
+     door-opening sound added afterwards.
 2. On `_ready`, the door caches `door_mesh`'s closed transform. It reads the leaf width
    and thickness from the `CSGBox3D` `size`, and from those it finds the hinge point at
    the back corner.

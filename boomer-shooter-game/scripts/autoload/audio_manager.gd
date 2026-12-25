@@ -14,6 +14,7 @@ const ICE_BREAKING: AudioStream = preload("res://assets/audio/enemies/ice_breaki
 const MELEE_SWING: AudioStream = preload("res://assets/audio/enemies/swing.mp3")
 const MELEE_IMPACT: AudioStream = preload("res://assets/audio/enemies/crush.mp3")
 const PLAYER_HURT: AudioStream = preload("res://assets/audio/player/eh.mp3")
+const DOOR_OPENING: AudioStream = preload("res://assets/audio/props/door_opening.mp3")
 
 # Last player health value we observed, so we can play a "hit" cue only when
 # health actually drops. -1 means "not yet seen" (seeded on the first change).
@@ -25,6 +26,7 @@ var _fire_death_player: AudioStreamPlayer
 var _ice_breaking_player: AudioStreamPlayer
 var _melee_impact_player: AudioStreamPlayer
 var _hurt_player: AudioStreamPlayer
+var _door_opening_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -36,6 +38,7 @@ func _ready() -> void:
 	var melee_player := _add_sound_player(MELEE_SWING)
 	_melee_impact_player = _add_sound_player(MELEE_IMPACT)
 	_hurt_player = _add_sound_player(PLAYER_HURT)
+	_door_opening_player = _add_sound_player(DOOR_OPENING)
 
 	EventBus.spell_cast.connect(_play_spell)
 	EventBus.spell_projectile_hit.connect(_on_spell_projectile_hit)
@@ -46,6 +49,7 @@ func _ready() -> void:
 	EventBus.frozen_enemy_shattered.connect(_ice_breaking_player.play.bind(0.0))
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.objective_activated.connect(_on_objective_activated)
+	EventBus.door_opened.connect(_on_door_opened)
 	EventBus.level_exit_reached.connect(_on_level_exit_reached)
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 
@@ -102,6 +106,10 @@ func _on_player_died() -> void:
 
 func _on_objective_activated() -> void:
 	_play("objective_activated")
+
+
+func _on_door_opened(_door: Node) -> void:
+	_door_opening_player.play()
 
 
 func _on_level_exit_reached() -> void:

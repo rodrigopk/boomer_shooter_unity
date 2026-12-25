@@ -48,3 +48,26 @@ func test_cooldown_fraction_fills_as_it_elapses() -> void:
 
 func test_cooldown_fraction_handles_zero_total() -> void:
 	assert_eq(HudScript.cooldown_fraction(0.0, 0.0), 1.0, "a zero-length cooldown reads as ready")
+
+
+func test_portrait_reacts_to_health_changes_and_returns_to_neutral() -> void:
+	var hud: CanvasLayer = load("res://scenes/ui/HUD.tscn").instantiate()
+	add_child_autofree(hud)
+	var face: Sprite2D = hud.get_node_or_null("Control/Portrait")
+	assert_not_null(face)
+	if face == null:
+		return
+	assert_eq(face.frame, 0)
+	hud._on_health_changed(100, 100)
+	hud._on_health_changed(75, 100)
+	assert_eq(face.frame, 1)
+	await wait_seconds(0.15)
+	assert_eq(face.frame, 2)
+	hud._on_health_changed(75, 100)
+	assert_eq(face.frame, 2)
+	hud._on_health_changed(100, 100)
+	assert_eq(face.frame, 3)
+	await wait_seconds(0.2)
+	assert_eq(face.frame, 4)
+	await wait_seconds(0.7)
+	assert_eq(face.frame, 0)

@@ -5,6 +5,12 @@ extends CanvasLayer
 ## GameState to avoid init-ordering races, then listens to EventBus for live updates.
 ## Mana was removed in ADR-0023; charges on the wand replace it.
 
+enum Pose { NEUTRAL, FLINCH, WINCE, GRIN, SMILE }
+
+var _previous_hp: int = -1
+var _reaction: Tween
+
+@onready var _portrait: Sprite2D = $Control/Portrait
 @onready var _health_label: Label = $Control/HealthLabel
 @onready var _spell_icon: TextureRect = $Control/SpellIcon
 ## New wand-model widgets. Resolved leniently so the script is safe before the editor
@@ -27,6 +33,23 @@ func _ready() -> void:
 
 func _on_health_changed(current: int, max_hp: int) -> void:
 	_update_readout(_health_label, current, max_hp)
+	# Potions are currently the only source of healing.
+	if max_hp > 0 and _previous_hp >= 0 and current != _previous_hp:
+		_play_reaction(current < _previous_hp)
+	if max_hp > 0:
+		_previous_hp = current
+
+
+func _play_reaction(hurt: bool) -> void:
+	if _reaction != null:
+		_reaction.kill()
+	var first: int = Pose.FLINCH if hurt else Pose.GRIN
+	_portrait.frame = first
+	_reaction = create_tween()
+	_reaction.tween_interval(0.07 if hurt else 0.09)
+	_reaction.tween_callback(_portrait.set_frame.bind(first + 1))
+	_reaction.tween_interval(0.27 if hurt else 0.5)
+	_reaction.tween_callback(_portrait.set_frame.bind(Pose.NEUTRAL))
 
 
 func _on_held_wand_changed(wand: Wand) -> void:

@@ -38,6 +38,8 @@ func _ready() -> void:
 	var melee_player := _add_sound_player(MELEE_SWING)
 	_melee_impact_player = _add_sound_player(MELEE_IMPACT)
 	_hurt_player = _add_sound_player(PLAYER_HURT)
+	# Keep the short hurt cue audible over simultaneous spell impacts.
+	_hurt_player.volume_db = 5.0
 	_door_opening_player = _add_sound_player(DOOR_OPENING)
 
 	EventBus.spell_cast.connect(_play_spell)

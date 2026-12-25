@@ -53,6 +53,7 @@ on every ADR create or status change.**
 | [0030](adr/0030-combat-telemetry-and-bot-playtests.md) | Combat telemetry and bot playtests for measuring difficulty | Accepted | 2026-12-03 |
 | [0031](adr/0031-spell-driven-enemy-death-animations.md) | Spell-driven enemy death animations | Accepted | 2026-12-08 |
 | [0032](adr/0032-alpha-release-builds-headless-export-and-github-releases.md) | Alpha release builds — headless export, build script, GitHub Releases (supersedes ADR-0006) | Accepted | 2026-12-08 |
+| [0033](adr/0033-levels-blocked-out-by-committed-builder-scripts.md) | Levels blocked out by committed builder scripts | Proposed | 2026-12-25 |
 
 ## Plans
 
@@ -64,6 +65,8 @@ the work it describes.
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Door Texture — First Authored 3D-Surface Art](plans/door-texture.md) | Implemented |
 | [Hinged Door Swing + Solid Doors](plans/hinged-door-swing.md) | Implemented |
+| [Level 1 — The Undercroft (2D map draft)](plans/level-1-dungeon-entrance-map.md) | Implemented |
+| [Level 1 — The Undercroft: Build](plans/level-1-undercroft-build.md) | Implemented |
 | [Wall Texture — First Tileable 3D-Surface Art](plans/wall-texture.md) | Implemented |
 | [Wall Texture v2 — Cobblestone, Moss & Weathering](plans/wall-texture-v2-moss-and-cracks.md) | Implemented |
 | [Floor & Ceiling Texture — Worn Stone Flagstones](plans/floor-ceiling-texture.md) | Implemented |

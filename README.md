@@ -17,9 +17,11 @@ camera, and all art is hand-drawn pixel art on a single 32-colour palette.
 
 The 4-week MVP is complete: a level that can be played from the title screen to a win or
 a loss. The game is now in **alpha**, with macOS and Linux builds published as
-[GitHub pre-releases](https://github.com/rodrigopk/boomer_shooter_unity/releases). The playable level is now **Torch Keep** (a guardhall,
-a pillared reliquary and a vault with a spiral stairway down to the exit). The original
-MVP mini-level (`level_01`) is kept as a debug level. Work since then has been an **art pass**,
+[GitHub pre-releases](https://github.com/rodrigopk/boomer_shooter_unity/releases). The playable level is now **The Undercroft**, the dungeon
+entrance under a wizard's tower. You start at the foot of the tower's spiral stair (its top
+door is locked) and fight through a gatehouse, a pillared hall, a library, a flooded cistern,
+an ossuary crypt and a warden's court to a spiral stair down to the next level. The earlier
+levels, **Torch Keep** and the MVP mini-level `level_01`, are kept as debug levels. Work since then has been an **art pass**,
 replacing placeholder art with drawn pixel art (wall, floor, ceiling and door textures,
 spell icons, the wand viewmodel, dropped-wand pickups, animated wall torches,
 gargoyle chain switches, and the orc Melee Chaser).
@@ -29,15 +31,15 @@ gargoyle chain switches, and the orc Melee Chaser).
 | Version | `0.1.0-alpha` (from `application/config/version` in `project.godot`) |
 | Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
-| Tests | 333 GUT unit tests across 37 test scripts, all passing |
+| Tests | 372 GUT unit tests across 41 test scripts, all passing |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
 | Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, player damage, and doors opening |
 
 ## Features
 
-**Core loop:** move → cast spells → fight enemies → pull the levers (Torch Keep's inner
-lever opens the gate to the reliquary; the vault lever opens the way to the stairway) →
-walk down to the exit chamber to win. Die and you lose. Either way you can restart.
+**Core loop:** move → cast spells → fight enemies → pull the levers (in the Undercroft, the
+Library lever opens the Cistern Gate; the Bone Chapel lever opens the Seal Gate and the
+crypt shortcut and arms the exit) → walk down the Descent Stair to the exit chamber to win. Die and you lose. Either way you can restart.
 
 - **Wand & bag-of-holding weapons.** You don't carry a fixed spellbook. Your bag draws a
   random wand (on a 30-second cooldown). Each wand holds one spell, a quality tier
@@ -191,6 +193,7 @@ pre-release. Details, including manual editor exports and notarization, are in
 │   ├── tooling/               how we use Claude artifacts, pixel-art tools
 │   └── tutorials/             step-by-step Godot-editor and Aseprite tutorials (HTML)
 ├── tools/                     release build scripts, telemetry analysis, bot-playtest runner, art generators (tools/art/)
+│                              (level builder scripts live in boomer-shooter-game/tools/levels/, ADR-0033)
 └── boomer-shooter-game/       the Godot project
     ├── project.godot
     ├── addons/                GUT, Aseprite Wizard

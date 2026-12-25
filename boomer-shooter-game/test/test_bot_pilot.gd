@@ -68,9 +68,9 @@ const BotMatchScript = preload("res://scripts/debug/bot_match.gd")
 
 func test_parse_args_key_values_and_flags() -> void:
 	var out: Dictionary = BotMatchScript.parse_args(PackedStringArray(
-		["--bot", "--scene=res://scenes/levels/torch_keep.tscn", "--seed=7", "positional"]))
+		["--bot", "--scene=res://scenes/levels/debug/torch_keep.tscn", "--seed=7", "positional"]))
 	assert_eq(out["bot"], "true")
-	assert_eq(out["scene"], "res://scenes/levels/torch_keep.tscn")
+	assert_eq(out["scene"], "res://scenes/levels/debug/torch_keep.tscn")
 	assert_eq(out["seed"], "7")
 	assert_false(out.has("positional"))
 
@@ -88,3 +88,41 @@ func test_nearest_switch_picks_closest_within_radius() -> void:
 	assert_eq(BotPilot.nearest_switch(switches, Vector3(-3.7, 0, -3.0), 2.5), a)
 	assert_eq(BotPilot.nearest_switch(switches, Vector3(3.7, 0, -17.0), 2.5), b)
 	assert_null(BotPilot.nearest_switch(switches, Vector3(0, 0, 6), 2.5), "none nearby")
+
+
+func test_shallow_drop_is_safe_to_step_down() -> void:
+	assert_true(BotPilot.is_safe_drop(0.5), "ramp steps and small ledges are walkable")
+
+
+func test_drop_deeper_than_a_jump_is_a_ledge() -> void:
+	# A 1.5 m pool or balcony edge can't be climbed back out of (jump height ~1 m), so
+	# the bot treats it as a ledge instead of stepping off mid-fight.
+	assert_false(BotPilot.is_safe_drop(1.5))
+
+
+# Rejoining the route after a fight dragged the bot away from it (e.g. into a side room).
+
+func test_rejoin_keeps_a_visible_waypoint() -> void:
+	var visible := func(_i: int) -> bool: return true
+	assert_eq(BotPilot.rejoin_index(3, 10, PackedInt32Array(), visible), 3)
+
+
+func test_rejoin_skips_to_first_visible_later_waypoint() -> void:
+	var visible := func(i: int) -> bool: return i >= 6
+	assert_eq(BotPilot.rejoin_index(3, 10, PackedInt32Array(), visible), 6)
+
+
+func test_rejoin_never_skips_an_interact_point() -> void:
+	var visible := func(i: int) -> bool: return i >= 6
+	assert_eq(BotPilot.rejoin_index(3, 10, PackedInt32Array([5]), visible), 3,
+		"the lever at 5 must still be pulled")
+
+
+func test_rejoin_never_leaves_a_hidden_interact_point() -> void:
+	var visible := func(i: int) -> bool: return i >= 4
+	assert_eq(BotPilot.rejoin_index(3, 10, PackedInt32Array([3]), visible), 3)
+
+
+func test_rejoin_looks_only_a_few_waypoints_ahead() -> void:
+	var visible := func(i: int) -> bool: return i == 9
+	assert_eq(BotPilot.rejoin_index(1, 12, PackedInt32Array(), visible), 1)

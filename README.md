@@ -28,7 +28,7 @@ gargoyle chain switches, and the orc Melee Chaser).
 
 | Area | State |
 |------|-------|
-| Version | `0.1.0-alpha` (from `application/config/version` in `project.godot`) |
+| Version | `0.2.0-alpha` (from `application/config/version` in `project.godot`) |
 | Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
 | Tests | 372 GUT unit tests across 41 test scripts, all passing |

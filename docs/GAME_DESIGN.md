@@ -83,6 +83,11 @@ open exit triggers the **win** state. Dying
 (health reaches zero) triggers the **lose** state. No inventory/key pickup in the MVP —
 the switch keeps the progression logic simple.
 
+Larger levels chain several levers. In **The Undercroft** (Level 1), a gate lever in the
+Library opens the Cistern Gate, and the Bone Chapel's objective lever opens the Seal Gate
+and the crypt shortcut and arms the exit. A **locked door** at the top of the tower stair
+only shows "The door is closed." It marks where the player came from, and it never opens.
+
 ## MVP scope
 
 > One complete, playable mini-level proving the full loop: **move → cast spells → fight

@@ -4,7 +4,7 @@ extends Control
 ## for the player to start; Start loads the gameplay scene (Torch Keep). The
 ## human-built scene wires a Start button's `pressed` signal to `_start_game`.
 
-const GAME_SCENE := "res://scenes/levels/torch_keep.tscn"
+const GAME_SCENE := "res://scenes/levels/undercroft.tscn"
 
 
 func _ready() -> void:

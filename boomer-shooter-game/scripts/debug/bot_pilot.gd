@@ -27,6 +27,13 @@ const ARRIVE_RADIUS: float = 0.8
 const INTERACT_ARRIVE_RADIUS: float = 0.35
 ## How far from an interact point to look for the switch it operates.
 const INTERACT_SEARCH_RADIUS: float = 2.5
+## The deepest drop the bot steps down. Deeper floors (a pool, a balcony edge) are
+## ledges: jump height is about 1 m, so the bot couldn't climb back to its route.
+const MAX_SAFE_DROP: float = 1.2
+## How many waypoints ahead the bot looks when its current one is out of sight.
+const REJOIN_LOOKAHEAD: int = 6
+## Seconds between those checks (each costs a few raycasts).
+const REJOIN_INTERVAL: float = 0.5
 ## Seconds an enemy stays noticed after it was last seen.
 const FORGET_TIME: float = 3.0
 
@@ -57,6 +64,7 @@ var _click_timer: float = 0.0
 var _wp_index: int = 0
 var _objective_done: bool = false
 var _interact_wait: float = 0.0
+var _rejoin_timer: float = 0.0
 
 var _stuck_check_pos: Vector3 = Vector3.ZERO
 var _stuck_timer: float = 0.0
@@ -345,6 +353,12 @@ func _navigate(delta: float) -> Vector2:
 				have_dest = true
 	if not have_dest:
 		return Vector2.ZERO
+	if route != null and _wp_index < route.points.size():
+		_rejoin_timer -= delta
+		if _rejoin_timer <= 0.0:
+			_rejoin_timer = REJOIN_INTERVAL
+			_wp_index = rejoin_index(_wp_index, route.points.size(), route.interact_at, _waypoint_visible)
+			dest = route.points[_wp_index]
 
 	var flat: Vector3 = dest - player.global_position
 	flat.y = 0.0
@@ -371,8 +385,34 @@ func _navigate(delta: float) -> Vector2:
 	return world_to_input(flat.normalized(), player.rotation.y)
 
 
-## Never walk off a ledge (arenas have open edges): if there is no floor just ahead in
-## the chosen direction, try nearby directions, else stand still.
+## The waypoint to head for. A fight can drag the bot off its route (into a side
+## room), leaving the current waypoint behind a wall: then the first visible one of
+## the next few is the way back. Never skips past an interact point (a lever to pull).
+static func rejoin_index(current: int, count: int, interact_at: PackedInt32Array, is_visible: Callable) -> int:
+	if interact_at.has(current) or is_visible.call(current):
+		return current
+	for i: int in range(current + 1, mini(count, current + 1 + REJOIN_LOOKAHEAD)):
+		if is_visible.call(i):
+			return i
+		if interact_at.has(i):
+			break
+	return current
+
+
+## True if route point `i` is about level with the bot and in a clear straight line.
+## The height check stops it from jumping to another turn of a spiral stair.
+func _waypoint_visible(i: int) -> bool:
+	var p: Vector3 = route.points[i]
+	var feet: Vector3 = player.global_position
+	if absf(p.y - feet.y) > 1.0:
+		return false
+	var from: Vector3 = feet + Vector3(0.0, 1.0, 0.0)
+	return _clear(from, Vector3(p.x, from.y, p.z))
+
+
+## Never walk off a ledge (arenas have open edges, the Undercroft has a pool): if there
+## is no floor within MAX_SAFE_DROP just ahead in the chosen direction, try nearby
+## directions, else stand still.
 func _avoid_ledges(move: Vector2) -> Vector2:
 	if move.length() < 0.05:
 		return move
@@ -387,7 +427,12 @@ func _avoid_ledges(move: Vector2) -> Vector2:
 
 func _floor_ahead(dir: Vector3) -> bool:
 	var probe: Vector3 = player.global_position + dir * 1.2 + Vector3(0.0, 0.5, 0.0)
-	return not _clear(probe, probe + Vector3(0.0, -2.5, 0.0))
+	return not _clear(probe, probe + Vector3(0.0, -(0.5 + MAX_SAFE_DROP), 0.0))
+
+
+## True if stepping down `drop` metres leaves the bot somewhere it can walk back from.
+static func is_safe_drop(drop: float) -> bool:
+	return drop <= MAX_SAFE_DROP
 
 
 ## True once the switch at an interact point is on. Uses the nearest ObjectiveSwitch

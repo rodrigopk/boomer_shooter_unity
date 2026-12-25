@@ -63,6 +63,7 @@ the work it describes.
 |------|--------|
 | [ADR System and Documentation Index](plans/adr-system-and-docs-index.md) | Implemented |
 | [Door Texture — First Authored 3D-Surface Art](plans/door-texture.md) | Implemented |
+| [Hinged Door Swing + Solid Doors](plans/hinged-door-swing.md) | Implemented |
 | [Wall Texture — First Tileable 3D-Surface Art](plans/wall-texture.md) | Implemented |
 | [Wall Texture v2 — Cobblestone, Moss & Weathering](plans/wall-texture-v2-moss-and-cracks.md) | Implemented |
 | [Floor & Ceiling Texture — Worn Stone Flagstones](plans/floor-ceiling-texture.md) | Implemented |

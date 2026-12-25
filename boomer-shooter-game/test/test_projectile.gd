@@ -183,3 +183,21 @@ func test_lightning_impact_stays_in_front_of_thin_csg_wall() -> void:
 		assert_same(burst.sprite_frames, spell.projectile_impact_frames)
 		assert_almost_eq(burst.global_position.z, -0.87, 0.01, "burst is in front of the wall")
 		burst.queue_free()
+
+
+func test_bolt_without_impact_art_cannot_tunnel_through_a_thin_door() -> void:
+	# A 0.3 m door, like the level doors. At 40 m/s a bolt moves 0.67 m per physics
+	# tick, so overlap checks alone land either side of the door and miss it.
+	var door: CSGBox3D = CSGBox3D.new()
+	door.size = Vector3(2.0, 2.0, 0.3)
+	door.position = Vector3(0, 1, -1)
+	door.use_collision = true
+	add_child_autofree(door)
+	await wait_physics_frames(3)
+	var bolt: Projectile = ProjectileScript.spawn(load("res://scenes/spells/projectile.tscn"),
+		Vector3(0, 1, 0), Vector3.FORWARD, 40.0, 10)
+	await wait_physics_frames(6)
+	var stopped: bool = not is_instance_valid(bolt) or bolt.is_queued_for_deletion()
+	if not stopped:
+		bolt.queue_free()
+	assert_true(stopped, "the door should stop a bolt that has no impact animation")

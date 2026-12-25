@@ -100,9 +100,10 @@ func _physics_process(delta: float) -> void:
 	if not _launched or is_queued_for_deletion():
 		return
 	var next_position: Vector3 = global_position + _direction * _speed * delta
-	if _impact_frames != null and next_position != global_position:
-		# A fast bolt can cross a wall between physics ticks. Test the whole step
-		# and place the burst in front of the surface using its outward normal.
+	if next_position != global_position:
+		# A fast bolt can cross a thin wall or door between physics ticks ("tunnelling"),
+		# since the overlap check only sees where it lands. Test the whole step, and
+		# place any impact burst in front of the surface using its outward normal.
 		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 			global_position, next_position, collision_mask)
 		var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)

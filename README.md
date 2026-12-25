@@ -79,7 +79,7 @@ walk down to the exit chamber to win. Die and you lose. Either way you can resta
 | Release / recapture the mouse | `Esc` |
 | Start / restart from a menu | `Enter` |
 
-Press **E** near a gargoyle switch to open its door. Once the chain stops moving,
+Press **E** near a gargoyle switch to swing its door open. Once the chain stops moving,
 press **E** again to close it. A prompt below the crosshair shows when you're close
 enough to pull a lever or pick up a dropped wand.
 

@@ -161,6 +161,10 @@ func _connect_event_bus() -> void:
 		info("Event", "objective_activated"))
 	EventBus.objective_deactivated.connect(func() -> void:
 		info("Event", "objective_deactivated"))
+	EventBus.chain_pulled.connect(func() -> void:
+		debug("Event", "chain_pulled"))
+	EventBus.potion_consumed.connect(func() -> void:
+		debug("Event", "potion_consumed"))
 	EventBus.door_opened.connect(func(door: Node) -> void:
 		debug("Event", "door_opened: %s" % _node_name(door)))
 	EventBus.level_exit_reached.connect(func() -> void:

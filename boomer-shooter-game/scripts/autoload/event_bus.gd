@@ -54,6 +54,8 @@ signal wand_pickup_requested(wand: Wand)
 signal interaction_prompt_changed(source: Node, prompt: String)
 signal objective_activated()
 signal objective_deactivated()
+signal chain_pulled()
+signal potion_consumed()
 ## Emitted when a Door starts swinging open (not on close, not on repeat opens).
 signal door_opened(door: Node)
 signal level_exit_reached()

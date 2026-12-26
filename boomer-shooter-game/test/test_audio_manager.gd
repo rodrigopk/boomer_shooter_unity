@@ -110,3 +110,19 @@ func test_door_opening_plays_the_door_sound() -> void:
 	assert_false(manager._door_opening_player.playing)
 	EventBus.door_opened.emit(null)
 	assert_true(manager._door_opening_player.playing, "an opening door creaks")
+
+
+func test_chain_pull_plays_only_the_chain_sound() -> void:
+	var manager := AudioManagerScript.new()
+	add_child_autofree(manager)
+	EventBus.chain_pulled.emit()
+	assert_true(manager._chain_player.playing)
+	assert_false(manager._potion_player.playing)
+
+
+func test_potion_consumption_plays_only_bubbles() -> void:
+	var manager := AudioManagerScript.new()
+	add_child_autofree(manager)
+	EventBus.potion_consumed.emit()
+	assert_true(manager._potion_player.playing)
+	assert_false(manager._chain_player.playing)

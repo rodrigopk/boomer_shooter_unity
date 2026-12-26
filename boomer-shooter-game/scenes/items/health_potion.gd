@@ -21,3 +21,4 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	queue_free()
 	health.heal(roundi(health.max_health * (0.5 if medium else 0.25)))
+	EventBus.potion_consumed.emit()

@@ -15,6 +15,8 @@ const MELEE_SWING: AudioStream = preload("res://assets/audio/enemies/swing.mp3")
 const MELEE_IMPACT: AudioStream = preload("res://assets/audio/enemies/crush.mp3")
 const PLAYER_HURT: AudioStream = preload("res://assets/audio/player/eh.mp3")
 const DOOR_OPENING: AudioStream = preload("res://assets/audio/props/door_opening.mp3")
+const CHAIN_PULL: AudioStream = preload("res://assets/audio/props/pull_chain.mp3")
+const POTION_BUBBLES: AudioStream = preload("res://assets/audio/props/bubbles.mp3")
 
 # Last player health value we observed, so we can play a "hit" cue only when
 # health actually drops. -1 means "not yet seen" (seeded on the first change).
@@ -27,6 +29,8 @@ var _ice_breaking_player: AudioStreamPlayer
 var _melee_impact_player: AudioStreamPlayer
 var _hurt_player: AudioStreamPlayer
 var _door_opening_player: AudioStreamPlayer
+var _chain_player: AudioStreamPlayer
+var _potion_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -41,6 +45,8 @@ func _ready() -> void:
 	# Keep the short hurt cue audible over simultaneous spell impacts.
 	_hurt_player.volume_db = 5.0
 	_door_opening_player = _add_sound_player(DOOR_OPENING)
+	_chain_player = _add_sound_player(CHAIN_PULL)
+	_potion_player = _add_sound_player(POTION_BUBBLES)
 
 	EventBus.spell_cast.connect(_play_spell)
 	EventBus.spell_projectile_hit.connect(_on_spell_projectile_hit)
@@ -52,6 +58,8 @@ func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.objective_activated.connect(_on_objective_activated)
 	EventBus.door_opened.connect(_on_door_opened)
+	EventBus.chain_pulled.connect(_chain_player.play.bind(0.0))
+	EventBus.potion_consumed.connect(_potion_player.play.bind(0.0))
 	EventBus.level_exit_reached.connect(_on_level_exit_reached)
 	EventBus.player_health_changed.connect(_on_player_health_changed)
 

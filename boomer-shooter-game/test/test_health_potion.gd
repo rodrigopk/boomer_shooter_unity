@@ -17,6 +17,7 @@ func before_each() -> void:
 	add_child_autofree(player)
 	potion = POTION.instantiate()
 	add_child_autofree(potion)
+	watch_signals(EventBus)
 
 
 func test_small_rounds_and_only_heals_once() -> void:
@@ -24,6 +25,7 @@ func test_small_rounds_and_only_heals_once() -> void:
 	potion.body_entered.emit(player)
 	potion.body_entered.emit(player)
 	assert_eq(hp.current_health, 68)
+	assert_signal_emit_count(EventBus, "potion_consumed", 1)
 	assert_true(potion.is_queued_for_deletion())
 
 
@@ -32,11 +34,13 @@ func test_medium_heals_half_max() -> void:
 	hp.take_damage(120)
 	potion.body_entered.emit(player)
 	assert_eq(hp.current_health, 105)
+	assert_signal_emit_count(EventBus, "potion_consumed", 1)
 	assert_true(potion.is_queued_for_deletion())
 
 
 func test_full_health_saves_vial_for_later() -> void:
 	potion.body_entered.emit(player)
+	assert_signal_not_emitted(EventBus, "potion_consumed")
 	assert_false(potion.is_queued_for_deletion())
 	hp.take_damage(1)
 	potion.body_entered.emit(player)

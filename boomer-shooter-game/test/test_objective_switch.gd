@@ -19,8 +19,10 @@ func test_activate_sets_activated() -> void:
 func test_activate_is_idempotent() -> void:
 	var sw := ObjectiveSwitchScript.new()
 	add_child_autofree(sw)
+	watch_signals(EventBus)
 	sw.activate()
 	sw.activate()
+	assert_signal_emit_count(EventBus, "chain_pulled", 1)
 	assert_true(sw.is_activated(), "double-activate should leave switch activated")
 
 
@@ -88,6 +90,7 @@ func test_deactivate_is_idempotent() -> void:
 	sw.deactivate()
 	assert_false(sw.is_activated())
 	assert_signal_emit_count(EventBus, "objective_deactivated", 1)
+	assert_signal_not_emitted(EventBus, "chain_pulled")
 
 
 func test_gargoyle_animation_frames_contain_visible_pixels() -> void:

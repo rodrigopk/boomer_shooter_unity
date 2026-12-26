@@ -41,6 +41,8 @@ func deactivate() -> void:
 
 func _set_activated(active: bool) -> void:
 	_activated = active
+	if active:
+		EventBus.chain_pulled.emit()
 	if chain_sprite != null:
 		chain_sprite.play(&"pull_down" if active else &"retract")
 

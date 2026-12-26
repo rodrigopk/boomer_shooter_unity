@@ -26,7 +26,6 @@ func _ready() -> void:
 	_interaction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_interaction_label.mouse_filter = MOUSE_FILTER_IGNORE
 	_interaction_label.z_index = 1
-	_interaction_label.add_theme_font_size_override("font_size", 12)
 	_interaction_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_interaction_label.add_theme_constant_override("outline_size", 3)
 	_interaction_label.hide()

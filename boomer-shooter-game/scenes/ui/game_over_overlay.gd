@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-## Win/lose presentation overlay (ADR-0015). Hidden until a terminal EventBus
+## Pause and win/lose presentation overlay (ADR-0015). Hidden until a terminal EventBus
 ## signal fires, then shows the outcome, pauses the game, and frees the mouse.
 ## Confirming returns to the title screen after resetting the run.
 ##
@@ -12,6 +12,8 @@ const FALL_SECONDS := 1.6 / 1.5
 const FLOOR_HEIGHT := 0.12
 const DEATH_TINT := Color(0.65, 0.0, 0.0, 0.45)
 
+const Menu := preload("res://scenes/ui/menu.gd")
+var _pause_menu: Menu
 var _death_tween: Tween
 
 # Resolved when the node enters the tree (the human-built scene supplies these);
@@ -24,11 +26,15 @@ var outcome_text: String = ""
 
 
 func _ready() -> void:
+	hide()
 	var control := get_node_or_null("Control") as Control
 	if control:
+		control.hide()
+		_pause_menu = Menu.new(true)
+		_pause_menu.exit_requested.connect(_return_to_title)
+		add_child(_pause_menu)
 		control.theme = preload("res://assets/ui/menu_theme.tres")
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	visible = false
 	is_showing = false
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.level_exit_reached.connect(_on_level_exit_reached)
@@ -59,6 +65,8 @@ func _show(outcome: String) -> void:
 func _apply_presentation() -> void:
 	if not is_inside_tree():
 		return
+	_pause_menu.hide()
+	$Control.show()
 	visible = true
 	if _outcome_label != null:
 		_outcome_label.text = outcome_text
@@ -92,6 +100,13 @@ func _play_death_sequence() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_showing and event.is_action_pressed("ui_cancel") and is_inside_tree():
+		get_viewport().set_input_as_handled()
+		# The layer keeps processing while gameplay is frozen.
+		visible = not visible
+		get_tree().paused = visible
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
+		return
 	if not is_showing or (_death_tween != null and _death_tween.is_running()):
 		return
 	if event.is_action_pressed("ui_accept"):

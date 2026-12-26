@@ -1,42 +1,67 @@
 extends GutTest
 
-## TitleScreen starts the game on the confirm action. The actual scene swap is
-## guarded by is_inside_tree() (integration concern); here we verify the input
-## routes to the start handler.
+const TITLE := preload("res://scenes/ui/title_screen.tscn")
+const OVERLAY := preload("res://scenes/ui/game_over_overlay.tscn")
 
-const TitleScreenScript = preload("res://scenes/ui/title_screen.gd")
-
-
-func _make_title() -> Object:
-	var t: Object = partial_double(TitleScreenScript).new()
-	autofree(t)
-	t._ready()
-	return t
+var _mouse_mode: Input.MouseMode
 
 
-func _accept_event() -> InputEventAction:
-	var ev := InputEventAction.new()
-	ev.action = "ui_accept"
-	ev.pressed = true
-	return ev
+func before_each() -> void:
+	_mouse_mode = Input.mouse_mode
 
 
-func test_confirm_action_starts_game() -> void:
-	var t: Object = _make_title()
-	t._unhandled_input(_accept_event())
-	assert_called(t, "_start_game")
+func after_each() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = _mouse_mode
 
 
-func test_start_button_callback_starts_game() -> void:
-	var t: Object = _make_title()
-	t._on_start_button_pressed()
-	assert_called(t, "_start_game")
+func _press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	get_viewport().push_input(event)
+	event.pressed = false
+	get_viewport().push_input(event)
 
 
-func test_other_input_does_not_start_game() -> void:
-	var t: Object = _make_title()
-	var ev := InputEventAction.new()
-	ev.action = "ui_cancel"
-	ev.pressed = true
-	t._unhandled_input(ev)
-	assert_not_called(t, "_start_game")
+func test_title_controls_returns_focus_to_controls() -> void:
+	add_child_autofree(TITLE.instantiate())
+	var start := get_viewport().gui_get_focus_owner() as Button
+	assert_eq(start.text, "Start game")
+	_press(KEY_DOWN)
+	var controls := get_viewport().gui_get_focus_owner() as Button
+	assert_eq(controls.text, "Controls")
+	_press(KEY_ENTER)
+	assert_false(controls.is_visible_in_tree())
+	_press(KEY_ESCAPE)
+	assert_true(controls.has_focus())
+	assert_false(get_tree().paused)
+
+
+func test_escape_backs_out_of_controls_before_resuming() -> void:
+	add_child_autofree(OVERLAY.instantiate())
+	_press(KEY_ESCAPE)
+	assert_true(get_tree().paused)
+	if not get_tree().paused:
+		return
+	var controls := get_viewport().gui_get_focus_owner() as Button
+	assert_eq(controls.text, "Controls")
+	_press(KEY_ENTER)
+	assert_false(controls.is_visible_in_tree())
+	_press(KEY_ESCAPE)
+	assert_true(get_tree().paused)
+	assert_true(controls.has_focus())
+	_press(KEY_ESCAPE)
+	assert_false(get_tree().paused)
+	assert_false(controls.is_visible_in_tree())
+
+
+func test_exit_requests_quit_without_starting_game() -> void:
+	var menu := preload("res://scenes/ui/menu.gd").new()
+	add_child_autofree(menu)
+	watch_signals(menu)
+	_press(KEY_DOWN)
+	_press(KEY_DOWN)
+	_press(KEY_ENTER)
+	assert_signal_emitted(menu, "exit_requested")
+	assert_signal_not_emitted(menu, "start_requested")

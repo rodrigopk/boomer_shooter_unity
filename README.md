@@ -28,10 +28,10 @@ gargoyle chain switches, and the orc Melee Chaser).
 
 | Area | State |
 |------|-------|
-| Version | `0.2.0-alpha` (from `application/config/version` in `project.godot`) |
+| Version | `0.3.0-alpha` (from `application/config/version` in `project.godot`) |
 | Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
-| Tests | 373 GUT unit tests across 41 test scripts, all passing |
+| Tests | 373 GUT tests across 41 test scripts |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
 | Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, player damage and death, doors opening, chains, and potions |
 
@@ -66,7 +66,7 @@ crypt shortcut and arms the exit) → walk down the Descent Stair to the exit ch
 - **Fall damage** for the player and enemies, scaled to max health.
 - **HUD** with health, a wizard portrait that winces on damage, smiles on healing, and shows worsening injuries at 80%, 60%, 40%, and 20% health, the active spell's name and level, a bar showing progress to its next level,
   and a crosshair that shows the current spell.
-- **Title screen, game-over / victory overlay, and restart.**
+- **Title and pause menus** with a Controls screen, plus game-over and victory overlays.
 - **Retro rendering** from project settings: low internal resolution, viewport stretch,
   nearest-neighbour textures, fog, and a committed retro `Environment` resource.
 
@@ -80,8 +80,9 @@ crypt shortcut and arms the exit) → walk down the Descent Stair to the exit ch
 | Cast spell (hold for Ice Cone) | Left mouse button |
 | Switch to Firebolt / Ice Cone / Lightning | `1` / `2` / `3` |
 | Interact (switches) | `E` |
-| Release / recapture the mouse | `Esc` |
-| Start / restart from a menu | `Enter` |
+| Pause / resume or go back from Controls | `Esc` |
+| Navigate menus | Mouse or ↑ / ↓ |
+| Select / confirm | Left click, `Enter` or `Space` |
 
 Press **E** near a gargoyle switch to swing its door open. Once the chain stops moving,
 press **E** again to close it. A prompt below the crosshair shows when you're close

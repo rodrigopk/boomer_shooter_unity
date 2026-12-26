@@ -31,7 +31,7 @@ gargoyle chain switches, and the orc Melee Chaser).
 | Version | `0.3.0-alpha` (from `application/config/version` in `project.godot`) |
 | Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
-| Tests | 373 GUT tests across 41 test scripts |
+| Tests | 377 GUT tests across 41 test scripts |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
 | Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, player damage and death, doors opening, chains, and potions |
 
@@ -42,6 +42,8 @@ Library lever opens the Cistern Gate; the Bone Chapel lever opens the Seal Gate 
 crypt shortcut and arms the exit) → walk down the Descent Stair to the exit chamber to win. On death, the view turns 180° and falls to the ground under a red tint before the Game Over prompt appears. Either way you can restart.
 
 **Health potions** — Walk over a red vial while injured to recover 25% (small) or 50% (medium) of maximum HP. Each vial is single-use and stays in place at full health.
+Each orc and Goblin Archer has an independent 10% chance to drop one small vial on death.
+Ranged Casters never drop potions. Uncollected drops disappear on restart.
 
 - **A spellbook that grows with use.** You always carry all three spells, switch with the
   number keys and cast without limits. Each spell has its own level, from 1 to 5, and
@@ -53,12 +55,16 @@ crypt shortcut and arms the exit) → walk down the Descent Stair to the exit ch
   - **Ice Cone** — a held spray of frost streaks, snowflakes, and ice crystals from the wand tip that lasts while you hold the button. At low levels it sways from side to side. Each tick damages enemies whose bodies overlap the spray and scatters snowflakes and ice crystals on impact.
 - **Firebolt and Lightning kills** leave a pile of ash after the enemy burns or is electrocuted.
 - **Ice Cone kills** leave a frozen statue that shatters when the player or another enemy touches it.
-- **Two enemy types,** drawn as billboard sprites:
+- **Three enemy types,** drawn as billboard sprites:
   - **Melee Chaser** — a horned, axe-wielding orc. Closes in, circles you, then winds up (it tints yellow) and lunges
     in a straight line with a downward axe chop. Side-step or back off during the wind-up to dodge. Only one chaser lunges at you at
     a time.
   - **Ranged Caster** — keeps its distance, side-steps while it fires, leads moving
     targets, and only runs for cover when badly hurt or under heavy fire.
+  - **Goblin Archer** — a smaller, faster goblinoid with 30 HP. Watch for the bow draw
+    and sidestep the arrow to avoid 8 damage. In the Undercroft, one guards the Great Hall
+    and another guards Warden’s Court. Run `scenes/levels/debug/debug_combat_arena_run.tscn`
+    with F6 to face one directly ahead.
 - **Faction-based AI.** Enemies belong to factions (goblinoid, cultist) that can be
   hostile, neutral or friendly to each other. They idle, patrol and socialize until they
   spot a hostile target, help friendly allies who are attacked, and give up the chase

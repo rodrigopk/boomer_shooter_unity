@@ -253,3 +253,41 @@ func test_ranged_caster_aims_then_flashes_on_release() -> void:
 	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 2))
 	enemy.tick_cooldowns(0.11)
 	assert_eq(sprite.texture, data.sprite_texture)
+
+
+func test_goblin_archer_draws_cancels_and_releases_one_arrow() -> void:
+	var data: EnemyData = load("res://resources/enemies/goblin_archer.tres")
+	var enemy := _make_enemy(data)
+	var sprite := _sprite_of(enemy)
+	var frames := data.ranged_attack_frames
+	var target := Node3D.new()
+	add_child_autofree(target)
+	target.position.z = -7.0
+	watch_signals(EventBus)
+	assert_eq(enemy.faction, Factions.Faction.GOBLINOID)
+	assert_true(data.is_ranged())
+	enemy.update_ranged_attack(target, 0.0)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 0))
+	enemy.update_ranged_attack(target, 0.11)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 1))
+	enemy.update_ranged_attack(null, 0.0)
+	assert_eq(sprite.texture, data.sprite_texture)
+	enemy.update_ranged_attack(target, 0.0)
+	enemy.update_ranged_attack(target, 0.42)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 2))
+	assert_signal_not_emitted(EventBus, "enemy_attacked")
+	enemy.update_ranged_attack(target, 0.02)
+	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 0))
+	enemy.update_ranged_attack(target, 0.1)
+	assert_signal_emit_count(EventBus, "enemy_attacked", 1)
+	var arrow := get_tree().root.get_node_or_null("GoblinArrow") as Projectile
+	assert_not_null(arrow)
+	if arrow != null:
+		autoqfree(arrow)
+		assert_eq(arrow._source, enemy)
+		assert_eq(arrow.global_position, enemy.global_position)
+		assert_eq(arrow._damage, 8)
+		assert_eq(arrow.collision_mask, 3)
+		assert_eq(arrow.sprite.texture.resource_path, "res://assets/textures/enemies/goblin_arrow.png")
+	enemy.tick_cooldowns(0.31)
+	assert_eq(sprite.texture, data.sprite_texture)

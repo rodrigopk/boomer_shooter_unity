@@ -116,16 +116,19 @@ func test_enemy_mix() -> void:
 	var enemies: Array[Node] = _level.get_node("Enemies").get_children()
 	var chasers: int = 0
 	var casters: int = 0
+	var archers: int = 0
 	for enemy: Node in enemies:
 		var path: String = enemy.data.resource_path
 		if path.ends_with("melee_chaser.tres"):
 			chasers += 1
 		elif path.ends_with("ranged_caster.tres"):
 			casters += 1
-	# Tuned from the map's first guess of 21 by bot playtests (see the map plan).
-	assert_eq(enemies.size(), 14)
+		elif path.ends_with("goblin_archer.tres"):
+			archers += 1
+	assert_eq(enemies.size(), 16)
 	assert_eq(chasers, 8)
 	assert_eq(casters, 6)
+	assert_eq(archers, 2)
 
 
 func test_level_exit_sits_in_descent_chamber() -> void:

@@ -40,3 +40,13 @@ func test_tactical_ai_fields_have_sane_defaults() -> void:
 	assert_eq(enemy.orbit_flip_interval, 0.0, "orbit_flip_interval default should be 0.0")
 	assert_eq(enemy.flee_speed, 0.0, "flee_speed default should be 0.0")
 	assert_eq(enemy.flee_dwell_time, 0.0, "flee_dwell_time default should be 0.0")
+
+
+func test_small_potion_drop_thresholds() -> void:
+	for kind: String in ["melee_chaser", "goblin_archer"]:
+		var data: EnemyData = load("res://resources/enemies/%s.tres" % kind)
+		assert_true(data.drops_small_potion(0.099), kind)
+		assert_false(data.drops_small_potion(0.1), kind)
+	var caster: EnemyData = load("res://resources/enemies/ranged_caster.tres")
+	assert_false(caster.drops_small_potion(0.0))
+	assert_false(EnemyData.new().drops_small_potion(0.0))

@@ -27,6 +27,7 @@
 [ext_resource type="Resource" path="res://resources/enemies/melee_chaser.tres" id="25_131xr"]
 [ext_resource type="Resource" path="res://resources/enemies/ranged_caster.tres" id="26_yyi8f"]
 [ext_resource type="PackedScene" path="res://scenes/items/health_potion.tscn" id="27_potion"]
+[ext_resource type="Resource" path="res://resources/enemies/goblin_archer.tres" id="28_archer"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4ed8p"]
 bg_color = Color(0.32156864, 0.29411766, 0.14117648, 1)
@@ -3160,5 +3161,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 2, 30)
 collision_layer = 4
 script = ExtResource("24_m6281")
 data = ExtResource("26_yyi8f")
+
+[node name="Archer14" parent="Enemies" instance=ExtResource("23_c6c3h")]
+position = Vector3(47, 1, 36)
+data = ExtResource("28_archer")
+
+[node name="Archer15" parent="Enemies" instance=ExtResource("23_c6c3h")]
+position = Vector3(69, 1, 36)
+data = ExtResource("28_archer")
 
 [editable path="Hud"]

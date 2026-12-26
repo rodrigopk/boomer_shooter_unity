@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 ; F6 runner for the combat arena. Mirrors main.tscn (Player + HUD + GameOver +
 ; WorldEnvironment) but instances debug_combat_arena instead of level_01.
@@ -10,9 +10,16 @@
 [ext_resource type="PackedScene" uid="uid://cnve6h0fngvpq" path="res://scenes/ui/game_over_overlay.tscn" id="4_gameover"]
 [ext_resource type="Environment" uid="uid://bqr8tnvfg7x2a" path="res://resources/environment/retro_environment.tres" id="5_env"]
 
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="6_enemy"]
+[ext_resource type="Resource" path="res://resources/enemies/goblin_archer.tres" id="7_archer"]
+
 [node name="DebugCombatArenaRun" type="Node3D"]
 
 [node name="DebugCombatArena" parent="." instance=ExtResource("1_level")]
+
+[node name="GoblinArcher" parent="." instance=ExtResource("6_enemy")]
+position = Vector3(0, 1, -7)
+data = ExtResource("7_archer")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

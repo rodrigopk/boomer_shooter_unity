@@ -22,6 +22,7 @@ const POTION_SCENE: PackedScene = preload("res://scenes/items/health_potion.tscn
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 const TORCH_SCENE: PackedScene = preload("res://scenes/props/torch.tscn")
 const CHASER: Resource = preload("res://resources/enemies/melee_chaser.tres")
+const ARCHER: Resource = preload("res://resources/enemies/goblin_archer.tres")
 const CASTER: Resource = preload("res://resources/enemies/ranged_caster.tres")
 
 const T: float = 0.45  # wall thickness, as in Torch Keep
@@ -94,6 +95,9 @@ var chasers: Array[Vector3] = [
 var casters: Array[Vector3] = [
 	Vector3(55, 0, 24), Vector3(45, 3, 7.5), Vector3(37.5, 0, 62),
 	Vector3(58.5, 0, 62), Vector3(77.5, -1, 61.5), Vector3(74, 1, 30)]
+
+# Great Hall pillars and the south side of Warden's Court.
+var archers: Array[Vector3] = [Vector3(47, 0, 36), Vector3(69, 0, 36)]
 
 ## Wall torches, as (x, floor y, z), 0.575 m in from the wall line (0.35 m off its face).
 ## Only two in the Ossuary Crypt, so it reads as the dark part of the level.
@@ -519,7 +523,8 @@ func _add_potion(room: String, spot: Vector3, medium: bool) -> void:
 
 func _build_enemies() -> void:
 	var i: int = 0
-	for spots: Array in [[chasers, CHASER, "Chaser"], [casters, CASTER, "Caster"]]:
+	for spots: Array in [[chasers, CHASER, "Chaser"], [casters, CASTER, "Caster"],
+			[archers, ARCHER, "Archer"]]:
 		for spot: Vector3 in spots[0]:
 			var enemy: Node3D = ENEMY_SCENE.instantiate()
 			enemy.name = "%s%02d" % [spots[2], i]

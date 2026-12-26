@@ -31,8 +31,8 @@ var _spell: SpellData
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	get_tree().create_timer(LIFETIME).timeout.connect(queue_free)
-	# Paint the procedural glow once; modulate (set via set_tint) colors it per spell.
-	if sprite != null:
+	# Only spells without authored projectile art need the procedural glow.
+	if sprite != null and sprite.texture == null:
 		sprite.texture = make_glow_texture()
 
 ## Spawns a projectile into the active scene tree, positions it, and launches it.

@@ -1,7 +1,7 @@
 class_name Enemy
 extends CharacterBody3D
 
-## Enemy data resource. Assign melee_chaser.tres or ranged_caster.tres in the editor.
+## Enemy data resource. Assign a resource from resources/enemies in the editor.
 @export var data: EnemyData
 
 ## Default time between melee hits in seconds, when data.melee_cooldown is 0.
@@ -15,6 +15,7 @@ const HIT_FLASH_TIME: float = 0.15
 ## How far ahead (m) to check for floor before stepping; stops enemies walking off ledges.
 const LEDGE_PROBE_AHEAD: float = 0.8
 const LEDGE_PROBE_DEPTH: float = 2.0
+const SMALL_POTION := preload("res://scenes/items/health_potion.tscn")
 
 ## Collision mask for line-of-sight rays: layer 1 = world geometry (ADR-0010).
 ## Masking to world only means actors (player layer 2, enemies layer 3) never
@@ -144,20 +145,21 @@ func _apply_sprite_texture() -> void:
 
 ## Shows the current wind-up pose. Returns false if this enemy has no wind-up art.
 func show_melee_windup(elapsed: float) -> bool:
-	return _show_melee_frame(&"windup", elapsed, 0, true)
+	return data != null and _show_attack_frame(data.melee_attack_frames, &"windup", elapsed, 0, true)
 
 
 ## Updates the billboard from the start of the lunge. A negative time ends playback.
 func show_melee_swing(elapsed: float) -> void:
 	# The original attack clip starts with a ready pose. The lunge starts on frame one.
-	if elapsed < 0.0 or not _show_melee_frame(&"attack", elapsed, 1, false):
+	if elapsed < 0.0 or data == null or not _show_attack_frame(
+			data.melee_attack_frames, &"attack", elapsed, 1, false):
 		_apply_sprite_texture()
 
 
-func _show_melee_frame(animation: StringName, elapsed: float, first_frame: int, hold_last: bool) -> bool:
+func _show_attack_frame(frames: SpriteFrames, animation: StringName, elapsed: float,
+		first_frame: int, hold_last: bool) -> bool:
 	if _sprite == null or data == null or data.sprite_texture == null:
 		return false
-	var frames: SpriteFrames = data.melee_attack_frames
 	if frames == null or not frames.has_animation(animation):
 		return false
 	var last_frame: int = frames.get_frame_count(animation) - 1
@@ -581,12 +583,17 @@ func update_ranged_attack(target: Node3D, delta: float) -> void:
 			_ranged_aim_target_id = target.get_instance_id()
 			_ranged_aim_elapsed = 0.0
 			_ranged_release_elapsed = -1.0
-			_sprite.texture = frames.get_frame_texture(&"attack", 0)
-			return
-		_ranged_aim_elapsed += delta
-		var aim_duration: float = frames.get_frame_duration(&"attack", 0) / frames.get_animation_speed(&"attack")
-		if _ranged_aim_elapsed < aim_duration:
-			return
+		else:
+			_ranged_aim_elapsed += delta
+		# Archers draw over several frames. The caster aims on attack frame zero.
+		if frames.has_animation(&"windup"):
+			if _show_attack_frame(frames, &"windup", _ranged_aim_elapsed, 0, false):
+				return
+		else:
+			var aim_duration := frames.get_frame_duration(&"attack", 0) / frames.get_animation_speed(&"attack")
+			if _ranged_aim_elapsed < aim_duration:
+				_sprite.texture = frames.get_frame_texture(&"attack", 0)
+				return
 		cancel_ranged_aim()
 	fire_at(target)
 
@@ -599,19 +606,18 @@ func cancel_ranged_aim() -> void:
 
 func _show_ranged_release() -> void:
 	var frames: SpriteFrames = data.ranged_attack_frames
-	var remaining: float = _ranged_release_elapsed * frames.get_animation_speed(&"attack")
-	for frame: int in range(1, frames.get_frame_count(&"attack")):
-		remaining -= frames.get_frame_duration(&"attack", frame)
-		if remaining < 0.0:
-			_sprite.texture = frames.get_frame_texture(&"attack", frame)
-			return
+	var first_frame := 0 if frames.has_animation(&"windup") else 1
+	if _show_attack_frame(frames, &"attack", _ranged_release_elapsed, first_frame, false):
+		return
 	_ranged_release_elapsed = -1.0
 	_apply_sprite_texture()
 
 
 func fire_at(target: Node3D) -> void:
-	# Fire from roughly chest height so projectiles don't clip the floor.
-	var from: Vector3 = global_position + Vector3(0.0, 0.8, 0.0)
+	# The bow grip sits at the body origin. Spells launch from the raised wand.
+	var from := global_position
+	if data.spell != null:
+		from.y += 0.8
 	var speed: float = data.spell.projectile_speed if data.spell != null else data.projectile_speed
 	var target_vel: Vector3 = (target as CharacterBody3D).velocity if target is CharacterBody3D else Vector3.ZERO
 	var direction: Vector3 = (aim_point(body_center(target), target_vel, from, speed, data.aim_lead) - from).normalized()
@@ -620,9 +626,9 @@ func fire_at(target: Node3D) -> void:
 		if not _cast_spell(data.spell, from, direction):
 			return
 	elif data.attack_projectile != null:
-		# Legacy projectile path for enemies defined before the spell field (ADR-0023).
+		# Physical projectiles use their own damage and collision settings.
 		if Projectile.spawn(data.attack_projectile, from, direction,
-				data.projectile_speed, data.damage, data.projectile_color) == null:
+				data.projectile_speed, data.damage, data.projectile_color, self) == null:
 			return
 	else:
 		return
@@ -842,8 +848,25 @@ func _on_died() -> void:
 	var name_str: String = data.display_name if data != null else "Unknown"
 	Log.info("Enemy", "%s died" % name_str)
 	_spawn_death_billboard()
+	if data != null and data.small_potion_chance > 0.0 and data.drops_small_potion(randf()):
+		_drop_small_potion()
 	EventBus.enemy_died.emit(self)
 	queue_free()
+
+
+func _drop_small_potion() -> void:
+	# The enemy's origin is at its waist. Find the floor even on ramps and stairs.
+	var query := PhysicsRayQueryParameters3D.create(
+		global_position, global_position + Vector3.DOWN * LEDGE_PROBE_DEPTH, WORLD_LAYER_MASK)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var vial := SMALL_POTION.instantiate() as Area3D
+	vial.top_level = true
+	vial.position = hit["position"]
+	# A lethal overlap can happen while the physics server is processing contacts.
+	# Add a sibling so the pickup survives the enemy and unloads with the level.
+	get_parent().add_child.call_deferred(vial)
 
 
 func _spawn_death_billboard() -> void:

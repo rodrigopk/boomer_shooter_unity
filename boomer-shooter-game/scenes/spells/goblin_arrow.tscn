@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/spells/enemy_projectile.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/goblin_arrow.png" id="2_arrow"]
+
+[node name="GoblinArrow" instance=ExtResource("1_base")]
+pulse_amount = 0.0
+
+[node name="Sprite" parent="." index="1"]
+pixel_size = 0.016
+texture = ExtResource("2_arrow")

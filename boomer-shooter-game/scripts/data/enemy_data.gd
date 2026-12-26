@@ -9,23 +9,25 @@ extends Resource
 @export var faction: Factions.Faction = Factions.Faction.GOBLINOID
 
 @export var max_health: int = 0
+@export_range(0.0, 1.0, 0.01) var small_potion_chance: float = 0.0
 @export var move_speed: float = 0.0
 @export var damage: int = 0
 @export var detection_range: float = 0.0
 @export var sprite_texture: Texture2D
 ## Optional melee "windup" and "attack" animations. The lunge starts on attack frame one.
 @export var melee_attack_frames: SpriteFrames
-## Optional ranged "attack" animation. Frame zero aims, frame one releases.
+## Ranged attacks with a "windup" clip release on "attack" frame zero.
+## Without a windup, frame zero aims and frame one releases.
 @export var ranged_attack_frames: SpriteFrames
 @export var attack_projectile: PackedScene
 
-## The single spell this enemy casts (ADR-0023). When set it supersedes the legacy
+## The single spell this enemy casts (ADR-0023). When set it supersedes the
 ## attack_projectile path: fire_at delivers it via the shared Projectile / ConeArea
 ## factories at the spell's baseline damage. Enemies never rotate spells.
 @export var spell: SpellData
 
 
-## True when this enemy attacks at range — it has a spell or the legacy projectile.
+## True when this enemy attacks at range — it has a spell or the physical projectile.
 ## Melee enemies have neither and chase/strafe instead.
 func is_ranged() -> bool:
 	return spell != null or attack_projectile != null
@@ -104,3 +106,8 @@ func is_ranged() -> bool:
 # Seconds two friendly-faction members linger together when socializing. 0
 # disables socializing for this enemy.
 @export var socialize_time: float = 0.0
+
+
+## randf() includes both endpoints, so a guaranteed drop must also accept 1.0.
+func drops_small_potion(roll: float) -> bool:
+	return small_potion_chance >= 1.0 or roll < small_potion_chance

@@ -1,0 +1,58 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/goblin_archer_attack.png" id="1_wm2gf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m8dkx"]
+atlas = ExtResource("1_wm2gf")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ebe2q"]
+atlas = ExtResource("1_wm2gf")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4ixij"]
+atlas = ExtResource("1_wm2gf")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_apwpn"]
+atlas = ExtResource("1_wm2gf")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bmkmh"]
+atlas = ExtResource("1_wm2gf")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ctrbi"]
+atlas = ExtResource("1_wm2gf")
+region = Rect2(384, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 14.0,
+"texture": SubResource("AtlasTexture_m8dkx")
+}, {
+"duration": 20.0,
+"texture": SubResource("AtlasTexture_ebe2q")
+}, {
+"duration": 27.0,
+"texture": SubResource("AtlasTexture_4ixij")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 200.0
+}, {
+"frames": [{
+"duration": 20.0,
+"texture": SubResource("AtlasTexture_apwpn")
+}, {
+"duration": 20.0,
+"texture": SubResource("AtlasTexture_bmkmh")
+}, {
+"duration": 46.0,
+"texture": SubResource("AtlasTexture_ctrbi")
+}],
+"loop": false,
+"name": &"windup",
+"speed": 200.0
+}]

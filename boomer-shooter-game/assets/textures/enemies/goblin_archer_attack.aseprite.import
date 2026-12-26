@@ -1,0 +1,13 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bukyoomuf2kgo"
+path="res://.godot/imported/goblin_archer_attack.aseprite-145c9039adf395707adb9b1fd3cbb742.res"
+
+[deps]
+
+source_file="res://assets/textures/enemies/goblin_archer_attack.aseprite"
+dest_files=["res://.godot/imported/goblin_archer_attack.aseprite-145c9039adf395707adb9b1fd3cbb742.res"]
+
+[params]

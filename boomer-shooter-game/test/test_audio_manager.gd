@@ -31,13 +31,11 @@ func test_enemy_cast_starts_audio_only_for_ranged_attack() -> void:
 	assert_true(manager._cast_players[ICE_CONE.resource_path].playing)
 
 
-# Build a spy-able AudioManager. Not added to the tree (so _ready is not called
-# twice); we invoke _ready() once to wire its EventBus subscriptions.
+# Stub the cue logger before entering the tree and subscribing to gameplay events.
 func _make_manager() -> Object:
 	var am: Object = partial_double(AudioManagerScript).new()
-	autofree(am)
 	stub(am, "_play").to_do_nothing()
-	am._ready()
+	add_child_autofree(am)
 	return am
 
 
@@ -99,7 +97,9 @@ func test_hurt_sound_overlaps_other_cues_and_plays_after_restart() -> void:
 	assert_true(manager._hurt_player.playing, "lethal damage plays the hurt sound")
 	assert_true(manager._cast_players[FIREBOLT.resource_path].playing, "the cast keeps playing")
 	EventBus.player_died.emit()
-	manager._hurt_player.stop()
+	assert_false(manager._hurt_player.playing)
+	assert_true(manager._death_player.playing)
+	assert_eq(manager._death_player.process_mode, Node.PROCESS_MODE_ALWAYS)
 	EventBus.player_health_changed.emit(70, 100)
 	assert_true(manager._hurt_player.playing, "the next run starts from full health")
 

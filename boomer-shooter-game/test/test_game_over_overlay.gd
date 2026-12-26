@@ -65,3 +65,32 @@ func test_confirm_returns_to_title_while_showing() -> void:
 	o._show("GAME OVER")
 	o._unhandled_input(_accept_event())
 	assert_called(o, "_return_to_title")
+
+
+func test_death_turns_and_lowers_camera_before_showing_prompt() -> void:
+	var camera := Camera3D.new()
+	camera.position.y = 1.6
+	camera.rotation.x = 0.4
+	add_child_autofree(camera)
+	camera.make_current()
+	var overlay := preload("res://scenes/ui/game_over_overlay.tscn").instantiate()
+	add_child_autofree(overlay)
+	var panel: Control = overlay.get_node("Control/PanelContainer")
+	var tint: ColorRect = overlay.get_node("Control/ColorRect")
+	var mouse_mode := Input.mouse_mode
+	EventBus.player_died.emit()
+	assert_true(get_tree().paused)
+	assert_false(panel.visible)
+	var tween: Tween = overlay.get("_death_tween")
+	if tween != null:
+		tween.custom_step(OverlayScript.FALL_SECONDS * 0.5)
+		assert_between(camera.position.y, 0.13, 1.59)
+		assert_almost_eq(camera.rotation.y, PI / 2.0, 0.01)
+		assert_gt(tint.color.r, tint.color.g)
+		assert_false(panel.visible)
+		tween.custom_step(OverlayScript.FALL_SECONDS * 0.5 + 0.01)
+		assert_almost_eq(camera.position.y, 0.12, 0.01)
+		assert_almost_eq(camera.basis.z.z, -1.0, 0.01)
+		assert_true(panel.visible)
+	get_tree().paused = false
+	Input.mouse_mode = mouse_mode

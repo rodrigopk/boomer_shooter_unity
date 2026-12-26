@@ -33,13 +33,13 @@ gargoyle chain switches, and the orc Melee Chaser).
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
 | Tests | 372 GUT unit tests across 41 test scripts, all passing |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
-| Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, player damage, and doors opening |
+| Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, player damage and death, doors opening, chains, and potions |
 
 ## Features
 
 **Core loop:** move → cast spells → fight enemies → pull the levers (in the Undercroft, the
 Library lever opens the Cistern Gate; the Bone Chapel lever opens the Seal Gate and the
-crypt shortcut and arms the exit) → walk down the Descent Stair to the exit chamber to win. Die and you lose. Either way you can restart.
+crypt shortcut and arms the exit) → walk down the Descent Stair to the exit chamber to win. On death, the view turns 180° and falls to the ground under a red tint before the Game Over prompt appears. Either way you can restart.
 
 **Health potions** — Walk over a red vial while injured to recover 25% (small) or 50% (medium) of maximum HP. Each vial is single-use and stays in place at full health.
 

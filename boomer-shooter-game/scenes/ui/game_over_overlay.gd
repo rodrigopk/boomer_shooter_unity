@@ -8,6 +8,11 @@ extends CanvasLayer
 ## here defensively) so it keeps receiving input while the tree is paused.
 
 const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
+const FALL_SECONDS := 1.6 / 1.5
+const FLOOR_HEIGHT := 0.12
+const DEATH_TINT := Color(0.65, 0.0, 0.0, 0.45)
+
+var _death_tween: Tween
 
 # Resolved when the node enters the tree (the human-built scene supplies these);
 # null in unit tests, where every access below is guarded.
@@ -58,10 +63,33 @@ func _apply_presentation() -> void:
 	# Free the cursor so the player can read the overlay; player.gd captures it
 	# again on the next run.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if outcome_text == "GAME OVER":
+		_play_death_sequence()
+
+
+func _play_death_sequence() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var panel: Control = $Control/PanelContainer
+	var tint: ColorRect = $Control/ColorRect
+	panel.hide()
+	tint.color = Color(DEATH_TINT, 0.0)
+
+	# The camera is relative to the player's feet. Turn from the current aim
+	# and level the view as it settles just above the floor.
+	_death_tween = create_tween().set_parallel()
+	_death_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_death_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var turn := Vector3(0.0, camera.rotation.y + PI, 0.0)
+	_death_tween.tween_property(camera, "rotation", turn, FALL_SECONDS)
+	_death_tween.tween_property(camera, "position:y", FLOOR_HEIGHT, FALL_SECONDS)
+	_death_tween.tween_property(tint, "color", DEATH_TINT, FALL_SECONDS)
+	_death_tween.chain().tween_callback(panel.show)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_showing:
+	if not is_showing or (_death_tween != null and _death_tween.is_running()):
 		return
 	if event.is_action_pressed("ui_accept"):
 		_return_to_title()

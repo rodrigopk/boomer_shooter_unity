@@ -13,6 +13,7 @@ const FIRE_DEATH: AudioStream = preload("res://assets/audio/enemies/dying_in_fla
 const ICE_BREAKING: AudioStream = preload("res://assets/audio/enemies/ice_breaking.mp3")
 const MELEE_SWING: AudioStream = preload("res://assets/audio/enemies/swing.mp3")
 const MELEE_IMPACT: AudioStream = preload("res://assets/audio/enemies/crush.mp3")
+const PLAYER_DEATH: AudioStream = preload("res://assets/audio/player/dying_scream.mp3")
 const PLAYER_HURT: AudioStream = preload("res://assets/audio/player/eh.mp3")
 const DOOR_OPENING: AudioStream = preload("res://assets/audio/props/door_opening.mp3")
 const CHAIN_PULL: AudioStream = preload("res://assets/audio/props/pull_chain.mp3")
@@ -27,6 +28,7 @@ var _firebolt_impact_player: AudioStreamPlayer
 var _fire_death_player: AudioStreamPlayer
 var _ice_breaking_player: AudioStreamPlayer
 var _melee_impact_player: AudioStreamPlayer
+var _death_player: AudioStreamPlayer
 var _hurt_player: AudioStreamPlayer
 var _door_opening_player: AudioStreamPlayer
 var _chain_player: AudioStreamPlayer
@@ -41,6 +43,10 @@ func _ready() -> void:
 	_ice_breaking_player = _add_sound_player(ICE_BREAKING)
 	var melee_player := _add_sound_player(MELEE_SWING)
 	_melee_impact_player = _add_sound_player(MELEE_IMPACT)
+	_death_player = _add_sound_player(PLAYER_DEATH)
+	# Gameplay pauses immediately on death. Keep the scream audible until scene change.
+	_death_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().scene_changed.connect(_death_player.stop)
 	_hurt_player = _add_sound_player(PLAYER_HURT)
 	# Keep the short hurt cue audible over simultaneous spell impacts.
 	_hurt_player.volume_db = 5.0
@@ -111,6 +117,8 @@ func _on_enemy_died(_enemy: Node) -> void:
 
 func _on_player_died() -> void:
 	_last_health = -1
+	_hurt_player.stop()
+	_death_player.play()
 	_play("player_died")
 
 

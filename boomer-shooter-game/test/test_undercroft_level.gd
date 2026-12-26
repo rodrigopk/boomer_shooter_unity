@@ -131,6 +131,26 @@ func test_enemy_mix() -> void:
 	assert_eq(archers, 2)
 
 
+func test_one_trap_of_each_kind_is_linked_to_its_own_plate() -> void:
+	var fired: Array[Trap] = []
+	for plate: PressurePlate in _level.find_children("*", "", true, false).filter(
+			func(n: Node) -> bool: return n is PressurePlate):
+		assert_eq(plate.traps.size(), 1, String(plate.name))
+		fired.append_array(plate.traps)
+	assert_eq(fired.size(), 2)
+	assert_eq(fired.filter(func(t: Trap) -> bool: return t is SpikeTrap).size(), 1)
+	assert_eq(fired.filter(func(t: Trap) -> bool: return t is SwingingBlade).size(), 1)
+
+
+func test_no_trap_near_the_start() -> void:
+	# The Tower Foot, Gatehouse and Long Gallery all lie west of the Great Hall (x 37).
+	var parts: Array[Node] = _level.find_children("*", "", true, false).filter(
+		func(n: Node) -> bool: return n is Trap or n is PressurePlate)
+	assert_eq(parts.size(), 4)
+	for part: Node3D in parts:
+		assert_gt(part.position.x, 37.0, String(part.name))
+
+
 func test_level_exit_sits_in_descent_chamber() -> void:
 	if _level == null:
 		fail_test("scene missing")

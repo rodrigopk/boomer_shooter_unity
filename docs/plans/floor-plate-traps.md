@@ -185,14 +185,8 @@ Approved by Rodrigo after the first version. Damage, cooldowns and swing timing 
 
 ### Later: screen effects for all player damage
 
-Requested by Rodrigo on 2026-12-25, not started. Add effects like the screen blood to all other
-damage the player takes: melee hits, arrows, enemy spells and falls. It needs its own approved
-plan. Questions for that plan:
-
-- Does every source show blood, or does each get its own look, such as scorching for fire?
-- Should small hits show less than big ones? Trap hits cost 35 to 45 HP, an arrow only 8.
-- `Trap.strike()` starts the effect today. Listening to the player's `Health.damaged` signal
-  would cover every source in one place, but the signal doesn't say what kind of damage it was.
+Requested by Rodrigo on 2026-12-25: effects like the screen blood for all other damage the player
+takes. See [its plan](player-damage-screen-effects.md).
 
 ## Known limits
 

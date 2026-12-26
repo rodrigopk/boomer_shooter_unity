@@ -89,6 +89,9 @@ about 230 m, under a minute of walking at 5 m/s, so a first run should take abou
   around its stairwell. The Descent Stair moves 2 m east, to map `(86, 30)`, to fit its
   landing.
 
+- **Traps** were added on 2026-12-25: spikes at the foot of the Library steps and a swinging blade
+  in the Crypt entry. See [undercroft-traps.md](undercroft-traps.md).
+
 ## Out of scope
 
 Keys, secret doors, monster closets/teleport ambushes, water physics, an actual Level 2.

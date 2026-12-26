@@ -92,7 +92,9 @@ Traps run for about 30 s and rearm 90 s later. The plate stays sunk until they a
 a raised plate means danger. An idle blade is hidden: only its bracket and the dark slits in
 the ceiling and wall give it away. It drops out as the trap fires and retracts on its last swing. Players can step around or jump a plate, and can lure enemies
 over one. Trap damage has no attacker, so enemies blame nobody and trap kills give no spell
-experience. Enemies don't avoid plates, so keep plates off patrol routes
+experience. In the Undercroft, spikes at the foot of the Library steps are a weapon: run up or
+down the steps with enemies behind you and the spikes catch them. A blade at the Crypt entry
+punishes anyone who runs in without looking. Enemies don't avoid plates, so keep plates off patrol routes
 ([ADR-0035](adr/0035-pressure-plate-traps-and-trap-data.md)).
 
 **Bleeding** follows every trap hit for 2 s, and another hit restarts it. It is feedback only

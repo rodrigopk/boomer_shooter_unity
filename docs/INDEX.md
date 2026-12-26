@@ -56,6 +56,7 @@ on every ADR create or status change.**
 | [0033](adr/0033-levels-blocked-out-by-committed-builder-scripts.md) | Levels blocked out by committed builder scripts | Proposed | 2026-12-25 |
 | [0034](adr/0034-spellbook-with-per-spell-levels.md) | Spellbook with per-spell levels, replacing wands and the bag (supersedes ADR-0023) | Accepted | 2026-12-25 |
 | [0035](adr/0035-pressure-plate-traps-and-trap-data.md) | Pressure-plate traps — linked components, `TrapData`, and positional sound | Accepted | 2026-12-25 |
+| [0036](adr/0036-damage-kinds-and-player-screen-effects.md) | Damage kinds on `Health`, and one owner for the player's screen effects | Accepted | 2026-12-25 |
 
 ## Plans
 
@@ -99,6 +100,8 @@ the work it describes.
 | [Spellbook and Spell Levels](plans/spellbook-and-spell-levels.md) | Implemented |
 | [Pressure-Plate Traps — Swinging Blade and Floor Spikes](plans/floor-plate-traps.md) | Implemented |
 | [Pressure-Plate Traps: Implementation Steps](plans/floor-plate-traps-implementation.md) | Implemented |
+| [Screen Effects for All Player Damage](plans/player-damage-screen-effects.md) | Accepted |
+| [Traps in the Undercroft](plans/undercroft-traps.md) | Implemented |
 
 ## Tooling
 

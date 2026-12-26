@@ -21,6 +21,9 @@ const GARGOYLE: SpriteFrames = preload("res://assets/textures/props/gargoyle_cha
 const POTION_SCENE: PackedScene = preload("res://scenes/items/health_potion.tscn")
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 const TORCH_SCENE: PackedScene = preload("res://scenes/props/torch.tscn")
+const PLATE_SCENE: PackedScene = preload("res://scenes/traps/pressure_plate.tscn")
+const SPIKES_SCENE: PackedScene = preload("res://scenes/traps/spike_trap.tscn")
+const BLADE_SCENE: PackedScene = preload("res://scenes/traps/swinging_blade.tscn")
 const CHASER: Resource = preload("res://resources/enemies/melee_chaser.tres")
 const ARCHER: Resource = preload("res://resources/enemies/goblin_archer.tres")
 const CASTER: Resource = preload("res://resources/enemies/ranged_caster.tres")
@@ -99,6 +102,21 @@ var casters: Array[Vector3] = [
 # Great Hall pillars and the south side of Warden's Court.
 var archers: Array[Vector3] = [Vector3(47, 0, 36), Vector3(69, 0, 36)]
 
+## Traps, each fired by its own plate (docs/plans/undercroft-traps.md). "pitch" tilts a
+## plate to lie on a ramp. "slits" are the slots a blade hides in, cut into whichever box of
+## `room` holds the slit's centre.
+var traps: Array[Dictionary] = [
+	# The plate's height up the steps matters: any lower, and an orc chasing the player down
+	# treads on it just as the player crosses the spikes.
+	{"name": "LibrarySteps", "scene": SPIKES_SCENE, "pos": Vector3(47, 0, 23.4), "yaw": 0.0,
+		"plate": Vector3(46.55, 1.2375, 18.7), "pitch": rad_to_deg(atan2(1.5, 4.0))},
+	{"name": "CryptEntry", "scene": BLADE_SCENE, "pos": Vector3(67.3, 3, 55.15), "yaw": 90.0,
+		"plate": Vector3(63.7, -1, 56), "pitch": 0.0, "room": "OssuaryCrypt",
+		"slits": [
+			{"pos": Vector3(67.3, 3.18, 53.45), "size": Vector3(0.24, 0.5, 3.3)},
+			{"pos": Vector3(67.3, 1.78, 52.1), "size": Vector3(0.24, 2.6, 0.18)}]},
+]
+
 ## Wall torches, as (x, floor y, z), 0.575 m in from the wall line (0.35 m off its face).
 ## Only two in the Ossuary Crypt, so it reads as the dark part of the level.
 var torches: Array[Vector3] = [
@@ -117,15 +135,17 @@ var torches: Array[Vector3] = [
 ## The bot playtest route (ADR-0030) between the two stairs, as (x, floor y, z). "L1"
 ## and "L2" mark the lever interact points, 0.26 m in front of each lever as in Torch
 ## Keep. The Library leg climbs the west balcony ramp; the court leg crosses the dais on
-## its ramp line (z 30), since the dais's other edges are a 1 m step.
+## its ramp line (z 30), since the dais's other edges are a 1 m step. It walks around both
+## pressure plates: past the Library steps' east side and the Crypt entry's south side.
 var route_middle: Array = [
 	Vector3(12, 0, 27.2), Vector3(12, 0, 32), Vector3(20, 0, 32.5), Vector3(37, 0, 32.5),
-	Vector3(39, 0, 32.5), Vector3(41.5, 0, 34.5), Vector3(47, 0, 34.5), Vector3(47, 0, 20),
+	Vector3(39, 0, 32.5), Vector3(41.5, 0, 34.5), Vector3(47, 0, 34.5),
+	Vector3(47.55, 0.3, 21.2), Vector3(47.55, 1.5, 17),
 	Vector3(47, 1.5, 15), Vector3(39.75, 1.5, 13.5), Vector3(39.75, 3, 8.5),
 	["L1", Vector3(40.6, 3, 7.025)],
-	Vector3(39.75, 3, 8.5), Vector3(39.75, 1.5, 13.5), Vector3(47, 1.5, 15), Vector3(47, 0, 20),
-	Vector3(47, 0, 33), Vector3(47, 0, 44), Vector3(47, 0, 47.5), Vector3(58.5, 0, 47.5),
-	Vector3(58.5, 0, 56), Vector3(68, -1, 56), Vector3(71, -1, 57), Vector3(71, -1, 60),
+	Vector3(39.75, 3, 8.5), Vector3(39.75, 1.5, 13.5), Vector3(47, 1.5, 15),
+	Vector3(47.55, 1.5, 17), Vector3(47.55, 0.3, 21.2), Vector3(47, 0, 33), Vector3(47, 0, 44), Vector3(47, 0, 47.5), Vector3(58.5, 0, 47.5),
+	Vector3(58.5, 0, 56), Vector3(61.8, -0.9, 56.5), Vector3(63.7, -1, 57.5), Vector3(68, -1, 57), Vector3(71, -1, 57), Vector3(71, -1, 60),
 	Vector3(73.5, -1, 60),
 	["L2", Vector3(78.975, -1, 64.4)],
 	Vector3(73.5, -1, 60), Vector3(71, -1, 60), Vector3(71, -1, 46), Vector3(71, 0, 40),
@@ -133,6 +153,7 @@ var route_middle: Array = [
 	Vector3(81, 0, 30), Vector3(81, 0, 34.6)]
 
 var _materials: Dictionary = {}
+var _slit_material: StandardMaterial3D
 var _root: Node3D
 var _source: Node
 
@@ -150,7 +171,7 @@ func build() -> void:
 		_adopt(_source.get_node(keep), _root)
 	for area: String in ["TowerFoot", "TowerLanding", "Gatehouse", "LongGallery", "GreatHall",
 			"Library", "FloodedCistern", "DrownedShrine", "OssuaryCrypt", "BoneChapel",
-			"WardensCourt", "DescentLanding", "DescentStair", "Gates", "Levers", "Enemies"]:
+			"WardensCourt", "DescentLanding", "DescentStair", "Gates", "Levers", "Traps", "Enemies"]:
 		var group := Node3D.new()
 		group.name = area
 		_root.add_child(group)
@@ -164,6 +185,7 @@ func build() -> void:
 	_build_levers()
 	_build_locked_door()
 	_build_level_exit()
+	_build_traps()
 	_build_enemies()
 	_add_potion("GreatHall", Vector3(43.5, 0, 27), false)
 	_add_potion("DrownedShrine", Vector3(31, 0, 56), true)
@@ -519,6 +541,44 @@ func _add_potion(room: String, spot: Vector3, medium: bool) -> void:
 	potion.position = spot
 	potion.set("medium", medium)
 	_group(room).add_child(potion)
+
+
+func _build_traps() -> void:
+	for t: Dictionary in traps:
+		var trap := (t["scene"] as PackedScene).instantiate() as Trap
+		trap.name = "%sTrap" % t["name"]
+		trap.position = t["pos"]
+		trap.rotation_degrees.y = t["yaw"]
+		_group("Traps").add_child(trap)
+		var plate := PLATE_SCENE.instantiate() as PressurePlate
+		plate.name = "%sPlate" % t["name"]
+		plate.position = t["plate"]
+		plate.rotation_degrees.x = t["pitch"]
+		_group("Traps").add_child(plate)
+		plate.traps = [trap]
+		for slit: Dictionary in t.get("slits", []):
+			_cut_slit(t["room"], slit["pos"], slit["size"])
+
+
+## Cuts a dark slot into the box of `room` that contains `centre`. A CSG child set to
+## subtract carves its shape out of its parent.
+func _cut_slit(room: String, centre: Vector3, size: Vector3) -> void:
+	for child: Node in _group(room).get_children():
+		var box := child as CSGBox3D
+		if box == null or not AABB(box.position - box.size / 2.0, box.size).has_point(centre):
+			continue
+		var slit := CSGBox3D.new()
+		slit.name = "BladeSlit"
+		slit.operation = CSGShape3D.OPERATION_SUBTRACTION
+		slit.position = centre - box.position
+		slit.size = size
+		if _slit_material == null:
+			_slit_material = StandardMaterial3D.new()
+			_slit_material.albedo_color = Color(0.045, 0.033, 0.045)
+		slit.material = _slit_material
+		box.add_child(slit)
+		return
+	Log.error("Builder", "no box in %s for the slit at %s" % [room, centre])
 
 
 func _build_enemies() -> void:

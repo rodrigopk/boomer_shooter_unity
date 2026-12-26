@@ -75,8 +75,9 @@ Ranged Casters never drop potions. Uncollected drops disappear on restart.
   Step around a plate or jump over it to avoid the trap. Blades stay hidden behind narrow
   slits in the ceiling and wall until they fire. A trap hit bleeds for two seconds, for show
   only: blood at the edges of your screen, bloody boot prints behind a wounded enemy, and a
-  splash when a trap kills one. No real level uses them yet: run
-  `scenes/levels/debug/debug_traps_run.tscn` with F6 to try them.
+  splash when a trap kills one. The Undercroft has one of each: spikes at the foot of the
+  Library steps, which you can lure enemies onto, and a blade at the entry to the Ossuary
+  Crypt. Run `scenes/levels/debug/debug_traps_run.tscn` with F6 to try every kind.
 - **Fall damage** for the player and enemies, scaled to max health.
 - **HUD** with health, a wizard portrait that winces on damage, smiles on healing, and shows worsening injuries at 80%, 60%, 40%, and 20% health, the active spell's name and level, a bar showing progress to its next level,
   and a crosshair that shows the current spell.

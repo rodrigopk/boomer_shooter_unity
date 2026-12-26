@@ -7,6 +7,8 @@ extends CanvasLayer
 
 enum Pose { NEUTRAL, FLINCH, WINCE, GRIN, SMILE }
 
+const DAMAGE_STAGES := 5
+
 var _previous_hp: int = -1
 var _reaction: Tween
 
@@ -21,6 +23,7 @@ var _reaction: Tween
 
 
 func _ready() -> void:
+	_portrait.vframes = DAMAGE_STAGES
 	EventBus.player_health_changed.connect(_on_health_changed)
 	EventBus.active_spell_changed.connect(_on_spell_changed)
 	EventBus.held_wand_changed.connect(_on_held_wand_changed)
@@ -33,23 +36,31 @@ func _ready() -> void:
 
 func _on_health_changed(current: int, max_hp: int) -> void:
 	_update_readout(_health_label, current, max_hp)
-	# Potions are currently the only source of healing.
-	if max_hp > 0 and _previous_hp >= 0 and current != _previous_hp:
+	if max_hp <= 0:
+		return
+	# Rows track damage in 20% steps. Columns track expressions independently.
+	var lost_hp := clampi(max_hp - current, 0, max_hp)
+	var row := mini(floori(float(lost_hp) * DAMAGE_STAGES / max_hp), DAMAGE_STAGES - 1)
+	_portrait.frame_coords = Vector2i(_portrait.frame_coords.x, row)
+	if _previous_hp >= 0 and current != _previous_hp:
 		_play_reaction(current < _previous_hp)
-	if max_hp > 0:
-		_previous_hp = current
+	_previous_hp = current
+
+
+func _set_pose(pose: int) -> void:
+	_portrait.frame_coords = Vector2i(pose, _portrait.frame_coords.y)
 
 
 func _play_reaction(hurt: bool) -> void:
 	if _reaction != null:
 		_reaction.kill()
 	var first: int = Pose.FLINCH if hurt else Pose.GRIN
-	_portrait.frame = first
+	_set_pose(first)
 	_reaction = create_tween()
 	_reaction.tween_interval(0.07 if hurt else 0.09)
-	_reaction.tween_callback(_portrait.set_frame.bind(first + 1))
+	_reaction.tween_callback(_set_pose.bind(first + 1))
 	_reaction.tween_interval(0.27 if hurt else 0.5)
-	_reaction.tween_callback(_portrait.set_frame.bind(Pose.NEUTRAL))
+	_reaction.tween_callback(_set_pose.bind(Pose.NEUTRAL))
 
 
 func _on_held_wand_changed(wand: Wand) -> void:

@@ -237,6 +237,7 @@ func test_orc_slash_plays_through_recovery_and_resets_when_interrupted() -> void
 	e._state_machine.transition_to("attack")
 	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 0), "wind-up starts on entry")
 	_step(e, d.attack_windup, d.attack_windup)
+	e._update_walk(d.lunge_speed, 0.1)
 	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 1), "lunge starts the swing")
 	_step(e, 0.02, 0.02)
 	assert_eq(Health.of(player).current_health, 88, "close targets still take damage immediately")

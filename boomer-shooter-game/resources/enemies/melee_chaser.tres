@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dy0evoojybknu" path="res://scripts/data/enemy_data.gd" id="1_enemydata"]
 [ext_resource type="Texture2D" path="res://assets/textures/enemies/orc_chaser_v2.png" id="2_orcsprite"]
 [ext_resource type="SpriteFrames" path="res://assets/textures/enemies/orc_chaser_v2_attack.tres" id="3_attack"]
+[ext_resource type="SpriteFrames" path="res://assets/textures/enemies/orc_chaser_v2_walk.tres" id="walk"]
 
 [resource]
 script = ExtResource("1_enemydata")
@@ -12,6 +13,7 @@ small_potion_chance = 0.1
 move_speed = 5.5
 damage = 12
 detection_range = 15.0
+walk_frames = ExtResource("walk")
 sprite_texture = ExtResource("2_orcsprite")
 melee_attack_frames = ExtResource("3_attack")
 strafe_distance = 3.5

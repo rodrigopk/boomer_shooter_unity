@@ -76,6 +76,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _was_on_floor: bool = true
 var _fall_speed: float = 0.0
 
+var _walk_frame: float = 0.0
 var _melee_cooldown_remaining: float = 0.0
 var _ranged_cooldown_remaining: float = 0.0
 var _ranged_aim_target_id: int = 0
@@ -235,6 +236,9 @@ func _physics_process(delta: float) -> void:
 		_state_machine.physics_update(delta)
 	_guard_ledge()
 	move_and_slide()
+	# Actual travel keeps the feet still when a wall blocks the requested velocity.
+	var travel := get_position_delta()
+	_update_walk(Vector2(travel.x, travel.z).length() / delta if is_on_floor() else 0.0, delta)
 	_contact_damage()
 
 	# Fall damage on the airborne → grounded transition (ADR-0025). source = null so a
@@ -245,6 +249,22 @@ func _physics_process(delta: float) -> void:
 			_health.take_damage(dmg)
 		_fall_speed = 0.0
 	_was_on_floor = is_on_floor()
+
+
+func _update_walk(speed: float, delta: float) -> void:
+	if data == null or data.walk_frames == null or _sprite == null:
+		return
+	# A sidestepping archer can draw and a lunging orc can swing while moving.
+	if _current_state_name == "attack" or _ranged_aim_target_id != 0 or _ranged_release_elapsed >= 0.0:
+		return
+	if speed < 0.05 or data.move_speed <= 0.0:
+		_walk_frame = 0.0
+		_apply_sprite_texture()
+		return
+	var frames := data.walk_frames
+	var fps := frames.get_animation_speed(&"walk") * speed / data.move_speed
+	_walk_frame = fmod(_walk_frame + delta * fps, frames.get_frame_count(&"walk"))
+	_sprite.texture = frames.get_frame_texture(&"walk", int(_walk_frame))
 
 
 ## Advances attack cooldowns and the flee-gating clock. Split out of

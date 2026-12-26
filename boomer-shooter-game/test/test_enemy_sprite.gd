@@ -237,6 +237,7 @@ func test_ranged_caster_aims_then_flashes_on_release() -> void:
 	watch_signals(EventBus)
 
 	enemy.update_ranged_attack(target, 0.0)
+	enemy._update_walk(data.strafe_speed, 0.1)
 	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 0))
 	enemy.update_ranged_attack(target, 0.10)
 	assert_signal_not_emitted(EventBus, "enemy_attacked")
@@ -248,6 +249,7 @@ func test_ranged_caster_aims_then_flashes_on_release() -> void:
 	assert_signal_not_emitted(EventBus, "enemy_attacked")
 	enemy.update_ranged_attack(target, 0.09)
 	assert_signal_emitted_with_parameters(EventBus, "enemy_attacked", [enemy, "ranged"])
+	enemy._update_walk(data.strafe_speed, 0.1)
 	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 1))
 	enemy.tick_cooldowns(0.07)
 	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 2))
@@ -267,6 +269,7 @@ func test_goblin_archer_draws_cancels_and_releases_one_arrow() -> void:
 	assert_eq(enemy.faction, Factions.Faction.GOBLINOID)
 	assert_true(data.is_ranged())
 	enemy.update_ranged_attack(target, 0.0)
+	enemy._update_walk(data.strafe_speed, 0.1)
 	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 0))
 	enemy.update_ranged_attack(target, 0.11)
 	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 1))
@@ -277,6 +280,7 @@ func test_goblin_archer_draws_cancels_and_releases_one_arrow() -> void:
 	assert_eq(sprite.texture, frames.get_frame_texture(&"windup", 2))
 	assert_signal_not_emitted(EventBus, "enemy_attacked")
 	enemy.update_ranged_attack(target, 0.02)
+	enemy._update_walk(data.strafe_speed, 0.1)
 	assert_eq(sprite.texture, frames.get_frame_texture(&"attack", 0))
 	enemy.update_ranged_attack(target, 0.1)
 	assert_signal_emit_count(EventBus, "enemy_attacked", 1)
@@ -291,3 +295,23 @@ func test_goblin_archer_draws_cancels_and_releases_one_arrow() -> void:
 		assert_eq(arrow.sprite.texture.resource_path, "res://assets/textures/enemies/goblin_arrow.png")
 	enemy.tick_cooldowns(0.31)
 	assert_eq(sprite.texture, data.sprite_texture)
+
+
+func test_walk_cycles_advance_with_distance_and_stop_at_idle() -> void:
+	for kind: String in ["melee_chaser", "goblin_archer", "ranged_caster"]:
+		var data: EnemyData = load("res://resources/enemies/%s.tres" % kind)
+		var enemy := _make_enemy(data)
+		var sprite := _sprite_of(enemy)
+		var frames := data.walk_frames
+		assert_not_null(frames, kind)
+		if frames == null:
+			continue
+		var step := 1.0 / frames.get_animation_speed(&"walk")
+		enemy._update_walk(data.move_speed, step * 0.6)
+		assert_eq(sprite.texture, frames.get_frame_texture(&"walk", 0))
+		enemy._update_walk(data.move_speed * 0.5, step)
+		assert_eq(sprite.texture, frames.get_frame_texture(&"walk", 1))
+		enemy._update_walk(data.move_speed, step * 7.0)
+		assert_eq(sprite.texture, frames.get_frame_texture(&"walk", 0))
+		enemy._update_walk(0.0, step)
+		assert_eq(sprite.texture, data.sprite_texture)

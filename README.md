@@ -31,7 +31,7 @@ gargoyle chain switches, and the orc Melee Chaser).
 | Version | `0.3.0-alpha` (from `application/config/version` in `project.godot`) |
 | Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
-| Tests | 377 GUT tests across 41 test scripts |
+| Tests | 378 GUT tests across 41 test scripts |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
 | Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, player damage and death, doors opening, chains, and potions |
 
@@ -55,7 +55,7 @@ Ranged Casters never drop potions. Uncollected drops disappear on restart.
   - **Ice Cone** — a held spray of frost streaks, snowflakes, and ice crystals from the wand tip that lasts while you hold the button. At low levels it sways from side to side. Each tick damages enemies whose bodies overlap the spray and scatters snowflakes and ice crystals on impact.
 - **Firebolt and Lightning kills** leave a pile of ash after the enemy burns or is electrocuted.
 - **Ice Cone kills** leave a frozen statue that shatters when the player or another enemy touches it.
-- **Three enemy types,** drawn as billboard sprites:
+- **Three enemy types** use eight-frame walk cycles that follow movement speed. Attack animations take priority.
   - **Melee Chaser** — a horned, axe-wielding orc. Closes in, circles you, then winds up (it tints yellow) and lunges
     in a straight line with a downward axe chop. Side-step or back off during the wind-up to dodge. Only one chaser lunges at you at
     a time.

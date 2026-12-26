@@ -1,0 +1,67 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/orc_chaser_v2_walk.png" id="1_oxsuk"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sth4k"]
+atlas = ExtResource("1_oxsuk")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17kjl"]
+atlas = ExtResource("1_oxsuk")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_awyq3"]
+atlas = ExtResource("1_oxsuk")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_luwnc"]
+atlas = ExtResource("1_oxsuk")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sqh4x"]
+atlas = ExtResource("1_oxsuk")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pje7w"]
+atlas = ExtResource("1_oxsuk")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uep5i"]
+atlas = ExtResource("1_oxsuk")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eteyo"]
+atlas = ExtResource("1_oxsuk")
+region = Rect2(896, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sth4k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_17kjl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_awyq3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_luwnc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sqh4x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pje7w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uep5i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eteyo")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 14.285714285714285
+}]

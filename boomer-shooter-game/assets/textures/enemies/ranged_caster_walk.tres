@@ -1,0 +1,67 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/ranged_caster_walk.png" id="1_2b7d6"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r2i1w"]
+atlas = ExtResource("1_2b7d6")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bf1od"]
+atlas = ExtResource("1_2b7d6")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ncnpe"]
+atlas = ExtResource("1_2b7d6")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c3f7o"]
+atlas = ExtResource("1_2b7d6")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8qujw"]
+atlas = ExtResource("1_2b7d6")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3pfod"]
+atlas = ExtResource("1_2b7d6")
+region = Rect2(640, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_328tn"]
+atlas = ExtResource("1_2b7d6")
+region = Rect2(768, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mtc2c"]
+atlas = ExtResource("1_2b7d6")
+region = Rect2(896, 0, 128, 128)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r2i1w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bf1od")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ncnpe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c3f7o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8qujw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3pfod")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_328tn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mtc2c")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 9.090909090909092
+}]

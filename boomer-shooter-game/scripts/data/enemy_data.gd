@@ -14,6 +14,8 @@ extends Resource
 @export var damage: int = 0
 @export var detection_range: float = 0.0
 @export var sprite_texture: Texture2D
+## Optional equal-duration "walk" frames. Playback speed is authored for move_speed.
+@export var walk_frames: SpriteFrames
 ## Optional melee "windup" and "attack" animations. The lunge starts on attack frame one.
 @export var melee_attack_frames: SpriteFrames
 ## Ranged attacks with a "windup" clip release on "attack" frame zero.

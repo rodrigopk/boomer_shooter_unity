@@ -28,10 +28,10 @@ gargoyle chain switches, and the orc Melee Chaser).
 
 | Area | State |
 |------|-------|
-| Version | `0.3.0-alpha` (from `application/config/version` in `project.godot`) |
+| Version | `0.4.0-alpha` (from `application/config/version` in `project.godot`) |
 | Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
-| Tests | 378 GUT tests across 41 test scripts |
+| Tests | 380 GUT tests across 41 test scripts |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
 | Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, player damage and death, doors opening, chains, and potions |
 

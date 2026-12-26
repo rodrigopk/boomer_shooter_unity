@@ -37,7 +37,7 @@ cd boomer-shooter-{{VERSION}}-linux-x86_64
 | Cast spell (hold for Ice Cone) | Left mouse button |
 | Switch to Firebolt / Ice Cone / Lightning | `1` / `2` / `3` |
 | Interact (switches) | `E` |
-| Release / recapture the mouse | `Esc` |
-| Start / restart from a menu | `Enter` |
+| Pause / resume or go back from Controls | `Esc` |
+| Select / confirm | Left click, `Enter` or `Space` |
 
 The game starts fullscreen.

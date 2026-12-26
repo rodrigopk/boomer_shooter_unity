@@ -55,6 +55,7 @@ on every ADR create or status change.**
 | [0032](adr/0032-alpha-release-builds-headless-export-and-github-releases.md) | Alpha release builds — headless export, build script, GitHub Releases (supersedes ADR-0006) | Accepted | 2026-12-08 |
 | [0033](adr/0033-levels-blocked-out-by-committed-builder-scripts.md) | Levels blocked out by committed builder scripts | Proposed | 2026-12-25 |
 | [0034](adr/0034-spellbook-with-per-spell-levels.md) | Spellbook with per-spell levels, replacing wands and the bag (supersedes ADR-0023) | Accepted | 2026-12-25 |
+| [0035](adr/0035-pressure-plate-traps-and-trap-data.md) | Pressure-plate traps — linked components, `TrapData`, and positional sound | Accepted | 2026-12-25 |
 
 ## Plans
 
@@ -96,6 +97,8 @@ the work it describes.
 | [Ice Cone Hit-Test Fix](plans/ice-cone-hit-test-fix.md) | Implemented |
 | [Alpha Release Builds — macOS + Linux via Script and CI](plans/alpha-release-builds.md) | Implemented |
 | [Spellbook and Spell Levels](plans/spellbook-and-spell-levels.md) | Implemented |
+| [Pressure-Plate Traps — Swinging Blade and Floor Spikes](plans/floor-plate-traps.md) | Implemented |
+| [Pressure-Plate Traps: Implementation Steps](plans/floor-plate-traps-implementation.md) | Implemented |
 
 ## Tooling
 

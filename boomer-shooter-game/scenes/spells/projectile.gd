@@ -132,7 +132,8 @@ func _on_body_entered(body: Node3D) -> void:
 		if not is_instance_valid(_source):
 			_source = null
 		var previous_health: int = health.current_health
-		health.take_damage(_damage, _source, _enemy_death_frames)
+		var kind: Health.DamageKind = _spell.damage_kind if _spell != null else Health.DamageKind.CUT
+		health.take_damage(_damage, _source, _enemy_death_frames, kind)
 		if _spell != null and health.current_health < previous_health:
 			EventBus.spell_projectile_hit.emit(_spell, body)
 			EventBus.spell_damage_dealt.emit(_spell, _source, _damage, health.is_dead())

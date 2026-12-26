@@ -1,6 +1,9 @@
 class_name Health
 extends Node
 
+## What a hit looks like on screen (ADR-0036). It never changes how much damage is dealt.
+enum DamageKind { CUT, SHOCK, IMPACT }
+
 signal health_changed(current: int, max_health: int)
 ## Emitted whenever a positive amount of damage lands (before any death). Lets
 ## actors react to being hit — e.g. an enemy fleeing to cover (ADR-0021) or
@@ -13,6 +16,9 @@ signal died
 var current_health: int
 ## Set only by the lethal hit, before the death signal is emitted.
 var death_frames: SpriteFrames
+## The kind of the hit being announced. Read it only while handling `damaged`: a newer hit
+## replaces it.
+var last_damage_kind: DamageKind = DamageKind.CUT
 var _is_dead: bool = false
 
 
@@ -29,8 +35,9 @@ func _ready() -> void:
 
 ## Applies damage. `source` is the actor that dealt it (passed by projectiles,
 ## cones, and melee per ADR-0024) so the victim can react to who hit it; it
-## defaults to null, keeping every existing caller valid.
-func take_damage(amount: int, source: Node = null, enemy_death_frames: SpriteFrames = null) -> void:
+## defaults to null, keeping every existing caller valid. `kind` picks the look only.
+func take_damage(amount: int, source: Node = null, enemy_death_frames: SpriteFrames = null,
+		kind: DamageKind = DamageKind.CUT) -> void:
 	# Guard: ignore non-positive damage
 	if amount <= 0:
 		return
@@ -45,6 +52,7 @@ func take_damage(amount: int, source: Node = null, enemy_death_frames: SpriteFra
 	if lethal:
 		_is_dead = true
 		death_frames = enemy_death_frames
+	last_damage_kind = kind
 	health_changed.emit(current_health, max_health)
 	damaged.emit(amount, source)
 

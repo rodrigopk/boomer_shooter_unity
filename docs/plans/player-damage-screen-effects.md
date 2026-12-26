@@ -1,6 +1,6 @@
 # Plan: Screen Effects for All Player Damage
 
-- **Status:** Accepted, not started
+- **Status:** Implemented
 - **Date:** 2026-12-25
 - **Deliverable:** every hit the player takes shows an effect at the screen edges that matches
   what caused it and how hard it hit.
@@ -150,6 +150,15 @@ owns the player's screen effects. Rodrigo accepted it on 2026-12-25.
 Approving this plan delegates the `player.tscn` change and the three Aseprite images to the agent.
 On completion, update `README.md`, `docs/GAME_DESIGN.md`, `docs/ARCHITECTURE.md` and
 `docs/INDEX.md`.
+
+## Results
+
+- **Phase 1 is done.** Light blood reuses 50 of the heavy image's 150 droplets, so a light hit
+  during a heavy one lines up with it and can't thin it.
+- **Phases 2 and 3 are done.** Rodrigo approved the shock and impact art on 2026-12-26.
+- **Dust is grey only.** Drafts with browns looked like fire or blood in the game.
+- **Clutter:** in a live orc fight (8 s, three hits) blood was visible 37% of the time.
+- **Checks:** 466 tests pass, and title → play → death → title → play → win → title works.
 
 ## Decisions
 

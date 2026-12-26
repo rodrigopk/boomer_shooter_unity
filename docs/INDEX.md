@@ -100,7 +100,7 @@ the work it describes.
 | [Spellbook and Spell Levels](plans/spellbook-and-spell-levels.md) | Implemented |
 | [Pressure-Plate Traps — Swinging Blade and Floor Spikes](plans/floor-plate-traps.md) | Implemented |
 | [Pressure-Plate Traps: Implementation Steps](plans/floor-plate-traps-implementation.md) | Implemented |
-| [Screen Effects for All Player Damage](plans/player-damage-screen-effects.md) | Accepted |
+| [Screen Effects for All Player Damage](plans/player-damage-screen-effects.md) | Implemented |
 | [Traps in the Undercroft](plans/undercroft-traps.md) | Implemented |
 
 ## Tooling

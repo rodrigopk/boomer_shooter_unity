@@ -7,6 +7,8 @@ enum CastType { PROJECTILE, CONE }
 
 @export var display_name: String = ""
 @export var damage: int = 0
+## How a hit from this spell looks on the player's screen (ADR-0036).
+@export var damage_kind: Health.DamageKind = Health.DamageKind.CUT
 @export var cooldown: float = 0.0
 @export var icon: Texture2D
 ## Optional non-looping "death" animation for enemies killed by this spell.

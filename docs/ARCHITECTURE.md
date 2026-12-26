@@ -157,17 +157,22 @@ other or to the UI.
   the level needs a slit cut there and in the wall it swings from. `debug_traps.tscn` shows
   how, with subtracting `CSGBox3D` children named `BladeSlot*`.
 - **`bleeding.gd`** — visual only; it never touches health, movement or AI. `Trap.strike()`
-  calls `Bleeding.start(victim)` after a hit has actually cost health. It adds itself to the
-  victim, or restarts if already there, and frees itself after 2 s. The player gets a screen
-  overlay on canvas layer 0, below the HUD. Enemies leave `BloodFootprint` sprites, placed on
+  calls `Bleeding.start(victim)` after a hit has actually cost an enemy health. It adds itself
+  to the victim, or restarts if already there, and frees itself after 2 s. Enemies leave `BloodFootprint` sprites, placed on
   world geometry with a ray and parented to the level, so the trail outlives the enemy.
+- **`screen_damage.gd`** — a child of the player that shows what just hurt them at the screen
+  edges, on canvas layer 0, below the HUD
+  ([ADR-0036](adr/0036-damage-kinds-and-player-screen-effects.md)). It listens to
+  `Health.damaged`, so damage sources never start it themselves. The look comes from
+  `Health.last_damage_kind` (`CUT`, `SHOCK` or `IMPACT`) and hits of 20 HP or more are heavy.
+  A new spell picks its kind with `damage_kind` in its `.tres`.
 
 > **Component (composition):** a small script attached as a child node that adds one
 > capability to whatever owns it. Instead of `player.gd` and `enemy.gd` each
 > re-implementing health, both get a `Health` child node.
 
 - **`health.gd`** — holds `max_health`/`current_health`, exposes
-  `take_damage(amount, source, enemy_death_frames)` and `heal(amount: int)`, and emits signals on change and on
+  `take_damage(amount, source, enemy_death_frames, kind)` and `heal(amount: int)`, and emits signals on change and on
   death. Attached to the player and to every enemy. Its public methods are unit-tested
   (it's a pure single-responsibility script — ideal TDD target).
 

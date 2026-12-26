@@ -12,6 +12,7 @@
 script = ExtResource("1_spelldata")
 display_name = "Lightning"
 damage = 10
+damage_kind = 1
 cooldown = 0.15
 icon = ExtResource("1_82p3d")
 enemy_death_frames = ExtResource("2_death")

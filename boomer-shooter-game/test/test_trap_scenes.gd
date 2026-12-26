@@ -6,7 +6,7 @@ extends GutTest
 const TEXTURE_DIR := "res://assets/textures/"
 const TEXTURES: Array[String] = [
 	"traps/rusted_metal", "traps/spike_base", "traps/pressure_plate", "traps/chain",
-	"blood/boot_print", "blood/screen_blood", "blood/blood_splash",
+	"blood/boot_print", "blood/screen_blood", "blood/screen_blood_light", "blood/blood_splash",
 ]
 const SCENES: Dictionary[String, Array] = {
 	"res://scenes/traps/swinging_blade.tscn":

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://crqsassue1th6"
+path="res://.godot/imported/impact.aseprite-52ebdff2e548799451f8a1e60ffe42ca.res"
+
+[deps]
+
+source_file="res://assets/textures/screen_damage/impact.aseprite"
+dest_files=["res://.godot/imported/impact.aseprite-52ebdff2e548799451f8a1e60ffe42ca.res"]
+
+[params]
+

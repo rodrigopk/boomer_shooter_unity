@@ -9,6 +9,8 @@
 [ext_resource type="Resource" uid="uid://lightning001" path="res://resources/spells/lightning.tres" id="6_0owmy"]
 [ext_resource type="Resource" uid="uid://icecone0001" path="res://resources/spells/ice_cone.tres" id="8_h17s1"]
 
+[ext_resource type="Script" path="res://scenes/effects/screen_damage.gd" id="9_screen"]
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8afob"]
 radius = 0.4
 height = 1.8
@@ -26,6 +28,11 @@ shape = SubResource("CapsuleShape3D_8afob")
 
 [node name="Health" type="Node" parent="." unique_id=746042417]
 script = ExtResource("2_dovo2")
+
+[node name="ScreenDamage" type="CanvasLayer" parent="." node_paths=PackedStringArray("health")]
+layer = 0
+script = ExtResource("9_screen")
+health = NodePath("../Health")
 
 [node name="SpellCaster" type="Node3D" parent="." unique_id=159564506 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("3_lvxji")

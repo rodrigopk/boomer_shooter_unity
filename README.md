@@ -42,7 +42,7 @@ Library lever opens the Cistern Gate; the Bone Chapel lever opens the Seal Gate 
 crypt shortcut and arms the exit) → walk down the Descent Stair to the exit chamber to win. On death, the view turns 180° and falls to the ground under a red tint before the Game Over prompt appears. Either way you can restart.
 
 **Health potions** — Walk over a red vial while injured to recover 25% (small) or 50% (medium) of maximum HP. Each vial is single-use and stays in place at full health.
-Each orc and Goblin Archer has an independent 10% chance to drop one small vial on death.
+Each orc and Goblin Archer has an independent 25% chance to drop one small vial on death.
 Ranged Casters never drop potions. Uncollected drops disappear on restart.
 
 - **A spellbook that grows with use.** You always carry all three spells, switch with the

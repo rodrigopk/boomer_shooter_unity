@@ -82,3 +82,25 @@ func test_cone_credits_each_tick_and_marks_the_kill() -> void:
 		[_spell, _source, 10, true])
 	cone.apply_damage_tick()
 	assert_signal_emit_count(EventBus, "spell_damage_dealt", 2, "a dead target gives nothing")
+
+
+# An archer can die while its arrow is still in the air.
+func test_projectile_still_hits_after_its_shooter_is_freed() -> void:
+	var target := _target(50)
+	var projectile := _projectile(20, _spell)
+	_source.free()
+	projectile._on_body_entered(target)
+	assert_eq(Health.of(target).current_health, 30)
+	assert_signal_emitted_with_parameters(EventBus, "spell_damage_dealt",
+		[_spell, null, 20, false])
+
+
+func test_cone_still_hits_after_its_caster_is_freed() -> void:
+	var target := _target(50)
+	var cone := _cone(10)
+	await wait_physics_frames(2)
+	_source.free()
+	cone.apply_damage_tick()
+	assert_eq(Health.of(target).current_health, 40)
+	assert_signal_emitted_with_parameters(EventBus, "spell_damage_dealt",
+		[_spell, null, 10, false])

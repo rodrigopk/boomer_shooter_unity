@@ -180,6 +180,10 @@ func _damage_body(body: Node3D) -> void:
 			var toward_caster: Vector3 = global_position - centre
 			toward_caster.y = 0.0
 			SpellImpact.play(self, _impact_frames, centre + toward_caster.normalized() * 0.16)
+	# The attacker may have died and been freed since casting. A freed object cannot be
+	# passed as a Node, so the hit lands with no attacker instead.
+	if not is_instance_valid(_source):
+		_source = null
 	health.take_damage(_damage, _source, _enemy_death_frames)
 	if _spell != null:
 		EventBus.spell_damage_dealt.emit(_spell, _source, _damage, health.is_dead())

@@ -9,7 +9,7 @@
 script = ExtResource("1_enemydata")
 display_name = "Melee Chaser"
 max_health = 55
-small_potion_chance = 0.1
+small_potion_chance = 0.25
 move_speed = 5.5
 damage = 12
 detection_range = 15.0

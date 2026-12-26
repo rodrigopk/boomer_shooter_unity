@@ -30,6 +30,8 @@ const INTERACT_SEARCH_RADIUS: float = 2.5
 ## The deepest drop the bot steps down. Deeper floors (a pool, a balcony edge) are
 ## ledges: jump height is about 1 m, so the bot couldn't climb back to its route.
 const MAX_SAFE_DROP: float = 1.2
+## How far ahead, in metres, the bot looks for traps.
+const TRAP_PROBE: float = 0.6
 ## How many waypoints ahead the bot looks when its current one is out of sight.
 const REJOIN_LOOKAHEAD: int = 6
 ## Seconds between those checks (each costs a few raycasts).
@@ -63,6 +65,9 @@ var _strafe_sign: float = 1.0
 var _strafe_timer: float = 0.0
 var _click_timer: float = 0.0
 
+## Every PressurePlate and Trap in the level.
+var _traps: Array[Node] = []
+
 var _wp_index: int = 0
 var _objective_done: bool = false
 var _interact_wait: float = 0.0
@@ -84,6 +89,8 @@ func _ready() -> void:
 		health.damaged.connect(_on_player_damaged)
 	EventBus.objective_activated.connect(func() -> void: _objective_done = true)
 	_stuck_check_pos = player.global_position
+	_traps = get_tree().root.find_children("*", "", true, false).filter(
+		func(node: Node) -> bool: return node is Trap or node is PressurePlate)
 
 
 func _physics_process(delta: float) -> void:
@@ -103,7 +110,7 @@ func _physics_process(delta: float) -> void:
 		_set_action("cast_spell", false)
 		move = _navigate(delta)
 	move = _unstick(delta, move)
-	move = _avoid_ledges(move)
+	move = _avoid_hazards(move)
 	_apply_move(move)
 
 
@@ -416,17 +423,18 @@ func _waypoint_visible(i: int) -> bool:
 	return _clear(from, Vector3(p.x, from.y, p.z))
 
 
-## Never walk off a ledge (arenas have open edges, the Undercroft has a pool): if there
-## is no floor within MAX_SAFE_DROP just ahead in the chosen direction, try nearby
+## Never walk off a ledge (arenas have open edges, the Undercroft has a pool) or into a
+## trap: if there is no floor within MAX_SAFE_DROP, or a live plate or running trap, just
+## ahead in the chosen direction, try nearby
 ## directions, else stand still.
-func _avoid_ledges(move: Vector2) -> Vector2:
+func _avoid_hazards(move: Vector2) -> Vector2:
 	if move.length() < 0.05:
 		return move
 	var yaw: float = player.rotation.y
 	var world: Vector3 = Vector3(move.x, 0.0, move.y).rotated(Vector3.UP, yaw).normalized()
 	for angle in [0.0, 0.8, -0.8, 1.6, -1.6, PI]:
 		var dir: Vector3 = world.rotated(Vector3.UP, angle)
-		if _floor_ahead(dir):
+		if _floor_ahead(dir) and not _trap_ahead(dir):
 			return world_to_input(dir, yaw) * move.length()
 	return Vector2.ZERO
 
@@ -465,6 +473,39 @@ static func nearest_switch(switches: Array[Node], point: Vector3, radius: float)
 			best_dist = d.length()
 			best = sw
 	return best
+
+
+## True if walking `dir` enters a trap zone, as a player who has spotted the trap avoids.
+func _trap_ahead(dir: Vector3) -> bool:
+	for node: Node3D in _traps:
+		if not is_instance_valid(node):
+			continue
+		var half: Vector2 = trap_zone(node)
+		var here: Vector3 = node.to_local(player.global_position)
+		if steps_into(here, node.to_local(player.global_position + dir * TRAP_PROBE), half):
+			return true
+	return false
+
+
+## True when a step ends inside a zone it started outside of, both in the zone's own
+## space. A bot already inside may move freely, so it can always walk out.
+static func steps_into(from: Vector3, to: Vector3, half: Vector2) -> bool:
+	return _in_zone(to, half) and not _in_zone(from, half)
+
+
+static func _in_zone(local: Vector3, half: Vector2) -> bool:
+	# A swinging blade's origin is on the ceiling, so allow for a full storey of height.
+	return absf(local.x) < half.x and absf(local.z) < half.y and local.y > -4.5 and local.y < 1.5
+
+
+## Half the size (x, z) of the floor to stay off around a plate or trap, body included.
+## Zero while it is harmless: a sunk plate, or a trap that isn't running.
+static func trap_zone(node: Node3D) -> Vector2:
+	if node is PressurePlate:
+		return Vector2.ZERO if (node as PressurePlate).is_sunk() else Vector2(0.95, 0.95)
+	if node is Trap and (node as Trap).get_phase() == Trap.Phase.ACTIVE:
+		return Vector2(3.5, 0.6) if node is SwingingBlade else Vector2(1.45, 1.45)
+	return Vector2.ZERO
 
 
 ## If the bot has barely moved for a while despite trying to, side-step randomly.

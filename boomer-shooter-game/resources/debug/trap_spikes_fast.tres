@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TrapData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/trap_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Floor Spikes"
+damage = 35
+active_duration = 10.0
+rearm_duration = 5.0
+cycle_duration = 2.0

@@ -69,6 +69,15 @@ Ranged Casters never drop potions. Uncollected drops disappear on restart.
   hostile, neutral or friendly to each other. They idle, patrol and socialize until they
   spot a hostile target, help friendly allies who are attacked, and give up the chase
   when they lose track of you. Enemy AI runs on a reusable state machine.
+- **Traps.** A swinging blade (45 damage per hit) and floor spikes (35), both fired by a
+  floor pressure plate. The player and enemies can set them off, and both get hurt. Traps
+  run for about 30 seconds and rearm 90 seconds later; the plate stays sunk until then.
+  Step around a plate or jump over it to avoid the trap. Blades stay hidden behind narrow
+  slits in the ceiling and wall until they fire. A trap hit bleeds for two seconds, for show
+  only: blood at the edges of your screen, bloody boot prints behind a wounded enemy, and a
+  splash when a trap kills one. The Undercroft has one of each: spikes at the foot of the
+  Library steps, which you can lure enemies onto, and a blade at the entry to the Ossuary
+  Crypt. Run `scenes/levels/debug/debug_traps_run.tscn` with F6 to try every kind.
 - **Fall damage** for the player and enemies, scaled to max health.
 - **HUD** with health, a wizard portrait that winces on damage, smiles on healing, and shows worsening injuries at 80%, 60%, 40%, and 20% health, the active spell's name and level, a bar showing progress to its next level,
   and a crosshair that shows the current spell.

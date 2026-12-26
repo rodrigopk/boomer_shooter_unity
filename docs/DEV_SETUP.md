@@ -233,7 +233,8 @@ SPELL=ice tools/run_bot_matches.sh ice 20               # pick the bot's spell: 
 
 Bot skill lives in `resources/debug/bot_{novice,average,skilled}.tres`; each level the bot
 plays needs a `BotRoute` resource (e.g. `scenes/levels/debug/torch_keep_bot_route.tres`); an
-interact point waits for the nearest lever there to switch on. The
+interact point waits for the nearest lever there to switch on. The bot walks around raised
+pressure plates and running traps, so its results stand for a player who notices them. The
 analyser's Python tests run with `python3 -m unittest tools/test_analyze_telemetry.py`.
 
 ### Rebuilding a level from its builder script

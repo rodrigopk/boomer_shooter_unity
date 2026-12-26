@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://c4y2kostgkuo6"
+path="res://.godot/imported/blood_splash.aseprite-cfe6d52cdfd693dca10702343e615ba4.res"
+
+[deps]
+
+source_file="res://assets/textures/blood/blood_splash.aseprite"
+dest_files=["res://.godot/imported/blood_splash.aseprite-cfe6d52cdfd693dca10702343e615ba4.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://boc4ox8l2bf1m"
+path="res://.godot/imported/chain.aseprite-3c7d9912cbd6a07529042357a443f975.res"
+
+[deps]
+
+source_file="res://assets/textures/traps/chain.aseprite"
+dest_files=["res://.godot/imported/chain.aseprite-3c7d9912cbd6a07529042357a443f975.res"]
+
+[params]
+

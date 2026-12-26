@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://c2c5tqurrjedq"
+path="res://.godot/imported/rusted_metal.aseprite-7d94c43966cffc8c91a996148f23021b.res"
+
+[deps]
+
+source_file="res://assets/textures/traps/rusted_metal.aseprite"
+dest_files=["res://.godot/imported/rusted_metal.aseprite-7d94c43966cffc8c91a996148f23021b.res"]
+
+[params]
+

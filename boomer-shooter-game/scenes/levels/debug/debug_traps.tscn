@@ -1,0 +1,288 @@
+[gd_scene format=3]
+
+; DEBUG LEVEL — trap test room (ADR-0035). Four 6 m lanes run off a start area: spikes,
+; blade, a fast-timing gauntlet fired by one plate, and an orc to lure over a plate.
+; Every trap kind must appear here. Launch via debug_traps_run.tscn (F6).
+
+[ext_resource type="PackedScene" path="res://scenes/traps/pressure_plate.tscn" id="plate"]
+[ext_resource type="PackedScene" path="res://scenes/traps/spike_trap.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/traps/swinging_blade.tscn" id="blade"]
+[ext_resource type="Resource" path="res://resources/debug/trap_blade_fast.tres" id="blade_fast"]
+[ext_resource type="Resource" path="res://resources/debug/trap_spikes_fast.tres" id="spikes_fast"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="enemy"]
+[ext_resource type="PackedScene" path="res://scenes/items/health_potion.tscn" id="potion"]
+[ext_resource type="PackedScene" path="res://scenes/props/torch.tscn" id="torch"]
+[ext_resource type="Texture2D" path="res://assets/textures/walls/wall_stone.png" id="wall"]
+[ext_resource type="Texture2D" path="res://assets/textures/floors/floor_stone.png" id="floor"]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_texture = ExtResource("wall")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
+
+[sub_resource type="StandardMaterial3D" id="SlotInterior"]
+albedo_color = Color(0.045, 0.033, 0.045, 1)
+
+[sub_resource type="StandardMaterial3D" id="Floor"]
+albedo_texture = ExtResource("floor")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 2
+
+[node name="DebugTraps" type="Node3D"]
+
+[node name="Floor" type="CSGBox3D" parent="."]
+position = Vector3(0, -0.5, -8)
+use_collision = true
+size = Vector3(26.4, 1, 33.2)
+material = SubResource("Floor")
+
+[node name="Ceiling" type="CSGBox3D" parent="."]
+position = Vector3(0, 4.5, -8)
+use_collision = true
+size = Vector3(26.4, 1, 33.2)
+material = SubResource("Floor")
+
+[node name="BladeSlot1" type="CSGBox3D" parent="Ceiling"]
+operation = 2
+position = Vector3(-1.7, -0.32, -2)
+size = Vector3(3.3, 0.5, 0.24)
+material = SubResource("SlotInterior")
+
+[node name="BladeSlot2" type="CSGBox3D" parent="Ceiling"]
+operation = 2
+position = Vector3(4.7, -0.32, 0)
+size = Vector3(3.3, 0.5, 0.24)
+material = SubResource("SlotInterior")
+
+[node name="BladeSlot3" type="CSGBox3D" parent="Ceiling"]
+operation = 2
+position = Vector3(1.7, -0.32, -3)
+size = Vector3(3.3, 0.5, 0.24)
+material = SubResource("SlotInterior")
+
+[node name="BladeSlot4" type="CSGBox3D" parent="Ceiling"]
+operation = 2
+position = Vector3(4.7, -0.32, -6)
+size = Vector3(3.3, 0.5, 0.24)
+material = SubResource("SlotInterior")
+
+[node name="WallWest" type="CSGBox3D" parent="."]
+position = Vector3(-13, 2, -8)
+use_collision = true
+size = Vector3(0.4, 4, 33.2)
+material = SubResource("Wall")
+
+[node name="WallEast" type="CSGBox3D" parent="."]
+position = Vector3(13, 2, -8)
+use_collision = true
+size = Vector3(0.4, 4, 33.2)
+material = SubResource("Wall")
+
+[node name="WallSouth" type="CSGBox3D" parent="."]
+position = Vector3(0, 2, 8.4)
+use_collision = true
+size = Vector3(26.4, 4, 0.4)
+material = SubResource("Wall")
+
+[node name="WallNorth" type="CSGBox3D" parent="."]
+position = Vector3(0, 2, -24.4)
+use_collision = true
+size = Vector3(26.4, 4, 0.4)
+material = SubResource("Wall")
+
+[node name="Divider1" type="CSGBox3D" parent="."]
+position = Vector3(-6.4, 2, -12.1)
+use_collision = true
+size = Vector3(0.4, 4, 24.2)
+material = SubResource("Wall")
+
+[node name="Divider2" type="CSGBox3D" parent="."]
+position = Vector3(0, 2, -12.1)
+use_collision = true
+size = Vector3(0.4, 4, 24.2)
+material = SubResource("Wall")
+
+[node name="BladeSlot1" type="CSGBox3D" parent="Divider2"]
+operation = 2
+position = Vector3(-0.15, 0.78, 2.1)
+size = Vector3(0.18, 2.6, 0.24)
+material = SubResource("SlotInterior")
+
+[node name="BladeSlot3" type="CSGBox3D" parent="Divider2"]
+operation = 2
+position = Vector3(0.15, 0.78, 1.1)
+size = Vector3(0.18, 2.6, 0.24)
+material = SubResource("SlotInterior")
+
+[node name="Divider3" type="CSGBox3D" parent="."]
+position = Vector3(6.4, 2, -12.1)
+use_collision = true
+size = Vector3(0.4, 4, 24.2)
+material = SubResource("Wall")
+
+[node name="BladeSlot2" type="CSGBox3D" parent="Divider3"]
+operation = 2
+position = Vector3(-0.15, 0.78, 4.1)
+size = Vector3(0.18, 2.6, 0.24)
+material = SubResource("SlotInterior")
+
+[node name="BladeSlot4" type="CSGBox3D" parent="Divider3"]
+operation = 2
+position = Vector3(-0.15, 0.78, -1.9)
+size = Vector3(0.18, 2.6, 0.24)
+material = SubResource("SlotInterior")
+
+[node name="SpikesLaneTrap" parent="." instance=ExtResource("spikes")]
+position = Vector3(-9.6, 0, -9)
+
+[node name="SpikesLanePlate" parent="." node_paths=PackedStringArray("traps") instance=ExtResource("plate")]
+position = Vector3(-9.6, 0, -4)
+traps = [NodePath("../SpikesLaneTrap")]
+
+[node name="BladeLaneTrap" parent="." instance=ExtResource("blade")]
+position = Vector3(-3.2, 4, -10)
+
+[node name="BladeLanePlate" parent="." node_paths=PackedStringArray("traps") instance=ExtResource("plate")]
+position = Vector3(-3.2, 0, -4)
+traps = [NodePath("../BladeLaneTrap")]
+
+[node name="GauntletBlade1" parent="." instance=ExtResource("blade")]
+position = Vector3(3.2, 4, -8)
+data = ExtResource("blade_fast")
+
+[node name="GauntletBlade2" parent="." instance=ExtResource("blade")]
+position = Vector3(3.2, 4, -11)
+swing_angle_deg = -45.0
+data = ExtResource("blade_fast")
+
+[node name="GauntletBlade3" parent="." instance=ExtResource("blade")]
+position = Vector3(3.2, 4, -14)
+data = ExtResource("blade_fast")
+
+[node name="GauntletSpikes" parent="." instance=ExtResource("spikes")]
+position = Vector3(3.2, 0, -18)
+data = ExtResource("spikes_fast")
+
+[node name="GauntletPlate" parent="." node_paths=PackedStringArray("traps") instance=ExtResource("plate")]
+position = Vector3(3.2, 0, -4)
+traps = [NodePath("../GauntletBlade1"), NodePath("../GauntletBlade2"), NodePath("../GauntletBlade3"), NodePath("../GauntletSpikes")]
+
+[node name="OrcLaneTrap" parent="." instance=ExtResource("spikes")]
+position = Vector3(9.6, 0, -11)
+
+[node name="OrcLanePlate" parent="." node_paths=PackedStringArray("traps") instance=ExtResource("plate")]
+position = Vector3(9.6, 0, -14)
+traps = [NodePath("../OrcLaneTrap")]
+
+[node name="Orc" parent="." instance=ExtResource("enemy")]
+position = Vector3(9.6, 1, -21)
+
+[node name="Potion1" parent="." instance=ExtResource("potion")]
+position = Vector3(-11, 0, 6.5)
+
+[node name="Potion2" parent="." instance=ExtResource("potion")]
+position = Vector3(-9, 0, 6.5)
+medium = true
+
+[node name="Potion3" parent="." instance=ExtResource("potion")]
+position = Vector3(9, 0, 6.5)
+
+[node name="Potion4" parent="." instance=ExtResource("potion")]
+position = Vector3(11, 0, 6.5)
+medium = true
+
+[node name="Torch1" parent="." instance=ExtResource("torch")]
+position = Vector3(-12.45, 2, -2)
+
+[node name="Torch2" parent="." instance=ExtResource("torch")]
+position = Vector3(-6.75, 2, -2)
+
+[node name="Torch3" parent="." instance=ExtResource("torch")]
+position = Vector3(-12.45, 2, -12)
+
+[node name="Torch4" parent="." instance=ExtResource("torch")]
+position = Vector3(-6.75, 2, -12)
+
+[node name="Torch5" parent="." instance=ExtResource("torch")]
+position = Vector3(-12.45, 2, -22)
+
+[node name="Torch6" parent="." instance=ExtResource("torch")]
+position = Vector3(-6.75, 2, -22)
+
+[node name="Torch7" parent="." instance=ExtResource("torch")]
+position = Vector3(-6.05, 2, -2)
+
+[node name="Torch8" parent="." instance=ExtResource("torch")]
+position = Vector3(-0.35, 2, -2)
+
+[node name="Torch9" parent="." instance=ExtResource("torch")]
+position = Vector3(-6.05, 2, -12)
+
+[node name="Torch10" parent="." instance=ExtResource("torch")]
+position = Vector3(-0.35, 2, -12)
+
+[node name="Torch11" parent="." instance=ExtResource("torch")]
+position = Vector3(-6.05, 2, -22)
+
+[node name="Torch12" parent="." instance=ExtResource("torch")]
+position = Vector3(-0.35, 2, -22)
+
+[node name="Torch13" parent="." instance=ExtResource("torch")]
+position = Vector3(0.35, 2, -2)
+
+[node name="Torch14" parent="." instance=ExtResource("torch")]
+position = Vector3(6.05, 2, -2)
+
+[node name="Torch15" parent="." instance=ExtResource("torch")]
+position = Vector3(0.35, 2, -12)
+
+[node name="Torch16" parent="." instance=ExtResource("torch")]
+position = Vector3(6.05, 2, -12)
+
+[node name="Torch17" parent="." instance=ExtResource("torch")]
+position = Vector3(0.35, 2, -22)
+
+[node name="Torch18" parent="." instance=ExtResource("torch")]
+position = Vector3(6.05, 2, -22)
+
+[node name="Torch19" parent="." instance=ExtResource("torch")]
+position = Vector3(6.75, 2, -2)
+
+[node name="Torch20" parent="." instance=ExtResource("torch")]
+position = Vector3(12.45, 2, -2)
+
+[node name="Torch21" parent="." instance=ExtResource("torch")]
+position = Vector3(6.75, 2, -12)
+
+[node name="Torch22" parent="." instance=ExtResource("torch")]
+position = Vector3(12.45, 2, -12)
+
+[node name="Torch23" parent="." instance=ExtResource("torch")]
+position = Vector3(6.75, 2, -22)
+
+[node name="Torch24" parent="." instance=ExtResource("torch")]
+position = Vector3(12.45, 2, -22)
+
+[node name="StartLight1" type="OmniLight3D" parent="."]
+position = Vector3(-9.6, 3.2, 4)
+light_energy = 0.8
+omni_range = 9.0
+
+[node name="StartLight2" type="OmniLight3D" parent="."]
+position = Vector3(-3.2, 3.2, 4)
+light_energy = 0.8
+omni_range = 9.0
+
+[node name="StartLight3" type="OmniLight3D" parent="."]
+position = Vector3(3.2, 3.2, 4)
+light_energy = 0.8
+omni_range = 9.0
+
+[node name="StartLight4" type="OmniLight3D" parent="."]
+position = Vector3(9.6, 3.2, 4)
+light_energy = 0.8
+omni_range = 9.0

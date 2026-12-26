@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dq64jyy4w4a1a"
+path="res://.godot/imported/spike_base.aseprite-16cf905cbb72409225f21f85f091cc0b.res"
+
+[deps]
+
+source_file="res://assets/textures/traps/spike_base.aseprite"
+dest_files=["res://.godot/imported/spike_base.aseprite-16cf905cbb72409225f21f85f091cc0b.res"]
+
+[params]
+

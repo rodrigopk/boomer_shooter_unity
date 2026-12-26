@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/traps/pressure_plate.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/textures/traps/rusted_metal.png" id="2_metal"]
+[ext_resource type="Texture2D" path="res://assets/textures/traps/pressure_plate.png" id="3_plate"]
+[ext_resource type="AudioStream" path="res://assets/audio/props/pull_chain.mp3" id="4_click"]
+
+[sub_resource type="StandardMaterial3D" id="Metal"]
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+albedo_texture = ExtResource("2_metal")
+texture_filter = 2
+
+[sub_resource type="StandardMaterial3D" id="Plate"]
+albedo_texture = ExtResource("3_plate")
+texture_filter = 2
+
+[sub_resource type="BoxMesh" id="Edge"]
+material = SubResource("Metal")
+size = Vector3(1, 0.078, 1)
+
+[sub_resource type="PlaneMesh" id="Top"]
+material = SubResource("Plate")
+size = Vector2(1, 1)
+
+[sub_resource type="BoxShape3D" id="TriggerShape"]
+size = Vector3(1, 0.15, 1)
+
+[node name="PressurePlate" type="Node3D" node_paths=PackedStringArray("trigger_area", "plate_mesh", "click_sound")]
+script = ExtResource("1_script")
+trigger_area = NodePath("TriggerArea")
+plate_mesh = NodePath("Plate")
+click_sound = NodePath("ClickSound")
+
+[node name="Plate" type="Node3D" parent="."]
+
+[node name="Edge" type="MeshInstance3D" parent="Plate"]
+position = Vector3(0, 0.039, 0)
+mesh = SubResource("Edge")
+
+[node name="Top" type="MeshInstance3D" parent="Plate"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("Top")
+
+[node name="TriggerArea" type="Area3D" parent="."]
+position = Vector3(0, 0.075, 0)
+collision_layer = 0
+collision_mask = 6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TriggerArea"]
+shape = SubResource("TriggerShape")
+
+[node name="ClickSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4_click")
+unit_size = 6.0
+max_distance = 30.0

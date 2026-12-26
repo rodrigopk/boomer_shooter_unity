@@ -77,6 +77,32 @@ is perfectly accurate; damage never changes. Progress resets each run. Spells ar
 
 Both are billboard `Sprite3D` actors defined as `EnemyData` resources.
 
+## Traps
+
+Traps punish careless movement and reward knowing the room. They hurt a lot but never kill
+from full health in one hit.
+
+| Trap | Damage | Motion |
+|------|--------|--------|
+| **Swinging blade** | 45 per pass | Sweeps across a corridor, passing the centre every 1.5 s. |
+| **Floor spikes** | 35 per thrust | Thrust up every 2 s, with 0.9 s fully down. |
+
+A **pressure plate** fires every trap linked to it when the player or an enemy steps on it.
+Traps run for about 30 s and rearm 90 s later. The plate stays sunk until they are ready, so
+a raised plate means danger. An idle blade is hidden: only its bracket and the dark slits in
+the ceiling and wall give it away. It drops out as the trap fires and retracts on its last swing. Players can step around or jump a plate, and can lure enemies
+over one. Trap damage has no attacker, so enemies blame nobody and trap kills give no spell
+experience. In the Undercroft, spikes at the foot of the Library steps are a weapon: run up or
+down the steps with enemies behind you and the spikes catch them. A blade at the Crypt entry
+punishes anyone who runs in without looking. Enemies don't avoid plates, so keep plates off patrol routes
+([ADR-0035](adr/0035-pressure-plate-traps-and-trap-data.md)).
+
+**Bleeding** follows every trap hit for 2 s, and another hit restarts it. It is feedback only
+and never costs extra health. The player sees blood droplets around the screen edges, clear
+of the crosshair and HUD. A wounded enemy leaves alternating left and right boot prints, one
+every 0.7 m it walks, which fade after a few seconds. An enemy killed by a trap bursts into a
+short blood splash instead.
+
 ## Level objective
 
 A **switch / lever**: the player explores, finds and activates the `objective_switch`,

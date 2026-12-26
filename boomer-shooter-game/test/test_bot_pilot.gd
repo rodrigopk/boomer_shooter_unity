@@ -133,3 +133,30 @@ func test_spell_slot_maps_names_and_defaults_to_fire() -> void:
 	assert_eq(BotPilot.spell_slot("ice"), 1)
 	assert_eq(BotPilot.spell_slot("lightning"), 2)
 	assert_eq(BotPilot.spell_slot(""), 0)
+
+
+# ── traps ─────────────────────────────────────────────────────────────────────
+
+func test_stepping_into_a_trap_zone_is_refused() -> void:
+	var half := Vector2(0.9, 0.9)
+	assert_true(BotPilot.steps_into(Vector3(1.4, 0, 0), Vector3(0.8, 0, 0), half))
+	assert_false(BotPilot.steps_into(Vector3(1.4, 0, 0), Vector3(1.0, 0, 0), half), "beside it")
+	assert_false(BotPilot.steps_into(Vector3(1.4, 4, 0), Vector3(0.8, 4, 0), half), "a floor above")
+
+
+func test_a_bot_already_in_a_trap_zone_may_walk_out() -> void:
+	assert_false(BotPilot.steps_into(Vector3(0.5, 0, 0), Vector3(0.8, 0, 0), Vector2(0.9, 0.9)))
+
+
+func test_trap_zones_cover_raised_plates_and_running_traps_only() -> void:
+	var level: Node3D = add_child_autofree(Node3D.new())
+	var spikes: Trap = preload("res://scenes/traps/spike_trap.tscn").instantiate()
+	var plate: PressurePlate = preload("res://scenes/traps/pressure_plate.tscn").instantiate()
+	plate.traps = [spikes]
+	level.add_child(spikes)
+	level.add_child(plate)
+	assert_ne(BotPilot.trap_zone(plate), Vector2.ZERO)
+	assert_eq(BotPilot.trap_zone(spikes), Vector2.ZERO, "sunk spikes are safe to cross")
+	spikes.trigger()
+	assert_eq(BotPilot.trap_zone(plate), Vector2.ZERO, "a sunk plate does nothing")
+	assert_ne(BotPilot.trap_zone(spikes), Vector2.ZERO)

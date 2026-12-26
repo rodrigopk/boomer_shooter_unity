@@ -24,6 +24,9 @@ var outcome_text: String = ""
 
 
 func _ready() -> void:
+	var control := get_node_or_null("Control") as Control
+	if control:
+		control.theme = preload("res://assets/ui/menu_theme.tres")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	is_showing = false

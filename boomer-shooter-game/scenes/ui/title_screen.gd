@@ -8,6 +8,7 @@ const GAME_SCENE := "res://scenes/levels/undercroft.tscn"
 
 
 func _ready() -> void:
+	theme = preload("res://assets/ui/menu_theme.tres")
 	# The level captures the mouse; the title needs it free for the Start button.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

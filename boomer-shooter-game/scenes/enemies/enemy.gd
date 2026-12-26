@@ -652,7 +652,7 @@ func _cast_spell(spell: SpellData, from: Vector3, direction: Vector3) -> bool:
 		return ConeArea.spawn(from, direction, spell.cone_range, spell.cone_angle_deg,
 			spell.damage, spell.color, ENEMY_CONE_LIFETIME,
 			ENEMY_CAST_LAYER, ENEMY_CAST_MASK, spell.cone_tick_interval, self,
-			spell.enemy_death_frames, spell.cone_impact_frames) != null
+			spell.enemy_death_frames, spell.cone_impact_frames, spell) != null
 	# Override the player projectile's collision layers for enemy casts (ADR-0010).
 	return Projectile.spawn(spell.projectile_scene, from, direction,
 		spell.projectile_speed, spell.damage, spell.color, self,

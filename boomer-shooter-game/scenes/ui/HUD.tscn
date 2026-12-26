@@ -81,7 +81,7 @@ script = ExtResource("3_6ll6g")
 wand_body = ExtResource("4_4ed8p")
 wand_ember = ExtResource("5_rnyu1")
 
-[node name="WandNameLabel" type="Label" parent="Control" unique_id=1853267052]
+[node name="SpellNameLabel" type="Label" parent="Control" unique_id=1853267052]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -95,10 +95,10 @@ offset_bottom = -56.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 24
-text = "wand name"
+text = "Firebolt"
 horizontal_alignment = 2
 
-[node name="ChargesLabel" type="Label" parent="Control" unique_id=563010603]
+[node name="SpellLevelLabel" type="Label" parent="Control" unique_id=563010603]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -112,10 +112,10 @@ offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 48
-text = "50"
+text = "Lv 1"
 horizontal_alignment = 2
 
-[node name="BagCooldownBar" type="ProgressBar" parent="Control" unique_id=654380033]
+[node name="SpellXpBar" type="ProgressBar" parent="Control" unique_id=654380033]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0

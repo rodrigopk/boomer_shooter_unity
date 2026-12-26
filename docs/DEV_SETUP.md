@@ -228,6 +228,7 @@ A batch (every profile × level × seed, in parallel, then analysed), from the r
 tools/run_bot_matches.sh my-batch 20                    # all profiles, undercroft + arena
 tools/run_bot_matches.sh quick 10 average torch_keep    # one profile, one level (also: undercroft, level_01)
 tools/run_bot_matches.sh old 10 average level_01        # the original MVP level (debug)
+SPELL=ice tools/run_bot_matches.sh ice 20               # pick the bot's spell: fire (default), ice, lightning
 ```
 
 Bot skill lives in `resources/debug/bot_{novice,average,skilled}.tres`; each level the bot

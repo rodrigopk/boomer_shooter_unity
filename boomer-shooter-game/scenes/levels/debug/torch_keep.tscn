@@ -234,7 +234,7 @@ player_body = NodePath("../../../Player")
 wand_body = ExtResource("7_ahvg6")
 wand_ember = ExtResource("8_nsppk")
 
-[node name="WandNameLabel" parent="Hud/Control" index="4" unique_id=1853267052]
+[node name="SpellNameLabel" parent="Hud/Control" index="4" unique_id=1853267052]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -248,10 +248,10 @@ offset_bottom = -56.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 24
-text = "wand name"
+text = "Firebolt"
 horizontal_alignment = 2
 
-[node name="ChargesLabel" parent="Hud/Control" index="5" unique_id=563010603]
+[node name="SpellLevelLabel" parent="Hud/Control" index="5" unique_id=563010603]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
@@ -264,10 +264,10 @@ offset_right = -12.0
 offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
-text = "50"
+text = "Lv 1"
 horizontal_alignment = 2
 
-[node name="BagCooldownBar" parent="Hud/Control" index="6" unique_id=654380033]
+[node name="SpellXpBar" parent="Hud/Control" index="6" unique_id=654380033]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0

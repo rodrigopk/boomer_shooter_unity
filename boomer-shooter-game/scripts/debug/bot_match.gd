@@ -5,7 +5,7 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path boomer-shooter-game \
 ##     res://scenes/debug/bot_match.tscn -- --bot \
 ##     --scene=res://scenes/levels/debug/torch_keep.tscn --route=res://scenes/levels/debug/torch_keep_bot_route.tres \
-##     --profile=average --seed=7 --timeout=240
+##     --profile=average --spell=fire --seed=7 --timeout=240
 ##
 ## It instances the play scene, attaches a BotPilot to its Player, records the run with
 ## CombatTelemetry, and quits when the run ends (won / lost / timeout). With
@@ -47,10 +47,12 @@ func _ready() -> void:
 	bot.profile = profile
 	bot.route = _route
 	bot.rng.seed = seed_value
+	bot.spell_index = BotPilot.spell_slot(args.get("spell", "fire"))
 	add_child(bot)
 
 	CombatTelemetry.begin_run(
-		"%s_%s_seed%d" % [_scene_path.get_file().get_basename(), profile_name, seed_value],
+		"%s_%s_%s_seed%d" % [_scene_path.get_file().get_basename(), profile_name,
+			args.get("spell", "fire"), seed_value],
 		{"mode": "bot", "scene": _scene_path, "profile": profile_name, "seed": seed_value},
 		get_tree().current_scene)
 	Log.info("BotMatch", "Started %s with %s bot (seed %d)" % [_scene_path, profile_name, seed_value])

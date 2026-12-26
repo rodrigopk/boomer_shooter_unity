@@ -35,8 +35,8 @@ cd boomer-shooter-{{VERSION}}-linux-x86_64
 | Look | Mouse |
 | Jump | `Space` |
 | Cast spell (hold for Ice Cone) | Left mouse button |
-| Draw a new wand from the bag | `R` |
-| Interact (switches, pick up wands) | `E` |
+| Switch to Firebolt / Ice Cone / Lightning | `1` / `2` / `3` |
+| Interact (switches) | `E` |
 | Release / recapture the mouse | `Esc` |
 | Start / restart from a menu | `Enter` |
 

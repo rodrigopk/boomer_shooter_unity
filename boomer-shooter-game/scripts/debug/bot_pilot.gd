@@ -2,7 +2,7 @@ class_name BotPilot
 extends Node
 
 ## Bot playtester (ADR-0030): plays the real Player through the same input actions a
-## human uses (move, cast, draw wand, interact) and turns the body/camera to aim, like
+## human uses (move, cast, pick a spell, interact) and turns the body/camera to aim, like
 ## mouse-look. A BotProfile sets human-like limits — reaction time, aim error, turn
 ## speed, field of view — so its results approximate a player of that skill.
 ##
@@ -40,10 +40,12 @@ const FORGET_TIME: float = 3.0
 var player: CharacterBody3D
 var profile: BotProfile
 var route: BotRoute
+## Which spell the bot uses for the whole run: an index into the SpellBook.
+var spell_index: int = 0
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _camera: Camera3D
-var _bag: BagOfHolding
+var _book: SpellBook
 var _t: float = 0.0
 var _held: Dictionary = {}
 
@@ -76,7 +78,7 @@ func _ready() -> void:
 	# Run before the player so the input we inject is seen on the same frame.
 	process_physics_priority = -10
 	_camera = player.get_node("Camera3D") as Camera3D
-	_bag = player.get_node("BagOfHolding") as BagOfHolding
+	_book = player.get_node("SpellBook") as SpellBook
 	var health: Health = Health.of(player)
 	if health != null:
 		health.damaged.connect(_on_player_damaged)
@@ -92,7 +94,7 @@ func _physics_process(delta: float) -> void:
 	_update_aim_noise(delta)
 	_perceive()
 	_target = _choose_target()
-	_manage_wand()
+	_choose_spell()
 
 	var move: Vector2 = Vector2.ZERO
 	if _target != null:
@@ -112,6 +114,11 @@ func release_all() -> void:
 
 
 # ── pure maths (unit-tested) ──────────────────────────────────────────────────
+
+## SpellBook index for a --spell= argument. Anything unrecognised means fire.
+static func spell_slot(spell_name: String) -> int:
+	return maxi(0, ["fire", "ice", "lightning"].find(spell_name))
+
 
 ## Body yaw (radians) that faces from `from` towards `to`. Godot looks down -Z.
 static func yaw_to(from: Vector3, to: Vector3) -> float:
@@ -233,8 +240,8 @@ func _on_player_damaged(_amount: int, source: Node) -> void:
 # ── fighting ──────────────────────────────────────────────────────────────────
 
 func _fight(delta: float, target: Node3D) -> Vector2:
-	var wand: Wand = _bag.current_wand()
-	var spell: SpellData = wand.spell if wand != null else null
+	var active: SpellProgress = _book.active()
+	var spell: SpellData = active.spell if active != null else null
 	var aim_point: Vector3 = target.global_position + Vector3(0.0, 0.2, 0.0)
 	if profile.lead_targets and spell != null and spell.cast_type == SpellData.CastType.PROJECTILE:
 		var tv: Vector3 = (target as CharacterBody3D).velocity if target is CharacterBody3D else Vector3.ZERO
@@ -243,7 +250,7 @@ func _fight(delta: float, target: Node3D) -> Vector2:
 	var aim_err: float = _aim_towards(delta, aim_point)
 
 	var dist: float = player.global_position.distance_to(target.global_position)
-	var can_fire: bool = wand != null and not wand.is_spent() and aim_err <= deg_to_rad(profile.fire_tolerance_deg)
+	var can_fire: bool = spell != null and aim_err <= deg_to_rad(profile.fire_tolerance_deg)
 	if spell != null and spell.cast_type == SpellData.CastType.CONE:
 		_set_action("cast_spell", can_fire and dist <= spell.cone_range * 0.9)
 	else:
@@ -276,7 +283,7 @@ func _combat_move(delta: float, target: Node3D, dist: float, spell: SpellData) -
 	if profile.melee_keep_distance > 0.0 and nearest_melee < profile.melee_keep_distance and not wants_close:
 		world -= toward  # back off from a chaser
 	elif wants_close and dist > (spell.cone_range * 0.7):
-		world += toward  # cone wand: close in
+		world += toward  # cone spell: close in
 	elif dist > 14.0:
 		world += toward  # out of comfortable range: advance
 
@@ -327,11 +334,10 @@ func _update_aim_noise(delta: float) -> void:
 	_noise_pitch = lerpf(_noise_pitch, _noise_goal_pitch, k)
 
 
-func _manage_wand() -> void:
-	var wand: Wand = _bag.current_wand()
-	# The starting wand is equipped a frame after spawn; don't burn the bag draw on it.
-	var need: bool = (wand == null and _t > 1.0) or (wand != null and wand.is_spent())
-	_set_action("draw_wand", need and _bag.is_ready() and not _held.get("draw_wand", false))
+## Presses the number key for the bot's spell until that spell is active.
+func _choose_spell() -> void:
+	var action: String = SpellBook.SELECT_ACTION % (spell_index + 1)
+	_set_action(action, _book.active_index() != spell_index and not _held.get(action, false))
 
 
 # ── navigation ────────────────────────────────────────────────────────────────

@@ -5,7 +5,7 @@
 #
 # Telemetry goes to boomer-shooter-game/logs/telemetry/<batch-name>/ (gitignored), then
 # tools/analyze_telemetry.py prints the metrics for the whole batch.
-# Env: GODOT (default: godot), JOBS (parallel runs, default: nproc/2), TIMEOUT (game s, 240).
+# Env: SPELL (fire, ice or lightning, default: fire), GODOT (default: godot), JOBS (parallel runs, default: nproc/2), TIMEOUT (game s, 240).
 set -euo pipefail
 
 batch="${1:?usage: run_bot_matches.sh <batch-name> [runs] [profiles] [levels]}"
@@ -15,6 +15,7 @@ levels="${4:-undercroft arena}"
 godot="${GODOT:-godot}"
 jobs="${JOBS:-$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))}"
 timeout_s="${TIMEOUT:-240}"
+spell="${SPELL:-fire}"
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 game="$root/boomer-shooter-game"
@@ -36,7 +37,7 @@ tasks=()
 for level in $levels; do
   for profile in $profiles; do
     for seed in $(seq 1 "$runs"); do
-      tasks+=("$(scene_args "$level") --profile=$profile --seed=$seed")
+      tasks+=("$(scene_args "$level") --profile=$profile --spell=$spell --seed=$seed")
     done
   done
 done

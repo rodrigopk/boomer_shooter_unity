@@ -23,7 +23,7 @@ door is locked) and fight through a gatehouse, a pillared hall, a library, a flo
 an ossuary crypt and a warden's court to a spiral stair down to the next level. The earlier
 levels, **Torch Keep** and the MVP mini-level `level_01`, are kept as debug levels. Work since then has been an **art pass**,
 replacing placeholder art with drawn pixel art (wall, floor, ceiling and door textures,
-spell icons, the wand viewmodel, dropped-wand pickups, animated wall torches,
+spell icons, the wand viewmodel, animated wall torches,
 gargoyle chain switches, and the orc Melee Chaser).
 
 | Area | State |
@@ -31,7 +31,7 @@ gargoyle chain switches, and the orc Melee Chaser).
 | Version | `0.2.0-alpha` (from `application/config/version` in `project.godot`) |
 | Target platforms | macOS (universal) and Linux x86_64 ([ADR-0032](docs/adr/0032-alpha-release-builds-headless-export-and-github-releases.md)) |
 | Engine | Godot 4.6 (GL Compatibility renderer), statically-typed GDScript |
-| Tests | 372 GUT unit tests across 41 test scripts, all passing |
+| Tests | 373 GUT unit tests across 41 test scripts, all passing |
 | Art | Pixel art in Aseprite, DawnBringer 32 palette; placeholders where no art exists yet |
 | Audio | Spell casts, Firebolt hits and enemy fire deaths, frozen enemy shatters, Melee Chaser swings and impacts on enemies, player damage and death, doors opening, chains, and potions |
 
@@ -43,14 +43,14 @@ crypt shortcut and arms the exit) → walk down the Descent Stair to the exit ch
 
 **Health potions** — Walk over a red vial while injured to recover 25% (small) or 50% (medium) of maximum HP. Each vial is single-use and stays in place at full health.
 
-- **Wand & bag-of-holding weapons.** You don't carry a fixed spellbook. Your bag draws a
-  random wand (on a 30-second cooldown). Each wand holds one spell, a quality tier
-  (Regular, Superior or Defective) and a limited number of charges. Swapping drops the old
-  wand on the floor if it still has charges, and you can pick dropped wands back up.
+- **A spellbook that grows with use.** You always carry all three spells, switch with the
+  number keys and cast without limits. Each spell has its own level, from 1 to 5, and
+  becomes more accurate as it rises. You gain experience by dealing damage with a spell,
+  and twice as much for the killing hit. Levels reset each run.
 - **Three spells,** all defined as data:
   - **Firebolt** — fast, cheap projectile that bursts into a small fireball on impact.
   - **Lightning** — rapid-fire projectile with a brief burst of blue arcs on impact.
-  - **Ice Cone** — a held spray of frost streaks, snowflakes, and ice crystals from the wand tip that drains charges while you hold the button. Each tick damages enemies whose bodies overlap the spray and scatters snowflakes and ice crystals on impact.
+  - **Ice Cone** — a held spray of frost streaks, snowflakes, and ice crystals from the wand tip that lasts while you hold the button. At low levels it sways from side to side. Each tick damages enemies whose bodies overlap the spray and scatters snowflakes and ice crystals on impact.
 - **Firebolt and Lightning kills** leave a pile of ash after the enemy burns or is electrocuted.
 - **Ice Cone kills** leave a frozen statue that shatters when the player or another enemy touches it.
 - **Two enemy types,** drawn as billboard sprites:
@@ -64,7 +64,7 @@ crypt shortcut and arms the exit) → walk down the Descent Stair to the exit ch
   spot a hostile target, help friendly allies who are attacked, and give up the chase
   when they lose track of you. Enemy AI runs on a reusable state machine.
 - **Fall damage** for the player and enemies, scaled to max health.
-- **HUD** with health, a wizard portrait that winces on damage, smiles on healing, and shows worsening injuries at 80%, 60%, 40%, and 20% health, the held wand's name, quality and charges, a bag-cooldown bar,
+- **HUD** with health, a wizard portrait that winces on damage, smiles on healing, and shows worsening injuries at 80%, 60%, 40%, and 20% health, the active spell's name and level, a bar showing progress to its next level,
   and a crosshair that shows the current spell.
 - **Title screen, game-over / victory overlay, and restart.**
 - **Retro rendering** from project settings: low internal resolution, viewport stretch,
@@ -78,14 +78,14 @@ crypt shortcut and arms the exit) → walk down the Descent Stair to the exit ch
 | Look | Mouse |
 | Jump | `Space` |
 | Cast spell (hold for Ice Cone) | Left mouse button |
-| Draw a new wand from the bag | `R` |
-| Interact (switches, pick up wands) | `E` |
+| Switch to Firebolt / Ice Cone / Lightning | `1` / `2` / `3` |
+| Interact (switches) | `E` |
 | Release / recapture the mouse | `Esc` |
 | Start / restart from a menu | `Enter` |
 
 Press **E** near a gargoyle switch to swing its door open. Once the chain stops moving,
 press **E** again to close it. A prompt below the crosshair shows when you're close
-enough to pull a lever or pick up a dropped wand.
+enough to pull a lever.
 
 Debug builds run in a window; release builds run fullscreen.
 
@@ -129,7 +129,7 @@ godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
 ```
 
 Tests live in `boomer-shooter-game/test/` and cover the public methods of each
-single-responsibility script (health, factions, fall damage, wands, enemy AI states,
+single-responsibility script (health, factions, fall damage, spell levels, enemy AI states,
 logger, and so on).
 
 ### Logs

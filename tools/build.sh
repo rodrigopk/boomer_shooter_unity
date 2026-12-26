@@ -68,10 +68,17 @@ cleanup() {
   if [[ -n "$presets_backup" ]]; then cp "$presets_backup" "$presets"; rm -f "$presets_backup"; fi
 }
 trap cleanup EXIT
-"$godot" --headless --path "$game" --import >"$import_log" 2>&1 || { cat "$import_log"; die "import failed."; }
-if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$import_log"; then
-  die "import reported script errors (see above)."
-fi
+run_import() {  # $1: log pattern that fails the build
+  "$godot" --headless --path "$game" --import >"$import_log" 2>&1 || { cat "$import_log"; die "import failed."; }
+  if grep -E "$1" "$import_log"; then
+    die "import reported script errors (see above)."
+  fi
+}
+# With no cache, Godot loads the project theme before importing the font it uses and
+# reports a Parse Error. The first pass fills the cache and only checks scripts; by the
+# second pass everything is imported, so any remaining Parse Error is real.
+run_import "SCRIPT ERROR|Failed to load script"
+run_import "SCRIPT ERROR|Parse Error|Failed to load script"
 
 # --- 4. Tests -----------------------------------------------------------------------------
 if [[ "${SKIP_TESTS:-0}" == 1 ]]; then

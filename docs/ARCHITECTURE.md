@@ -13,6 +13,8 @@ project.godot
   /player
     player.tscn          # CharacterBody3D + Camera3D
     player.gd
+    spell_book.gd        # owned spells, switching, experience (ADR-0034)
+    spell_caster.gd      # turns the active spell into a bolt or cone
   /enemies
     enemy.tscn           # CharacterBody3D + billboard Sprite3D
     enemy.gd
@@ -29,7 +31,7 @@ project.godot
     hud.tscn / hud.gd
 /scripts
   /autoload
-    game_state.gd        # singleton: player HP/mana, win/lose state
+    game_state.gd        # singleton: player HP, win/lose state
     event_bus.gd         # singleton: global signals
   /components
     health.gd            # reusable, attaches to player + enemies
@@ -48,7 +50,7 @@ project.godot
 > events. Registered in *Project → Project Settings → Globals → Autoload* (an editor
 > step — the agent will provide numbered instructions when it's time).
 
-- **`game_state.gd`** — authoritative run state: player health and mana, and the
+- **`game_state.gd`** — authoritative run state: player health and the
   win/lose state. Other systems read/update it and react to its signals rather than
   poking each other.
 - **`event_bus.gd`** — a global signal hub. Systems that don't know about each other
@@ -71,7 +73,6 @@ class_name SpellData
 extends Resource
 
 @export var display_name: String = ""
-@export var mana_cost: int = 0
 @export var damage: int = 0
 @export var enemy_death_frames: SpriteFrames # optional non-looping "death" and "shatter" animations
 @export var projectile_scene: PackedScene   # what to spawn when cast
@@ -79,10 +80,19 @@ extends Resource
 @export var cone_impact_frames: SpriteFrames # optional "impact" animation at a damaged sprite
 @export var projectile_speed: float = 0.0   # units/sec
 @export var cooldown: float = 0.0            # seconds between casts
+@export var drift_multiplier: float = 1.0    # scales low-level inaccuracy
 @export var icon: Texture2D                  # for the HUD (optional in MVP)
 ```
 
-MVP resources: `resources/spells/firebolt.tres`, `resources/spells/lightning.tres`.
+Resources: `firebolt.tres`, `ice_cone.tres` and `lightning.tres` in `resources/spells/`.
+
+### Spell levels
+
+`SpellData` is a shared template that enemies also use. What the player has learned lives in
+a `SpellProgress` per spell, owned by the Player's `SpellBook` (ADR-0034). Projectiles and
+cones emit `spell_damage_dealt`; the book turns the player's own hits into experience and
+gives the active spell to `SpellCaster`. The level thresholds and accuracy are two tables in
+`scripts/data/spell_progress.gd`.
 
 ### `EnemyData` (sketch)
 
@@ -113,7 +123,10 @@ Example global signals (names indicative; finalize when implementing):
 |-------------------------------------|-------------------|------------------------|
 | `enemy_died(enemy)`                 | enemy / health    | game_state, HUD, FX    |
 | `player_health_changed(current, max)` | health / game_state | HUD                |
-| `player_mana_changed(current, max)` | game_state        | HUD                    |
+| `active_spell_changed(spell)`       | spell_book        | HUD, crosshair, wand   |
+| `spell_damage_dealt(spell, source, amount, lethal)` | projectile, cone | spell_book |
+| `spell_progress_changed(spell, level, fraction)` | spell_book | HUD               |
+| `spell_leveled_up(spell, level)`    | spell_book        | telemetry              |
 | `objective_activated()`             | objective_switch  | level (opens exit)     |
 | `level_exit_reached()`              | level_exit        | game_state (win)       |
 | `player_died()`                     | game_state        | HUD / main (lose)      |
@@ -156,7 +169,7 @@ For **3D** textures (enemy sprites, world textures), set the texture filter to
 ## Locked-in MVP parameters
 
 - **Base resolution:** 640×360.
-- **Spells:** `Firebolt` (cheap/fast), `Lightning` (expensive/high-damage).
+- **Spells:** `Firebolt`, `Ice Cone`, `Lightning`.
 - **Enemies:** `Melee Chaser`, `Ranged Caster`.
 - **Objective:** `objective_switch` opens `level_exit`.
 - **Test framework:** GUT (see `docs/DEV_SETUP.md`).

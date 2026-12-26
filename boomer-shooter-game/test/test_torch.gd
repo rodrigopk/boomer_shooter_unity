@@ -1,7 +1,7 @@
 extends GutTest
 
 ## Tests for Torch (docs/plans/wall-torches.md): the flicker math and crash-safety when
-## the optional light/flame_sprite exports are left unwired, mirroring test_dropped_wand.gd.
+## the optional light/flame_sprite exports are left unwired.
 
 const TorchScript = preload("res://scenes/props/torch.gd")
 
@@ -37,7 +37,7 @@ func test_flicker_energy_varies_over_time() -> void:
 
 
 func test_flicker_energy_phase_wraps_every_tau() -> void:
-	# Unlike DroppedWand.hover_offset()'s single sine, this formula mixes two different
+	# This formula mixes two different
 	# frequencies, so phase and time are NOT interchangeable here. What does still hold:
 	# both sine terms add phase directly (never frequency-scaled), so any phase and that
 	# same phase plus a full turn must agree, for any time.

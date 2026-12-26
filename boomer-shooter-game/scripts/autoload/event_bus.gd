@@ -37,19 +37,15 @@ signal spell_cast(spell: Resource)
 ## Emitted when a spell projectile reduces a target's health.
 signal spell_projectile_hit(spell: SpellData, target: Node3D)
 
-## --- Wand / bag-of-holding (ADR-0023) ---
-## The held wand was swapped (drawn, picked up, or discarded). Carries the new wand,
-## or null when the player is left empty-handed.
-signal held_wand_changed(wand: Wand)
-## The held wand's remaining charge count changed (a cast was fired).
-signal wand_charges_changed(charges: int)
-## Bag draw-cooldown progress, for the HUD progress bar. remaining counts down to 0.
-signal bag_cooldown_changed(remaining: float, total: float)
-## A spent wand's fire was attempted — nothing happens but a viewmodel wiggle + smoke.
-signal spell_fizzled()
-## A dropped wand the player is standing on was picked up (interact). The bag listens
-## and equips it without touching the draw cooldown.
-signal wand_pickup_requested(wand: Wand)
+## Emitted when a spell reduces a target's health (ADR-0034). `source` is the caster and
+## `amount` the hit's full damage, even beyond the target's remaining health.
+signal spell_damage_dealt(spell: SpellData, source: Node, amount: int, lethal: bool)
+
+## Emitted when a spell becomes active or gains experience (ADR-0034). `fraction` is the
+## progress from this level to the next, in [0, 1].
+signal spell_progress_changed(spell: SpellData, level: int, fraction: float)
+## Emitted when a spell reaches a new level.
+signal spell_leveled_up(spell: SpellData, level: int)
 ## An empty prompt clears this source's interaction hint.
 signal interaction_prompt_changed(source: Node, prompt: String)
 signal objective_activated()

@@ -84,7 +84,7 @@ class EnemyStatsTest(unittest.TestCase):
         self.assertEqual(agg["melee_engagements_with_hit"], 1.0)
 
 
-class StartWandTest(unittest.TestCase):
+class SpellTest(unittest.TestCase):
     def test_wins_split_by_first_cast(self):
         def run(spell, outcome):
             return at.parse_run(lines(
@@ -93,7 +93,19 @@ class StartWandTest(unittest.TestCase):
                 {"ev": "cast", "spell": "Firebolt", "t": 9.0},
                 {"ev": "end", "outcome": outcome, "t": 10.0}))
         agg = at.aggregate([run("Ice Cone", "lost"), run("Ice Cone", "won"), run("Lightning", "won")])
-        self.assertEqual(agg["wins_by_start_wand"], {"Ice Cone": "1/2", "Lightning": "1/1"})
+        self.assertEqual(agg["wins_by_spell"], {"Ice Cone": "1/2", "Lightning": "1/1"})
+
+
+class LevelTimesTest(unittest.TestCase):
+    def test_median_time_and_count_for_each_level_reached(self):
+        def run(*levels):
+            return at.parse_run(lines(
+                {"ev": "meta", "label": "l", "profile": "average"},
+                *({"ev": "level", "spell": "Firebolt", "level": n, "t": t} for n, t in levels),
+                {"ev": "end", "outcome": "won", "t": 90.0}))
+        agg = at.aggregate([run((2, 10.0), (3, 30.0)), run((2, 20.0))])
+        self.assertEqual(agg["level_up_times"], {
+            "Firebolt 2": "15s (2/2 runs)", "Firebolt 3": "30s (1/2 runs)"})
 
 
 class TargetsTest(unittest.TestCase):

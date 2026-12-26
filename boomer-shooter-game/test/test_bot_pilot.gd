@@ -126,3 +126,10 @@ func test_rejoin_never_leaves_a_hidden_interact_point() -> void:
 func test_rejoin_looks_only_a_few_waypoints_ahead() -> void:
 	var visible := func(i: int) -> bool: return i == 9
 	assert_eq(BotPilot.rejoin_index(1, 12, PackedInt32Array(), visible), 1)
+
+
+func test_spell_slot_maps_names_and_defaults_to_fire() -> void:
+	assert_eq(BotPilot.spell_slot("fire"), 0)
+	assert_eq(BotPilot.spell_slot("ice"), 1)
+	assert_eq(BotPilot.spell_slot("lightning"), 2)
+	assert_eq(BotPilot.spell_slot(""), 0)

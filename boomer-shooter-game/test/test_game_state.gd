@@ -33,9 +33,6 @@ func test_game_state_tracks_max_health() -> void:
 
 
 # ── Win / Lose ────────────────────────────────────────────────────────────────
-# Mana was removed in ADR-0023 (charges on wands replace the global pool), so the
-# mana-spend/regen tests that used to live here are gone.
-
 func test_initial_run_state_is_playing() -> void:
 	var gs := GameStateScript.new()
 	add_child_autofree(gs)

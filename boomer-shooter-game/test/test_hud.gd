@@ -33,21 +33,30 @@ func test_icon_for_falls_back_to_color_swatch() -> void:
 	assert_not_null(tex, "a spell without an icon should still resolve to a visible swatch")
 
 
-func test_format_charges_shows_count() -> void:
-	assert_eq(HudScript.format_charges(32), "32", "charges show as a plain number")
-	assert_eq(HudScript.format_charges(0), "0", "zero charges read as 0")
-	assert_eq(HudScript.format_charges(-3), "0", "negative charges clamp to 0")
+func _make_hud() -> CanvasLayer:
+	var hud: CanvasLayer = load("res://scenes/ui/HUD.tscn").instantiate()
+	add_child_autofree(hud)
+	return hud
 
 
-func test_cooldown_fraction_fills_as_it_elapses() -> void:
-	# remaining == total → just drew (empty bar); remaining == 0 → ready (full bar).
-	assert_almost_eq(HudScript.cooldown_fraction(30.0, 30.0), 0.0, 0.001, "just drew → empty")
-	assert_almost_eq(HudScript.cooldown_fraction(15.0, 30.0), 0.5, 0.001, "halfway → half full")
-	assert_almost_eq(HudScript.cooldown_fraction(0.0, 30.0), 1.0, 0.001, "ready → full")
+func test_hud_shows_active_spell_name_level_and_progress() -> void:
+	var hud := _make_hud()
+	var spell := SpellDataScript.new()
+	spell.display_name = "Firebolt"
+	EventBus.active_spell_changed.emit(spell)
+	EventBus.spell_progress_changed.emit(spell, 3, 0.4)
+	assert_eq(hud.get_node("Control/SpellNameLabel").text, "Firebolt")
+	assert_eq(hud.get_node("Control/SpellLevelLabel").text, "Lv 3")
+	assert_almost_eq(hud.get_node("Control/SpellXpBar").value, 40.0, 0.001)
 
 
-func test_cooldown_fraction_handles_zero_total() -> void:
-	assert_eq(HudScript.cooldown_fraction(0.0, 0.0), 1.0, "a zero-length cooldown reads as ready")
+func test_hud_ignores_progress_of_a_spell_that_is_not_active() -> void:
+	var hud := _make_hud()
+	var active := SpellDataScript.new()
+	EventBus.active_spell_changed.emit(active)
+	EventBus.spell_progress_changed.emit(active, 2, 0.5)
+	EventBus.spell_progress_changed.emit(SpellDataScript.new(), 4, 0.9)
+	assert_eq(hud.get_node("Control/SpellLevelLabel").text, "Lv 2")
 
 
 func test_portrait_reacts_to_health_changes_and_returns_to_neutral() -> void:

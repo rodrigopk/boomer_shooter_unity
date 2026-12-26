@@ -78,7 +78,7 @@ func test_snapped_position_rounds_halves_away_from_zero() -> void:
 
 
 # ── Tip anchoring ─────────────────────────────────────────────────────────────
-# The muzzle flash and fizzle smoke are still procedural, so they need to know where the
+# The muzzle flash is still procedural, so it needs to know where the
 # wand's burnt tip is.
 
 func test_tip_position_tracks_sprite_and_tip_offsets() -> void:
@@ -97,19 +97,15 @@ func test_tip_position_is_integral_for_integral_offsets() -> void:
 	assert_eq(tip, tip.round(), "an integral tip keeps the flash bloom from shimmering against the snapped sprite")
 
 
-# ── Fizzle & switch feedback (ADR-0023) ───────────────────────────────────────
+# ── Switch feedback (ADR-0034) ────────────────────────────────────────────────
 
-func test_spell_fizzled_keeps_color() -> void:
+func test_switching_spell_drops_the_wand_before_it_rises() -> void:
 	var view := _make_view()
-	var spell := SpellDataScript.new()
-	spell.color = Color.RED
-	EventBus.active_spell_changed.emit(spell)
-	EventBus.spell_fizzled.emit()
-	assert_eq(view.current_color(), Color.RED, "a fizzle is feedback only — color is unchanged")
+	EventBus.active_spell_changed.emit(SpellDataScript.new())
+	assert_gt(view._switch_offset, 0.0)
 
 
-func test_held_wand_changed_kicks_off_switch_drop() -> void:
+func test_null_spell_does_not_play_the_switch() -> void:
 	var view := _make_view()
-	# held_wand_changed should immediately offset the wand downward (it then tweens back).
-	EventBus.held_wand_changed.emit(null)
-	assert_gt(view._switch_offset, 0.0, "drawing/picking a wand drops it before it rises back")
+	EventBus.active_spell_changed.emit(null)
+	assert_eq(view._switch_offset, 0.0)

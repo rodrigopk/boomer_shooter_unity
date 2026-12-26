@@ -17,6 +17,10 @@ enum CastType { PROJECTILE, CONE }
 ## spell is active. White = neutral.
 @export var color: Color = Color.WHITE
 
+## Scales the aim drift of low spell levels (ADR-0034). Wide cones need more than bolts
+## for the same loss of accuracy to be noticeable.
+@export var drift_multiplier: float = 1.0
+
 @export var cast_type: CastType = CastType.PROJECTILE
 
 ## --- PROJECTILE cast_type ---
@@ -32,6 +36,5 @@ enum CastType { PROJECTILE, CONE }
 @export var cone_angle_deg: float = 0.0
 ## Optional non-looping "impact" animation at a damaged target's sprite.
 @export var cone_impact_frames: SpriteFrames
-## Seconds between damage ticks; also the charge-consumption interval while the beam
-## is held by the player (one charge per tick) — see ADR-0023.
+## Seconds between damage ticks while the beam is held.
 @export var cone_tick_interval: float = 0.5

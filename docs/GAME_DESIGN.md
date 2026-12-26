@@ -54,15 +54,19 @@ The MVP is a single explorable mini-level that proves this **entire loop** end t
 - Both the **player and enemies** use the same projectile + health systems, so a caster
   enemy's attack works the same way the player's does.
 
-## MVP spells (two)
+## Spells
 
-| Spell        | Role                        | Feel                                              |
-|--------------|-----------------------------|---------------------------------------------------|
-| **Firebolt** | Cheap, fast bread-and-butter | Low mana cost, moderate damage, quick to spam.    |
-| **Lightning**| Heavy hitter                 | High mana cost, fast-travelling, high damage.     |
+| Key | Spell | Role |
+|-----|-------|------|
+| `1` | **Firebolt** | Slower bolt with the highest damage per hit. |
+| `2` | **Ice Cone** | Held short-range spray that hits everything inside it. |
+| `3` | **Lightning** | Fast, rapid-fire bolt with low damage per hit. |
 
-Both are projectile spells defined as `SpellData` resources (see
-`docs/ARCHITECTURE.md`), so tuning is data, not code.
+The player has all three from the start, with unlimited casts
+([ADR-0034](adr/0034-spellbook-with-per-spell-levels.md)). Each spell has its own level, 1 to
+5, earned by dealing damage with it. A killing hit earns double. Level 1 is wild and level 5
+is perfectly accurate; damage never changes. Progress resets each run. Spells are
+`SpellData` resources (see `docs/ARCHITECTURE.md`), so tuning is data, not code.
 
 ## MVP enemies (two)
 

@@ -43,7 +43,7 @@ on every ADR create or status change.**
 | [0020](adr/0020-projectile-spawn-factory.md) | Shared projectile spawn factory | Accepted | 2026-06-14 |
 | [0021](adr/0021-state-machine-component-for-enemy-ai.md) | Reusable state-machine component for enemy AI | Accepted | 2026-06-14 |
 | [0022](adr/0022-weapon-viewmodel-procedural-2d-overlay.md) | Weapon viewmodel as a procedural 2D screen-space overlay | Accepted | 2026-06-17 |
-| [0023](adr/0023-wand-bag-of-holding-weapon-model.md) | Wand & bag-of-holding weapon model (supersedes ADR-0013) | Accepted | 2026-06-18 |
+| [0023](adr/0023-wand-bag-of-holding-weapon-model.md) | Wand & bag-of-holding weapon model (supersedes ADR-0013) | Superseded by ADR-0034 | 2026-06-18 |
 | [0024](adr/0024-faction-based-enemy-behaviour.md) | Faction-based enemy behaviour | Accepted | 2026-06-21 |
 | [0025](adr/0025-fall-damage-model.md) | Fall damage model | Accepted | 2026-06-26 |
 | [0026](adr/0026-leveled-tagged-logging-and-event-bus-tracing.md) | Leveled & tagged logging with EventBus tracing | Accepted | 2026-06-26 |
@@ -54,6 +54,7 @@ on every ADR create or status change.**
 | [0031](adr/0031-spell-driven-enemy-death-animations.md) | Spell-driven enemy death animations | Accepted | 2026-12-08 |
 | [0032](adr/0032-alpha-release-builds-headless-export-and-github-releases.md) | Alpha release builds — headless export, build script, GitHub Releases (supersedes ADR-0006) | Accepted | 2026-12-08 |
 | [0033](adr/0033-levels-blocked-out-by-committed-builder-scripts.md) | Levels blocked out by committed builder scripts | Proposed | 2026-12-25 |
+| [0034](adr/0034-spellbook-with-per-spell-levels.md) | Spellbook with per-spell levels, replacing wands and the bag (supersedes ADR-0023) | Accepted | 2026-12-25 |
 
 ## Plans
 
@@ -93,6 +94,7 @@ the work it describes.
 | [Ice Cone Death and Contact Shatter](plans/ice-cone-shatter-death.md) | Implemented |
 | [Ice Cone Hit-Test Fix](plans/ice-cone-hit-test-fix.md) | Implemented |
 | [Alpha Release Builds — macOS + Linux via Script and CI](plans/alpha-release-builds.md) | Implemented |
+| [Spellbook and Spell Levels](plans/spellbook-and-spell-levels.md) | Implemented |
 
 ## Tooling
 

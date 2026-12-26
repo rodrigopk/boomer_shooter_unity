@@ -1,9 +1,8 @@
 extends CanvasLayer
 
-## HUD — shows player health (red, bottom-left), the held wand's name + quality and its
-## remaining charges, and a bag draw-cooldown progress bar (ADR-0023). Seeds health from
-## GameState to avoid init-ordering races, then listens to EventBus for live updates.
-## Mana was removed in ADR-0023; charges on the wand replace it.
+## HUD — shows player health (red, bottom-left) and the active spell's name, level and
+## progress to the next level (ADR-0034). Seeds health from GameState to avoid
+## init-ordering races, then listens to EventBus for live updates.
 
 enum Pose { NEUTRAL, FLINCH, WINCE, GRIN, SMILE }
 
@@ -11,24 +10,21 @@ const DAMAGE_STAGES := 5
 
 var _previous_hp: int = -1
 var _reaction: Tween
+var _active_spell: SpellData = null
 
 @onready var _portrait: Sprite2D = $Control/Portrait
 @onready var _health_label: Label = $Control/HealthLabel
 @onready var _spell_icon: TextureRect = $Control/SpellIcon
-## New wand-model widgets. Resolved leniently so the script is safe before the editor
-## adds them (and so the pure helpers stay unit-testable without the scene).
-@onready var _wand_name_label: Label = get_node_or_null("Control/WandNameLabel")
-@onready var _charges_label: Label = get_node_or_null("Control/ChargesLabel")
-@onready var _bag_cooldown_bar: ProgressBar = get_node_or_null("Control/BagCooldownBar")
+@onready var _spell_name_label: Label = $Control/SpellNameLabel
+@onready var _spell_level_label: Label = $Control/SpellLevelLabel
+@onready var _spell_xp_bar: ProgressBar = $Control/SpellXpBar
 
 
 func _ready() -> void:
 	_portrait.vframes = DAMAGE_STAGES
 	EventBus.player_health_changed.connect(_on_health_changed)
 	EventBus.active_spell_changed.connect(_on_spell_changed)
-	EventBus.held_wand_changed.connect(_on_held_wand_changed)
-	EventBus.wand_charges_changed.connect(_on_charges_changed)
-	EventBus.bag_cooldown_changed.connect(_on_bag_cooldown_changed)
+	EventBus.spell_progress_changed.connect(_on_spell_progress_changed)
 
 	# Seed health from GameState so we paint correctly even if its signal already fired.
 	_on_health_changed(GameState.current_health, GameState.max_health)
@@ -63,25 +59,12 @@ func _play_reaction(hurt: bool) -> void:
 	_reaction.tween_callback(_set_pose.bind(Pose.NEUTRAL))
 
 
-func _on_held_wand_changed(wand: Wand) -> void:
-	if _wand_name_label != null:
-		_wand_name_label.text = wand.display_name() if wand != null else "—"
-	_set_charges(wand.charges if wand != null else 0)
-
-
-func _on_charges_changed(charges: int) -> void:
-	_set_charges(charges)
-
-
-func _on_bag_cooldown_changed(remaining: float, total: float) -> void:
-	if _bag_cooldown_bar != null:
-		# Bar fills as the cooldown elapses; a full bar means the bag is ready to draw.
-		_bag_cooldown_bar.value = cooldown_fraction(remaining, total) * 100.0
-
-
-func _set_charges(charges: int) -> void:
-	if _charges_label != null:
-		_charges_label.text = format_charges(charges)
+func _on_spell_progress_changed(spell: SpellData, level: int, fraction: float) -> void:
+	# A bolt can land after switching away; its progress must not overwrite the display.
+	if spell != _active_spell:
+		return
+	_spell_level_label.text = "Lv %d" % level
+	_spell_xp_bar.value = fraction * _spell_xp_bar.max_value
 
 
 ## Paints a "current/max" number on a label. Ignores non-positive maxima
@@ -97,23 +80,13 @@ static func format_readout(current: int, maximum: int) -> String:
 	return "%d/%d" % [current, maximum]
 
 
-## The charge count shown beside the wand. Clamped at zero. Pure and unit-testable.
-static func format_charges(charges: int) -> String:
-	return "%d" % maxi(0, charges)
-
-
-## Fraction in [0, 1] of the draw cooldown that has elapsed: 1.0 = ready (full bar),
-## 0.0 = just drew. A non-positive total reads as ready. Pure and unit-testable.
-static func cooldown_fraction(remaining: float, total: float) -> float:
-	if total <= 0.0:
-		return 1.0
-	return clampf((total - remaining) / total, 0.0, 1.0)
-
-
 func _on_spell_changed(spell: SpellData) -> void:
+	_active_spell = spell
 	if spell == null:
 		_spell_icon.texture = null
+		_spell_name_label.text = ""
 		return
+	_spell_name_label.text = spell.display_name
 	_spell_icon.texture = icon_for(spell)
 
 

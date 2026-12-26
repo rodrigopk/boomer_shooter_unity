@@ -74,7 +74,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)
 [node name="WeaponView" parent="Hud/Control" parent_id_path=PackedInt32Array(107280949, 792985403) index="3" unique_id=340399396 node_paths=PackedStringArray("player_body")]
 player_body = NodePath("../../../Player")
 
-[node name="BagCooldownBar" parent="Hud/Control" parent_id_path=PackedInt32Array(107280949, 792985403) index="6" unique_id=654380033]
+[node name="SpellXpBar" parent="Hud/Control" parent_id_path=PackedInt32Array(107280949, 792985403) index="6" unique_id=654380033]
 theme_override_styles/background = SubResource("StyleBoxFlat_4ed8p")
 theme_override_styles/fill = SubResource("StyleBoxFlat_rnyu1")
 

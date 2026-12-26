@@ -1,6 +1,6 @@
 # ADR-0023: Wand & bag-of-holding weapon model
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0034
 - **Date:** 2026-06-18
 
 ## Context

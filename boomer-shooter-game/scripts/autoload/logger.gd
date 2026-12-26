@@ -146,17 +146,13 @@ func _connect_event_bus() -> void:
 		info("Event", "spell_cast: %s" % _obj_name(spell)))
 	EventBus.spell_projectile_hit.connect(func(spell: SpellData, target: Node3D) -> void:
 		debug("Event", "spell_projectile_hit: %s -> %s" % [spell.display_name, _node_name(target)]))
-	EventBus.held_wand_changed.connect(func(wand: Wand) -> void:
-		info("Event", "held_wand_changed: %s" % _obj_name(wand)))
-	EventBus.wand_charges_changed.connect(func(charges: int) -> void:
-		info("Event", "wand_charges_changed: %d" % charges))
-	# Fires continuously while the bag cooldown ticks — DEBUG so it does not flood INFO.
-	EventBus.bag_cooldown_changed.connect(func(remaining: float, total: float) -> void:
-		debug("Event", "bag_cooldown_changed: %.2f/%.2f" % [remaining, total]))
-	EventBus.spell_fizzled.connect(func() -> void:
-		info("Event", "spell_fizzled"))
-	EventBus.wand_pickup_requested.connect(func(wand: Wand) -> void:
-		info("Event", "wand_pickup_requested: %s" % _obj_name(wand)))
+	EventBus.spell_damage_dealt.connect(func(spell: SpellData, source: Node, amount: int, lethal: bool) -> void:
+		debug("Event", "spell_damage_dealt: %s by %s for %d%s" % [
+			spell.display_name, _node_name(source), amount, " (kill)" if lethal else ""]))
+	EventBus.spell_progress_changed.connect(func(spell: SpellData, level: int, fraction: float) -> void:
+		debug("Event", "spell_progress_changed: %s level %d (%.0f%%)" % [spell.display_name, level, fraction * 100.0]))
+	EventBus.spell_leveled_up.connect(func(spell: SpellData, level: int) -> void:
+		info("Event", "spell_leveled_up: %s to level %d" % [spell.display_name, level]))
 	EventBus.objective_activated.connect(func() -> void:
 		info("Event", "objective_activated"))
 	EventBus.objective_deactivated.connect(func() -> void:
@@ -197,13 +193,12 @@ func _node_name(n: Node) -> String:
 	return n.name if is_instance_valid(n) else "<freed>"
 
 
-## Best-effort label for a spell (Resource) or wand (RefCounted) — both expose
-## display_name(); fall back to resource_name, then the class name.
+## Best-effort label: a spell's display name, else resource_name, else the class name.
 func _obj_name(o: Object) -> String:
 	if o == null:
 		return "<none>"
-	if o.has_method("display_name"):
-		return str(o.display_name())
+	if o is SpellData:
+		return (o as SpellData).display_name
 	if o is Resource and not (o as Resource).resource_name.is_empty():
 		return (o as Resource).resource_name
 	return o.get_class()

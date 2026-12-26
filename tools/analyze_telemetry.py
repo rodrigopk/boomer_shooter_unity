@@ -146,12 +146,22 @@ def enemy_stats(run):
     return stats
 
 
-def start_wand(run):
-    """Spell of the first cast in the run — the random starting wand (or 'none')."""
+def first_spell(run):
+    """Spell of the first cast in the run (or 'none')."""
     for e in run["events"]:
         if e["ev"] == "cast":
             return e.get("spell") or "none"
     return "none"
+
+
+def level_up_times(runs):
+    """Median time each spell level was reached, and in how many runs (ADR-0034)."""
+    times = {}
+    for r in runs:
+        for e in r["events"]:
+            if e["ev"] == "level":
+                times.setdefault(f"{e['spell']} {e['level']}", []).append(e["t"])
+    return {k: f"{_median(v):.0f}s ({len(v)}/{len(runs)} runs)" for k, v in sorted(times.items())}
 
 
 # ── aggregation ─────────────────────────────────────────────────────────────
@@ -207,11 +217,12 @@ def aggregate(runs):
         "ranged_flee_share": _ratio(flee_t, combat_t_ranged),
         "ranged_los_share": _ratio(los_t, combat_t_ranged),
         "ranged_shots_per_combat_min": _ratio(ranged_shots, combat_t_ranged / 60.0),
-        # Weapon luck: win rate split by the random starting wand, as "wins/runs".
-        "wins_by_start_wand": {
-            w: f"{sum(1 for r in runs if start_wand(r) == w and r['outcome'] == 'won')}"
-               f"/{sum(1 for r in runs if start_wand(r) == w)}"
-            for w in sorted({start_wand(r) for r in runs})},
+        # Win rate split by the first spell cast, as "wins/runs". Bots keep one spell.
+        "wins_by_spell": {
+            w: f"{sum(1 for r in runs if first_spell(r) == w and r['outcome'] == 'won')}"
+               f"/{sum(1 for r in runs if first_spell(r) == w)}"
+            for w in sorted({first_spell(r) for r in runs})},
+        "level_up_times": level_up_times(runs),
     }
 
 

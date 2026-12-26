@@ -17,6 +17,7 @@ extends Node
 ##   damage — any actor took damage, with the source actor if known
 ##   death  — an actor died
 ##   cast   — the player cast a spell
+##   level  — one of the player's spells reached a new level
 ##   objective / end — objective switched on; run ended (outcome won/lost/timeout/...)
 ## "t" is game time in seconds since the run started.
 
@@ -46,6 +47,7 @@ func _ready() -> void:
 	EventBus.enemy_attacked.connect(_on_enemy_attacked)
 	EventBus.enemy_state_changed.connect(_on_enemy_state_changed)
 	EventBus.spell_cast.connect(_on_spell_cast)
+	EventBus.spell_leveled_up.connect(_on_spell_leveled_up)
 	EventBus.objective_activated.connect(func() -> void: _event({"ev": "objective"}))
 	EventBus.player_died.connect(func() -> void: end_run("lost"))
 	EventBus.level_exit_reached.connect(func() -> void: end_run("won"))
@@ -258,6 +260,10 @@ func _on_enemy_state_changed(enemy: Node, from_state: String, to_state: String) 
 
 func _on_spell_cast(spell: Resource) -> void:
 	_event({"ev": "cast", "spell": spell.get("display_name") if spell != null else ""})
+
+
+func _on_spell_leveled_up(spell: SpellData, level: int) -> void:
+	_event({"ev": "level", "spell": spell.display_name, "level": level})
 
 
 func _on_damaged(amount: int, source: Node, victim: Node) -> void:

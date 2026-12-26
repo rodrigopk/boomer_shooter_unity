@@ -12,7 +12,7 @@ const SpellImpact = preload("res://scenes/spells/spell_impact.gd")
 ## Two lifecycles:
 ##   • lifetime <= 0 → a caller-owned persistent beam. The player's SpellCaster re-aims
 ##     it to the muzzle each frame, drives apply_damage_tick() on the spell's interval,
-##     and frees it when the fire button is released or charges run out.
+##     and frees it when the fire button is released or the spell is switched.
 ##   • lifetime  > 0 → a self-expiring burst (enemy casts). It ticks its own damage and
 ##     frees itself after `lifetime` seconds.
 
@@ -70,6 +70,7 @@ var _color: Color = Color.WHITE
 var _source: Node = null
 var _enemy_death_frames: SpriteFrames
 var _impact_frames: SpriteFrames
+var _spell: SpellData
 
 ## Seconds between self-driven damage ticks (burst mode only).
 var tick_interval: float = 0.5
@@ -84,7 +85,8 @@ static func spawn(from: Vector3, dir: Vector3, range_m: float, angle_deg: float,
 		damage: int, color: Color = Color.WHITE, lifetime: float = 0.0,
 		layer: int = PLAYER_LAYER, mask: int = PLAYER_MASK,
 		tick: float = 0.5, source: Node = null,
-		enemy_death_frames: SpriteFrames = null, impact_frames: SpriteFrames = null) -> ConeArea:
+		enemy_death_frames: SpriteFrames = null, impact_frames: SpriteFrames = null,
+		spell: SpellData = null) -> ConeArea:
 	var cone := ConeArea.new()
 	cone._range = range_m
 	cone._half_angle = deg_to_rad(angle_deg) * 0.5
@@ -93,6 +95,7 @@ static func spawn(from: Vector3, dir: Vector3, range_m: float, angle_deg: float,
 	cone._source = source
 	cone._enemy_death_frames = enemy_death_frames
 	cone._impact_frames = impact_frames
+	cone._spell = spell
 	cone.tick_interval = tick
 	cone._self_tick = lifetime > 0.0
 	cone.process_priority = 2
@@ -178,6 +181,8 @@ func _damage_body(body: Node3D) -> void:
 			toward_caster.y = 0.0
 			SpellImpact.play(self, _impact_frames, centre + toward_caster.normalized() * 0.16)
 	health.take_damage(_damage, _source, _enemy_death_frames)
+	if _spell != null:
+		EventBus.spell_damage_dealt.emit(_spell, _source, _damage, health.is_dead())
 	Log.debug("ConeArea", "Tick %s for %d damage" % [body.name, _damage])
 
 

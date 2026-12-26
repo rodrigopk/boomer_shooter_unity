@@ -6,6 +6,8 @@ Give each Melee Chaser (orc) and Goblin Archer an independent 10% chance to leav
 
 ## Balance
 
+> **Tuning update, 2026-12-25:** the chance was raised from 10% to 25% because the game felt too hard. A full clear now yields 2.5 extra potions on average, and about 6% of full clears yield none. The figures below describe the original 10%.
+
 The Undercroft has eight orcs and two goblins. Defeating all ten yields one extra potion on average. About 35% of full clears yield none, 39% yield one and 26% yield two or more. Each small vial restores up to 25% of maximum health. Track drops and actual healing separately during playtesting, since a vial may go unused.
 
 ## Implementation and checks

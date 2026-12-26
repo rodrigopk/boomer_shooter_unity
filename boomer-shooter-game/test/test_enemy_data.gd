@@ -45,8 +45,8 @@ func test_tactical_ai_fields_have_sane_defaults() -> void:
 func test_small_potion_drop_thresholds() -> void:
 	for kind: String in ["melee_chaser", "goblin_archer"]:
 		var data: EnemyData = load("res://resources/enemies/%s.tres" % kind)
-		assert_true(data.drops_small_potion(0.099), kind)
-		assert_false(data.drops_small_potion(0.1), kind)
+		assert_true(data.drops_small_potion(0.249), kind)
+		assert_false(data.drops_small_potion(0.25), kind)
 	var caster: EnemyData = load("res://resources/enemies/ranged_caster.tres")
 	assert_false(caster.drops_small_potion(0.0))
 	assert_false(EnemyData.new().drops_small_potion(0.0))

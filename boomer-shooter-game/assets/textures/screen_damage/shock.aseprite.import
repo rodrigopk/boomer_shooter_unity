@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://d10mfpevtdaab"
+path="res://.godot/imported/shock.aseprite-715be7e1852f86d652b6c8598c586eba.res"
+
+[deps]
+
+source_file="res://assets/textures/screen_damage/shock.aseprite"
+dest_files=["res://.godot/imported/shock.aseprite-715be7e1852f86d652b6c8598c586eba.res"]
+
+[params]
+

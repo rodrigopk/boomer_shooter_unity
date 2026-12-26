@@ -190,3 +190,32 @@ func test_of_returns_null_when_no_health_child() -> void:
 	var body := Node3D.new()
 	add_child_autofree(body)
 	assert_null(HealthScript.of(body), "of() should return null when the body has no Health child")
+
+
+# ── damage kind (ADR-0036) ────────────────────────────────────────────────────
+
+func test_damage_is_a_cut_unless_told_otherwise() -> void:
+	var health := Health.new()
+	add_child_autofree(health)
+	health.take_damage(10, null, null, Health.DamageKind.SHOCK)
+	assert_eq(health.last_damage_kind, Health.DamageKind.SHOCK)
+	health.take_damage(10)
+	assert_eq(health.last_damage_kind, Health.DamageKind.CUT)
+	assert_eq(health.current_health, 80, "the kind never changes the amount")
+
+
+func test_damage_kind_is_set_before_damaged_fires() -> void:
+	var health := Health.new()
+	add_child_autofree(health)
+	var seen: Array[int] = []
+	health.damaged.connect(func(_amount: int, _source: Node) -> void: seen.append(health.last_damage_kind))
+	health.take_damage(10, null, null, Health.DamageKind.IMPACT)
+	assert_eq(seen, [Health.DamageKind.IMPACT] as Array[int])
+
+
+func test_ignored_damage_keeps_the_last_kind() -> void:
+	var health := Health.new()
+	add_child_autofree(health)
+	health.take_damage(10, null, null, Health.DamageKind.SHOCK)
+	health.take_damage(0, null, null, Health.DamageKind.IMPACT)
+	assert_eq(health.last_damage_kind, Health.DamageKind.SHOCK)

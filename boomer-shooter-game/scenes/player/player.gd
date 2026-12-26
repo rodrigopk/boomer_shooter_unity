@@ -83,6 +83,7 @@ func _physics_process(delta: float) -> void:
 	if not _was_on_floor and is_on_floor():
 		var dmg: int = FallDamage.damage_for_speed(_fall_speed, $Health.max_health, jump_velocity)
 		if dmg > 0:
-			$Health.take_damage(dmg)  # source = null: environmental, not an attack
+			# source = null: environmental, not an attack
+			$Health.take_damage(dmg, null, null, Health.DamageKind.IMPACT)
 		_fall_speed = 0.0
 	_was_on_floor = is_on_floor()

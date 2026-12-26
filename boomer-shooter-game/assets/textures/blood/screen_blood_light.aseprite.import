@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cxw30lyy5ledn"
+path="res://.godot/imported/screen_blood_light.aseprite-d4ede7295898311c9a3dea57f95803d7.res"
+
+[deps]
+
+source_file="res://assets/textures/blood/screen_blood_light.aseprite"
+dest_files=["res://.godot/imported/screen_blood_light.aseprite-d4ede7295898311c9a3dea57f95803d7.res"]
+
+[params]
+

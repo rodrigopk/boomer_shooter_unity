@@ -184,7 +184,8 @@ func _damage_body(body: Node3D) -> void:
 	# passed as a Node, so the hit lands with no attacker instead.
 	if not is_instance_valid(_source):
 		_source = null
-	health.take_damage(_damage, _source, _enemy_death_frames)
+	var kind: Health.DamageKind = _spell.damage_kind if _spell != null else Health.DamageKind.CUT
+	health.take_damage(_damage, _source, _enemy_death_frames, kind)
 	if _spell != null:
 		EventBus.spell_damage_dealt.emit(_spell, _source, _damage, health.is_dead())
 	Log.debug("ConeArea", "Tick %s for %d damage" % [body.name, _damage])

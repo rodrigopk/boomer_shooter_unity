@@ -97,9 +97,13 @@ down the steps with enemies behind you and the spikes catch them. A blade at the
 punishes anyone who runs in without looking. Enemies don't avoid plates, so keep plates off patrol routes
 ([ADR-0035](adr/0035-pressure-plate-traps-and-trap-data.md)).
 
-**Bleeding** follows every trap hit for 2 s, and another hit restarts it. It is feedback only
-and never costs extra health. The player sees blood droplets around the screen edges, clear
-of the crosshair and HUD. A wounded enemy leaves alternating left and right boot prints, one
+**Screen effects** show the player what just hurt them, around the screen edges and clear of
+the crosshair and HUD: blood for melee, arrows and traps, electric arcs for Lightning, dust and
+cracks for falls. Hits under 20 HP show a lighter effect for 1 s, and heavier ones the full
+effect for 2 s. They are feedback only and never cost extra health
+([ADR-0036](adr/0036-damage-kinds-and-player-screen-effects.md)).
+
+**Bleeding** follows every trap hit on an enemy for 2 s, and another hit restarts it. A wounded enemy leaves alternating left and right boot prints, one
 every 0.7 m it walks, which fade after a few seconds. An enemy killed by a trap bursts into a
 short blood splash instead.
 

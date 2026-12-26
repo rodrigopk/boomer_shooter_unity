@@ -3,7 +3,6 @@ extends GutTest
 ## Tests for the visual bleeding that follows trap damage. It must never cost health.
 
 const SPLASH := "res://assets/textures/blood/blood_splash.tres"
-const SCREEN_BLOOD := "res://assets/textures/blood/screen_blood.png"
 
 var _level: Node3D
 
@@ -55,13 +54,6 @@ func _add_walker(at: Vector3 = Vector3(0, 0.92, 0)) -> Walker:
 	return body
 
 
-func _add_player() -> Walker:
-	var body := _add_walker()
-	body.set_physics_process(false)
-	body.add_to_group("player")
-	return body
-
-
 func _hit(body: Node3D, damage: int = 10) -> void:
 	var trap := Trap.new()
 	trap.data = TrapData.new()
@@ -87,10 +79,6 @@ func _splashes() -> Array[Node]:
 func _is_bleeding(body: Node3D) -> bool:
 	var bleeding: Bleeding = Bleeding.of(body)
 	return bleeding != null and not bleeding.is_queued_for_deletion()
-
-
-func _overlays(body: Node3D) -> Array[Node]:
-	return body.find_children("*", "CanvasLayer", true, false)
 
 
 # ── when it bleeds ────────────────────────────────────────────────────────────
@@ -127,7 +115,7 @@ func test_bleeding_lasts_two_seconds_and_costs_no_health() -> void:
 
 
 func test_another_hit_refreshes_instead_of_stacking() -> void:
-	var body := _add_player()
+	var body := _add_walker()
 	_hit(body)
 	var bleeding := Bleeding.of(body)
 	assert_not_null(bleeding)
@@ -136,7 +124,6 @@ func test_another_hit_refreshes_instead_of_stacking() -> void:
 	bleeding.advance(1.5)
 	_hit(body)
 	assert_same(Bleeding.of(body), bleeding)
-	assert_eq(_overlays(body).size(), 1)
 	bleeding.advance(1.5)
 	assert_true(_is_bleeding(body), "two full seconds from the latest hit")
 	bleeding.advance(0.6)
@@ -144,7 +131,7 @@ func test_another_hit_refreshes_instead_of_stacking() -> void:
 
 
 func test_hit_after_expiry_in_the_same_frame_bleeds_again() -> void:
-	var body := _add_player()
+	var body := _add_walker()
 	_hit(body)
 	var bleeding := Bleeding.of(body)
 	assert_not_null(bleeding)
@@ -155,56 +142,22 @@ func test_hit_after_expiry_in_the_same_frame_bleeds_again() -> void:
 	assert_true(_is_bleeding(body))
 
 
-# ── player: blood at the screen edges ─────────────────────────────────────────
+# ── player ────────────────────────────────────────────────────────────────────
 
-func test_player_gets_an_overlay_below_the_hud_that_fades() -> void:
-	var player := _add_player()
-	_hit(player)
-	var overlays := _overlays(player)
-	assert_eq(overlays.size(), 1)
-	if overlays.is_empty():
-		return
-	assert_lt((overlays[0] as CanvasLayer).layer, 1, "the HUD is on layer 1")
-	var bleeding := Bleeding.of(player)
-	assert_eq(bleeding.overlay_opacity(), 1.0)
-	bleeding.advance(1.5)
-	assert_between(bleeding.overlay_opacity(), 0.01, 0.99)
-	bleeding.advance(0.6)
-	await wait_process_frames(2)
-	assert_eq(_overlays(player).size(), 0)
-
-
-func test_player_leaves_no_footprints() -> void:
+func test_player_never_bleeds() -> void:
+	# ScreenDamage owns what the player sees (ADR-0036).
 	_add_floor()
 	var player := _add_walker()
 	player.add_to_group("player")
 	player.velocity.z = -6.0
 	await wait_physics_frames(3)
 	_hit(player)
-	assert_true(_is_bleeding(player))
+	assert_lt(Health.of(player).current_health, 100)
+	assert_false(_is_bleeding(player))
 	await wait_physics_frames(30)
 	assert_eq(_prints().size(), 0)
-
-
-func test_enemy_gets_no_overlay() -> void:
-	var body := _add_walker()
-	_hit(body)
-	assert_true(_is_bleeding(body))
-	assert_eq(_overlays(body).size(), 0)
-
-
-func test_overlay_art_keeps_crosshair_and_hud_clear() -> void:
-	var image: Image = (load(SCREEN_BLOOD) as Texture2D).get_image()
-	assert_eq(image.get_size(), Vector2i(640, 360))
-	var hud: Dictionary[String, Rect2i] = {
-		"crosshair and play area": Rect2i(160, 80, 320, 160),
-		"portrait and health": Rect2i(0, 280, 240, 80),
-		"spell and level": Rect2i(490, 262, 150, 98),
-		"spell icon": Rect2i(480, 8, 48, 48),
-	}
-	for area: String in hud:
-		assert_true(image.get_region(hud[area]).is_invisible(), area)
-	assert_false(image.is_invisible())
+	_hit(player, 1000)
+	assert_eq(_splashes().size(), 0)
 
 
 # ── enemy: footprints ─────────────────────────────────────────────────────────
@@ -312,14 +265,6 @@ func test_killing_an_enemy_splashes_once_instead_of_bleeding() -> void:
 	await wait_process_frames(2)
 	assert_eq(_splashes().size(), 1)
 	assert_false(_is_bleeding(body))
-
-
-func test_killing_the_player_shows_the_overlay_without_a_splash() -> void:
-	var player := _add_player()
-	_hit(player, 1000)
-	await wait_process_frames(2)
-	assert_eq(_splashes().size(), 0)
-	assert_eq(_overlays(player).size(), 1)
 
 
 # ── art ───────────────────────────────────────────────────────────────────────

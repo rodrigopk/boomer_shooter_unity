@@ -93,7 +93,8 @@ func strike(body: Node3D) -> void:
 	Log.debug("Trap", "%s hit %s for %d" % [name, body.name, data.damage])
 	var health_before: int = health.current_health
 	health.take_damage(data.damage)
-	if health.current_health < health_before:
+	# The player's ScreenDamage shows their hits (ADR-0036).
+	if health.current_health < health_before and not body.is_in_group("player"):
 		Bleeding.start(body)
 
 

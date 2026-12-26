@@ -127,10 +127,15 @@ func _on_body_entered(body: Node3D) -> void:
 	# Find a Health component on the hit body via the centralized resolver (ADR-0018).
 	var health: Health = Health.of(body)
 	if health != null:
+		# The attacker may have died and been freed since casting. A freed object cannot be
+		# passed as a Node, so the hit lands with no attacker instead.
+		if not is_instance_valid(_source):
+			_source = null
 		var previous_health: int = health.current_health
 		health.take_damage(_damage, _source, _enemy_death_frames)
 		if _spell != null and health.current_health < previous_health:
 			EventBus.spell_projectile_hit.emit(_spell, body)
+			EventBus.spell_damage_dealt.emit(_spell, _source, _damage, health.is_dead())
 		Log.info("Projectile", "Hit %s for %d damage" % [body.name, _damage])
 
 
